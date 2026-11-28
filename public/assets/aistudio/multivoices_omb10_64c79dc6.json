@@ -1,0 +1,1827 @@
+[
+  {
+    "id": 1,
+    "name": "Tango accordion",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 23,
+        "patch_name": "Tango Accordion",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 23,
+        "patch_name": "Tango Accordion",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 23,
+        "patch_name": "Tango Accordion",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Strings",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 49,
+        "patch_name": "String Ensemble 2",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Strings 2h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 51,
+        "patch_name": "SynthStrings 2",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      },
+      {
+        "slot": 4,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 50,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 0
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Tremolo strings",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 44,
+        "patch_name": "Tremolo Strings",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 51,
+        "patch_name": "SynthStrings 2",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 44,
+        "patch_name": "Tremolo Strings",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Strings + horns",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 57,
+        "patch_name": "Trombone",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 60,
+        "patch_name": "French Horn",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": -1
+      },
+      {
+        "slot": 4,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Violin",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 40,
+        "patch_name": "Violin",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Choir 2h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 52,
+        "patch_name": "Choir Aahs",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 94,
+        "patch_name": "Pad 7 (halo)",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 50,
+        "patch_name": "SynthStrings 1",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Voices 2h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 54,
+        "patch_name": "Synth Voice",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 54,
+        "patch_name": "Synth Voice",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 20,
+        "patch_name": "Reed Organ",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Accordion + violin",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 21,
+        "patch_name": "Accordion",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 40,
+        "patch_name": "Violin",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 21,
+        "patch_name": "Accordion",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Tango accordion",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 23,
+        "patch_name": "Tango Accordion",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 23,
+        "patch_name": "Tango Accordion",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 23,
+        "patch_name": "Tango Accordion",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Accordion 2h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 21,
+        "patch_name": "Accordion",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 21,
+        "patch_name": "Accordion",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Organ + guitar",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 18,
+        "patch_name": "Rock Organ",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 26,
+        "patch_name": "Electric Guitar (jazz)",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": 0
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Church organ",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 19,
+        "patch_name": "Church Organ",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 19,
+        "patch_name": "Church Organ",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 19,
+        "patch_name": "Church Organ",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Hammond 2h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Hammond organ",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": 100,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Brass section",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 61,
+        "patch_name": "Brass Section",
+        "volume": 120,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 50,
+        "patch_name": "SynthStrings 1",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Flute + Bass",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 73,
+        "patch_name": "Flute",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 35,
+        "patch_name": "Fretless Bass",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -2,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 64,
+        "patch_name": "Soprano Sax",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Flute duet",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 73,
+        "patch_name": "Flute",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Synth brass",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 62,
+        "patch_name": "Synth Brass 1",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 81,
+        "patch_name": "Lead 2 (sawtooth)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 63,
+        "patch_name": "Synth Brass 2",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      },
+      {
+        "slot": 4,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 0
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Trumpet",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 56,
+        "patch_name": "Trumpet",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 57,
+        "patch_name": "Trombone",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 50,
+        "patch_name": "SynthStrings 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      },
+      {
+        "slot": 4,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 50,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 0
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Clarinet aus Tirol",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 71,
+        "patch_name": "Clarinet",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 64,
+        "patch_name": "Soprano Sax",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Clarinet + sax",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 71,
+        "patch_name": "Clarinet",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 64,
+        "patch_name": "Soprano Sax",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      },
+      {
+        "slot": 4,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 50,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 0
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Sax",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 64,
+        "patch_name": "Soprano Sax",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 73,
+        "patch_name": "Flute",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Bass",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 35,
+        "patch_name": "Fretless Bass",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -2,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 33,
+        "patch_name": "Electric Bass (finger)",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -2,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Synth bass",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 38,
+        "patch_name": "Synth Bass 1",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -2,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 33,
+        "patch_name": "Electric Bass (finger)",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -2,
+        "flag": 0
+      },
+      {
+        "slot": 3,
+        "patch": 73,
+        "patch_name": "Flute",
+        "volume": 70,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Bass & lead",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 87,
+        "patch_name": "Lead 8 (bass + lead)",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 87,
+        "patch_name": "Lead 8 (bass + lead)",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -2,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 18,
+        "patch_name": "Rock Organ",
+        "volume": 90,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Distortion guitar",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 30,
+        "patch_name": "Distortion Guitar",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 29,
+        "patch_name": "Overdriven Guitar",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 18,
+        "patch_name": "Rock Organ",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Jazz guit + pad",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 26,
+        "patch_name": "Electric Guitar (jazz)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 89,
+        "patch_name": "Pad 2 (warm)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Jazz guit + oct",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 26,
+        "patch_name": "Electric Guitar (jazz)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 26,
+        "patch_name": "Electric Guitar (jazz)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Acoustic guitar",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 25,
+        "patch_name": "Acoustic Guitar (steel)",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 25,
+        "patch_name": "Acoustic Guitar (steel)",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 0
+      },
+      {
+        "slot": 3,
+        "patch": 52,
+        "patch_name": "Choir Aahs",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "name": "Guitar + vibes",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 26,
+        "patch_name": "Electric Guitar (jazz)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 11,
+        "patch_name": "Vibraphone",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 4,
+        "patch_name": "Rhodes Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Vibes + piano",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 11,
+        "patch_name": "Vibraphone",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 63,
+        "patch_name": "Synth Brass 2",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "name": "Vibes 1h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 11,
+        "patch_name": "Vibraphone",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 16,
+        "patch_name": "Hammond Organ",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "name": "New age",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 88,
+        "patch_name": "Pad 1 (new age)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 101,
+        "patch_name": "FX 6 (goblins)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 101,
+        "patch_name": "FX 6 (goblins)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": -1
+      },
+      {
+        "slot": 4,
+        "patch": 95,
+        "patch_name": "Pad 8 (sweep)",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "name": "Rhodes 1h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 4,
+        "patch_name": "Rhodes Piano",
+        "volume": 120,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 4,
+        "patch_name": "Rhodes Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "name": "Piano",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "name": "Piano + octave",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "name": "Piano 2h + oct",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 51,
+        "patch_name": "SynthStrings 2",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "name": "Piano 2h + vibes",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 11,
+        "patch_name": "Vibraphone",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "name": "Piano + strings",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 1,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "name": "Piano + bass",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 0,
+        "patch_name": "Acoustic Grand Piano",
+        "volume": 127,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 33,
+        "patch_name": "Electric Bass (finger)",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": -1,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "name": "Steel drums",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 114,
+        "patch_name": "Steel Drums",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 114,
+        "patch_name": "Steel Drums",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "name": "Polysynth",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 1,
+        "patch": 90,
+        "patch_name": "Pad 3 (polysynth)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 2,
+        "patch": 81,
+        "patch_name": "Lead 2 (sawtooth)",
+        "volume": 110,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 90,
+        "patch_name": "Pad 3 (polysynth)",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "name": "Generic wide harmony",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "name": "Generic 2h",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "name": "Generic close harmony",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "name": "Generic + strings",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 2,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 80,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 0,
+        "flag": 1
+      },
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "name": "Generic",
+    "close_harmony": false,
+    "wide_harmony": false,
+    "voices": [
+      {
+        "slot": 3,
+        "patch": 48,
+        "patch_name": "String Ensemble 1",
+        "volume": 100,
+        "pan": -1,
+        "reverb": -1,
+        "chorus": -1,
+        "octave": 2,
+        "flag": -1
+      }
+    ]
+  }
+]

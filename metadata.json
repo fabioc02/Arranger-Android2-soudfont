@@ -1,0 +1,8 @@
+{
+  "name": "Arranger Android2-soudfont",
+  "description": "Remix Arranger Android2-sf2",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

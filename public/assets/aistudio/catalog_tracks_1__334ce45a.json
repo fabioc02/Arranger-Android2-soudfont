@@ -1,0 +1,222 @@
+[
+  {
+    "file": "AcGuitar 4-180 Main B (4).trk",
+    "midi_file": "AcGuitar 4-180 Main B (4).mid",
+    "track_name": "AcGuitar",
+    "dest_channel": 12,
+    "ppqn": 96,
+    "bars": 4,
+    "sint_events": 4,
+    "note_events": 138,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 1,
+      "NTT": 2,
+      "highKey": 7,
+      "noteLowLimit": 0,
+      "noteHighLimit": 127,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "Bass 4-120 G-CC (4).trk",
+    "midi_file": "Bass 4-120 G-CC (4).mid",
+    "track_name": "Bass",
+    "dest_channel": 10,
+    "ppqn": 1920,
+    "bars": 4,
+    "sint_events": 104,
+    "note_events": 742,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 0,
+      "NTT": 3,
+      "highKey": 3,
+      "noteLowLimit": 28,
+      "noteHighLimit": 127,
+      "RTR": 2
+    }
+  },
+  {
+    "file": "Drums 4-120  (4).trk",
+    "midi_file": "Drums 4-120  (4).mid",
+    "track_name": "Rhyth2",
+    "dest_channel": 9,
+    "ppqn": 1920,
+    "bars": 4,
+    "sint_events": 104,
+    "note_events": 934,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 1,
+      "NTT": 0,
+      "highKey": 6,
+      "noteLowLimit": 0,
+      "noteHighLimit": 127,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "Marimba 4-120 (4).trk",
+    "midi_file": "Marimba 4-120 (4).mid",
+    "track_name": "Marimba",
+    "dest_channel": 4,
+    "ppqn": 1920,
+    "bars": 4,
+    "sint_events": 104,
+    "note_events": 742,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 0,
+      "NTT": 2,
+      "highKey": 7,
+      "noteLowLimit": 64,
+      "noteHighLimit": 75,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "Syn1 4-120 (4).trk",
+    "midi_file": "Syn1 4-120 (4).mid",
+    "track_name": "Syn1 L",
+    "dest_channel": 12,
+    "ppqn": 1920,
+    "bars": 4,
+    "sint_events": 104,
+    "note_events": 838,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 1,
+      "NTT": 2,
+      "highKey": 7,
+      "noteLowLimit": 0,
+      "noteHighLimit": 127,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "accordion 4-120.trk",
+    "midi_file": "accordion 4-120.mid",
+    "track_name": "Pad",
+    "dest_channel": 15,
+    "ppqn": 96,
+    "bars": 4,
+    "sint_events": 22,
+    "note_events": 496,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 0,
+      "NTT": 2,
+      "highKey": 7,
+      "noteLowLimit": 0,
+      "noteHighLimit": 127,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "clavinet 4-120 funky.trk",
+    "midi_file": "clavinet 4-120 funky.mid",
+    "track_name": "",
+    "dest_channel": 12,
+    "ppqn": 240,
+    "bars": 4,
+    "sint_events": 25,
+    "note_events": 472,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 0,
+      "NTT": 2,
+      "highKey": 6,
+      "noteLowLimit": 0,
+      "noteHighLimit": 127,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "drums 4-125 fill in.trk",
+    "midi_file": "drums 4-125 fill in.mid",
+    "track_name": "Drums",
+    "dest_channel": 9,
+    "ppqn": 240,
+    "bars": 1,
+    "sint_events": 12,
+    "note_events": 68,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 1,
+      "NTT": 0,
+      "highKey": 6,
+      "noteLowLimit": 0,
+      "noteHighLimit": 127,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "koto fill in (1).trk",
+    "midi_file": "koto fill in (1).mid",
+    "track_name": "Koto\u0000\u0000\u0000\u0000",
+    "dest_channel": 2,
+    "ppqn": 192,
+    "bars": 1,
+    "sint_events": 112,
+    "note_events": 319,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 0,
+      "NTT": 1,
+      "highKey": 6,
+      "noteLowLimit": 0,
+      "noteHighLimit": 127,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "spanish guitar t120.trk",
+    "midi_file": "spanish guitar t120.mid",
+    "track_name": "Guitar",
+    "dest_channel": 5,
+    "ppqn": 480,
+    "bars": 1,
+    "sint_events": 48,
+    "note_events": 104,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 0,
+      "NTT": 2,
+      "highKey": 6,
+      "noteLowLimit": 44,
+      "noteHighLimit": 66,
+      "RTR": 1
+    }
+  },
+  {
+    "file": "taiko drum t90.trk",
+    "midi_file": "taiko drum t90.mid",
+    "track_name": "Percussv",
+    "dest_channel": 5,
+    "ppqn": 480,
+    "bars": 4,
+    "sint_events": 29,
+    "note_events": 532,
+    "casm_ctab": {
+      "srcChordRoot": 0,
+      "srcChordType": 2,
+      "NTR": 0,
+      "NTT": 2,
+      "highKey": 6,
+      "noteLowLimit": 62,
+      "noteHighLimit": 87,
+      "RTR": 1
+    }
+  }
+]

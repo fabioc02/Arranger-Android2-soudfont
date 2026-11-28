@@ -1,0 +1,212 @@
+[
+  {
+    "offset": "0x2DD5",
+    "name": "Organ Guitar",
+    "raw_hex": "00 04 00 01 00 12 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 1a 00 00 00 00 00 50 ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 10 ff ff ff ff 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x2E3B",
+    "name": "Strings",
+    "raw_hex": "00 01 00 00 00 30 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 31 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 30 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x2E9C",
+    "name": "Strings 2h",
+    "raw_hex": "00 04 00 00 00 30 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 30 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 33 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x2F00",
+    "name": "Trmlo Strings",
+    "raw_hex": "00 01 00 00 00 2c 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 33 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 2c 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x2F67",
+    "name": "Strings Horns",
+    "raw_hex": "00 02 00 00 00 30 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 39 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 01 00 05 00 00 00 3c 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x2FCE",
+    "name": "Violin",
+    "raw_hex": "00 01 00 00 00 28 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 30 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x302E",
+    "name": "Choir2h",
+    "raw_hex": "00 04 00 00 00 34 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 5e 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 32 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x308F",
+    "name": "Voices",
+    "raw_hex": "00 04 00 00 00 36 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 00 00 01 00 01 00 36 00 00 00 00 00 5a ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 14 00 00 00 00 00 5a ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x30EF",
+    "name": "Accord Violin",
+    "raw_hex": "00 01 00 00 00 15 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 28 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 15 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3156",
+    "name": "Tango Acrdn",
+    "raw_hex": "00 01 00 00 00 17 00 00 00 00 00 5a ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 17 00 00 00 00 00 50 ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 17 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x31BB",
+    "name": "Acrdn 2h",
+    "raw_hex": "00 04 00 00 00 15 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 15 00 00 00 00 00 7f ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x321D",
+    "name": "Polysyn",
+    "raw_hex": "00 01 00 00 00 5a 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 51 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 5a 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x327E",
+    "name": "Church Orgn",
+    "raw_hex": "00 02 00 00 00 13 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 13 00 00 00 00 00 50 ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 13 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x32E3",
+    "name": "Hamnd 2h",
+    "raw_hex": "00 04 00 01 00 10 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 10 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3345",
+    "name": "Hamnd",
+    "raw_hex": "00 01 00 00 00 10 00 00 00 00 00 7f ff ff ff ff 00 64 00 14 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 10 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x33A4",
+    "name": "Brass",
+    "raw_hex": "00 01 00 00 00 3d 00 00 00 00 00 78 ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 32 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3403",
+    "name": "Flute Bass",
+    "raw_hex": "00 01 00 00 00 49 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 23 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 40 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3467",
+    "name": "Flute Duet",
+    "raw_hex": "00 02 00 00 00 49 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 30 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x34CB",
+    "name": "Synth Brass",
+    "raw_hex": "00 01 00 00 00 3e 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 51 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 3f 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3530",
+    "name": "Trumpet",
+    "raw_hex": "00 01 00 00 00 38 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 39 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 32 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3591",
+    "name": "Clarinet Tirol",
+    "raw_hex": "00 02 00 00 00 47 00 00 00 00 00 64 ff ff ff ff ff ff 00 23 00 00 00 01 00 00 00 40 00 00 00 00 00 5a ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 30 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x35F9",
+    "name": "Clarinet Sax",
+    "raw_hex": "00 01 00 00 00 47 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 40 00 00 00 00 00 5a ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 30 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x365F",
+    "name": "Sax",
+    "raw_hex": "00 01 00 00 00 40 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 49 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x36BC",
+    "name": "Bass",
+    "raw_hex": "00 01 00 00 00 23 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 21 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 10 00 00 00 00 00 7f ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x371A",
+    "name": "Synth Bass",
+    "raw_hex": "00 01 00 00 00 26 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 49 00 00 00 00 00 46 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x377E",
+    "name": "Bass Lead",
+    "raw_hex": "00 01 00 00 00 57 00 00 00 00 00 5a ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 57 00 00 00 00 00 50 ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 12 00 00 00 00 00 5a ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x37E1",
+    "name": "Distort Gtar",
+    "raw_hex": "00 01 00 00 00 1e 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 1d 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 12 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3847",
+    "name": "Jazz GtarPad",
+    "raw_hex": "00 01 00 00 00 1a 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 59 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 00 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x38AD",
+    "name": "Jazz GtarOct",
+    "raw_hex": "00 01 00 00 00 1a 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 1a 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 10 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3913",
+    "name": "Acoust Gtar",
+    "raw_hex": "00 01 00 00 00 18 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 34 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3978",
+    "name": "Guitar Vibes",
+    "raw_hex": "00 02 00 00 00 1a 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 0b 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 04 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x39DE",
+    "name": "Vibes Piano",
+    "raw_hex": "00 01 00 00 00 0b 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 00 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 3f 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3A43",
+    "name": "Vibes 1h",
+    "raw_hex": "00 03 00 00 00 0b 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 10 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3AA5",
+    "name": "New Age",
+    "raw_hex": "00 01 00 00 00 58 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 65 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 00 00 65 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3B06",
+    "name": "Rhodes 1h",
+    "raw_hex": "00 03 00 00 00 04 00 00 00 00 00 78 ff ff ff ff ff ff ff ff 00 00 00 01 00 01 00 04 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 00 00 00 00 00 00 6e ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3B69",
+    "name": "Piano",
+    "raw_hex": "00 01 00 00 00 00 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 00 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3BC8",
+    "name": "Piano Oct",
+    "raw_hex": "00 01 00 00 00 00 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 01 00 00 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 30 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3C2B",
+    "name": "Piano2h Oct",
+    "raw_hex": "00 04 00 00 00 00 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 00 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 33 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3C90",
+    "name": "Piano2h Vib",
+    "raw_hex": "00 04 00 00 00 00 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 0b 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 00 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3CF5",
+    "name": "Piano Strings",
+    "raw_hex": "00 01 00 00 00 00 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 30 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 01 00 05 00 01 00 30 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3D5C",
+    "name": "Piano Bass",
+    "raw_hex": "00 01 00 00 00 00 00 00 00 00 00 7f ff ff ff ff ff ff ff ff 00 00 00 01 00 00 00 21 00 00 00 00 00 64 ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 30 00 00 00 00 00 50 ff ff ff ff ff ff ff ff"
+  },
+  {
+    "offset": "0x3DC0",
+    "name": "Steel drums",
+    "raw_hex": "00 02 00 00 00 72 00 00 00 00 00 6e ff ff ff ff ff ff ff ff 00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 01 00 05 00 02 00 72 00 00 00 00 00 64 ff ff ff ff ff ff ff ff"
+  }
+]

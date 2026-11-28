@@ -1,0 +1,16626 @@
+# DOSSIE COMPLETO ␔ MOTOR 2: KORG Pa-SERIES (STI / STY / CV1..CV6 / MAJ-MIN-7TH / NTT)
+
+## 1. Tabelas Korg/Ketron de Transposicao Sem-CASM `0x06000cdd` (`0x07C594..0x07D600`) e Motor `0x083B40..0x083D3F`
+```
+  0x07c594: ldarg.1
+  0x07c595: bgt.s -> 0x07c5a5
+  0x07c5a0: ldarg.0
+  0x07c5a1: ldfld currentChordRoot
+  0x07c5a6: ldc.i4.m1
+  0x07c5a8: ldarg.0
+  0x07c5a9: ldarg.0
+  0x07c5aa: ldfld currentChordRoot
+  0x07c5af: ldc.i4.4
+  0x07c5b1: ldarg.2
+  0x07c5b2: and
+  0x07c5b3: ldarg.2
+  0x07c5b4: ldc.i4.0
+  0x07c5b7: and
+  0x07c5b8: ldarg.2
+  0x07c5b9: ldc.i4.1
+  0x07c5bc: or
+  0x07c5bd: brfalse -> 0x07c91d
+  0x07c5c2: ldarg.0
+  0x07c5c3: ldfld currentChordType
+  0x07c5c8: ldc.i4.1
+  0x07c5c9: sub
+  0x07c5ca: SWITCH (37 cases): 0->0x07c668, 1->0x07c67c, 2->0x07c690, 3->0x07c6a4, 4->0x07c6b8, 5->0x07c6cc, 6->0x07c6e0, 7->0x07c6f4, 8->0x07c708, 9->0x07c71c, 10->0x07c731, 11->0x07c746, 12->0x07c75a, 13->0x07c76e, 14->0x07c782, 15->0x07c796, 16->0x07c7ac, 17->0x07c7c1, 18->0x07c7d6, 19->0x07c7eb, 20->0x07c800, 21->0x07c815, 22->0x07c829, 23->0x07c83d, 24->0x07c851, 25->0x07c8a3, 26->0x07c865, 27->0x07c87a, 28->0x07c88e, 29->0x07c8a3, 30->0x07c8a3, 31->0x07c8a5, 32->0x07c8b9, 33->0x07c8cd, 34->0x07c8e1, 35->0x07c8f5, 36->0x07c909
+  0x07c663: br -> 0x07c8a3
+  0x07c668: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0])
+  0x07c67c: call 0x06000cdc_NTT12(note, [-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0])
+  0x07c690: call 0x06000cdc_NTT12(note, [-1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2, 0])
+  0x07c6a4: call 0x06000cdc_NTT12(note, [2, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  0x07c6b8: call 0x06000cdc_NTT12(note, [2, -1, 0, 0, 0, 0, 0, 4, 0, 0, 2, 0])
+  0x07c6cc: call 0x06000cdc_NTT12(note, [2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 1])
+  0x07c6e0: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0])
+  0x07c6f4: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0])
+  0x07c708: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 2, 0, 0, 0, 0])
+  0x07c71c: call 0x06000cdc_NTT12(note, [-2, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1])
+  0x07c731: call 0x06000cdc_NTT12(note, [-2, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 1])
+  0x07c746: call 0x06000cdc_NTT12(note, [2, -1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0])
+  0x07c75a: call 0x06000cdc_NTT12(note, [2, -1, 0, 0, -1, 0, 0, 3, 0, 0, 0, 1])
+  0x07c76e: call 0x06000cdc_NTT12(note, [3, 0, 0, 0, 1, 0, 0, 3, 0, 0, 0, 0])
+  0x07c782: call 0x06000cdc_NTT12(note, [-1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0])
+  0x07c796: call 0x06000cdc_NTT12(note, [-1, 0, 0, 0, -2, 0, 0, -4, 0, 0, 2, 0])
+  0x07c7ac: call 0x06000cdc_NTT12(note, [-3, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0])
+  0x07c7c1: call 0x06000cdc_NTT12(note, [-3, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0])
+  0x07c7d6: call 0x06000cdc_NTT12(note, [-2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  0x07c7eb: call 0x06000cdc_NTT12(note, [-2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+  0x07c800: call 0x06000cdc_NTT12(note, [-2, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 1])
+  0x07c815: call 0x06000cdc_NTT12(note, [2, 1, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3])
+  0x07c829: call 0x06000cdc_NTT12(note, [2, 0, 0, 0, 2, 1, 0, 3, 0, 0, 0, 0])
+  0x07c83d: call 0x06000cdc_NTT12(note, [2, 0, 0, 0, 5, 0, 0, 3, 0, 0, 0, 0])
+  0x07c851: call 0x06000cdc_NTT12(note, [1, 0, -1, 0, 0, 0, 0, 3, 0, 0, 0, 2])
+  0x07c865: call 0x06000cdc_NTT12(note, [-2, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0])
+  0x07c87a: call 0x06000cdc_NTT12(note, [-1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0])
+  0x07c88e: call 0x06000cdc_NTT12(note, [-2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1])
+  0x07c8a3: ldarg.1
+  0x07c8a4: ret
+  --------------------------------------------------
+  0x07c8a5: call 0x06000cdc_NTT12(note, [0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0])
+  0x07c8b9: call 0x06000cdc_NTT12(note, [2, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  0x07c8cd: call 0x06000cdc_NTT12(note, [-1, 0, 0, 0, -1, 0, 0, -1, 0, 0, 2, 0])
+  0x07c8e1: call 0x06000cdc_NTT12(note, [-1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2, 0])
+  0x07c8f5: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0])
+  0x07c909: call 0x06000cdc_NTT12(note, [2, 0, 0, 0, 1, 0, 0, 3, 0, 0, 0, 0])
+  0x07c91d: ldarg.2
+  0x07c91e: ldc.i4.2
+  0x07c91f: bne.un -> 0x07cc75
+  0x07c924: ldarg.0
+  0x07c925: ldfld currentChordType
+  0x07c92a: ldc.i4.1
+  0x07c92b: sub
+  0x07c92c: SWITCH (37 cases): 0->0x07c9ca, 1->0x07c9de, 2->0x07c9f2, 3->0x07ca06, 4->0x07ca1a, 5->0x07ca2e, 6->0x07ca42, 7->0x07ca56, 8->0x07ca6a, 9->0x07ca7e, 10->0x07ca92, 11->0x07caa6, 12->0x07caba, 13->0x07cace, 14->0x07cae2, 15->0x07caf6, 16->0x07cb0a, 17->0x07cb1e, 18->0x07cb32, 19->0x07cb46, 20->0x07cb5a, 21->0x07cb6e, 22->0x07cb82, 23->0x07cb96, 24->0x07cbaa, 25->0x07cbfb, 26->0x07cbbf, 27->0x07cbd3, 28->0x07cbe7, 29->0x07cbfb, 30->0x07cbfb, 31->0x07cbfd, 32->0x07cc11, 33->0x07cc25, 34->0x07cc39, 35->0x07cc4d, 36->0x07cc61
+  0x07c9c5: br -> 0x07cbfb
+  0x07c9ca: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+  0x07c9de: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0])
+  0x07c9f2: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2, 0])
+  0x07ca06: call 0x06000cdc_NTT12(note, [0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  0x07ca1a: call 0x06000cdc_NTT12(note, [0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0])
+  0x07ca2e: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1])
+  0x07ca42: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0])
+  0x07ca56: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0])
+  0x07ca6a: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0])
+  0x07ca7e: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1])
+  0x07ca92: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 1])
+  0x07caa6: call 0x06000cdc_NTT12(note, [0, -1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0])
+  0x07caba: call 0x06000cdc_NTT12(note, [0, -1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1])
+  0x07cace: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+  0x07cae2: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0])
+  0x07caf6: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0])
+  0x07cb0a: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 0])
+  0x07cb1e: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 0])
+  0x07cb32: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  0x07cb46: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+  0x07cb5a: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 1])
+  0x07cb6e: call 0x06000cdc_NTT12(note, [0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+  0x07cb82: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 1, 0, 3, 0, 0, 0, 0])
+  0x07cb96: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 3, 0, 0, 0, 0])
+  0x07cbaa: call 0x06000cdc_NTT12(note, [0, 0, -2, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+  0x07cbbf: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0])
+  0x07cbd3: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0])
+  0x07cbe7: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1])
+  0x07cbfb: ldarg.1
+  0x07cbfc: ret
+  --------------------------------------------------
+  0x07cbfd: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+  0x07cc11: call 0x06000cdc_NTT12(note, [0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  0x07cc25: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 2, 0])
+  0x07cc39: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2, 0])
+  0x07cc4d: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0])
+  0x07cc61: call 0x06000cdc_NTT12(note, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+  0x07cc75: ldarg.0
+  0x07cc76: ldfld currentChordRoot
+  0x07cc7b: ldc.i4.3
+  0x07cc7d: ldarg.0
+  0x07cc7e: ldarg.0
+  0x07cc7f: ldfld currentChordRoot
+  0x07cc84: ldc.i4.s 9
+  0x07cc87: ldarg.2
+  0x07cc88: and
+  0x07cc89: brfalse -> 0x07d123
+  0x07cc8e: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -4, -4, -3, -3, -3, 0, 0, -5])
+  0x07cd53: call 0x06000cdc_NTT12(note, [-3, -4, 0, -4, -4, -4, -3, -3, -3, 0, 0, -5])
+  0x07cd70: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -5, -4, -3, -3, -3, 0, 2, 5])
+  0x07cd8c: call 0x06000cdc_NTT12(note, [-6, -5, 0, -4, -5, -4, -3, -3, -2, 0, 2, -5])
+  0x07cda9: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -2, -5, -3, -3, -3, 0, 0, -5])
+  0x07cdc6: call 0x06000cdc_NTT12(note, [-1, -5, 0, -4, -2, -5, -3, -3, -3, 0, 2, -5])
+  0x07cde2: call 0x06000cdc_NTT12(note, [-3, -5, 0, -3, -2, -4, -3, -3, -3, 0, 2, -5])
+  0x07cdff: call 0x06000cdc_NTT12(note, [-4, -5, 0, -4, -4, -4, -3, -3, -3, 0, 0, -5])
+  0x07ce1c: call 0x06000cdc_NTT12(note, [-5, -5, 0, -3, -4, -4, -3, -4, -3, 0, 0, -5])
+  0x07ce39: call 0x06000cdc_NTT12(note, [-3, -5, 0, -3, -4, -4, -3, -4, -3, 0, 0, -5])
+  0x07ce56: call 0x06000cdc_NTT12(note, [-5, -5, 0, -5, -6, -4, -3, -4, -3, 0, 0, -5])
+  0x07ce73: call 0x06000cdc_NTT12(note, [-6, -5, 0, -5, -6, -4, -3, -4, -3, 0, 0, -5])
+  0x07ce90: call 0x06000cdc_NTT12(note, [-5, -5, 0, -1, -2, -5, -3, -4, -3, 0, 0, -5])
+  0x07ceac: call 0x06000cdc_NTT12(note, [-2, -5, 0, -1, -2, -5, -3, -4, -3, 0, 0, -5])
+  0x07cec8: call 0x06000cdc_NTT12(note, [-2, -5, 0, 0, -1, -4, -3, -2, -3, 0, 0, -5])
+  0x07cee3: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -5, -4, -3, -4, -3, 0, 2, -5])
+  0x07cf00: call 0x06000cdc_NTT12(note, [-3, -5, 0, -4, -5, -4, -3, -5, -3, 0, 2, -5])
+  0x07cf1d: call 0x06000cdc_NTT12(note, [-6, -5, 0, -6, -7, -4, -3, -4, -3, 0, -1, -5])
+  0x07cf3a: call 0x06000cdc_NTT12(note, [-6, -5, 0, -6, -7, -4, -3, -4, -3, 0, -1, -5])
+  0x07cf57: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -6, -4, -3, -3, -3, 0, 0, -5])
+  0x07cf74: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -6, -4, -3, -2, -3, 0, 0, -5])
+  0x07cf91: call 0x06000cdc_NTT12(note, [-6, -5, 0, -3, -6, -4, 3, -3, -3, 0, 0, -5])
+  0x07cfad: call 0x06000cdc_NTT12(note, [-2, -5, 0, -1, -2, -3, -3, -3, -3, 0, 0, -5])
+  0x07cfc9: call 0x06000cdc_NTT12(note, [-2, -5, 0, -4, -2, -4, -3, -1, -2, 0, 0, -5])
+  0x07cfe5: call 0x06000cdc_NTT12(note, [-2, -5, 0, -4, -2, -4, -3, 2, -3, 0, 0, -5])
+  0x07d001: call 0x06000cdc_NTT12(note, [-2, -5, -1, -2, -3, -4, -3, -3, -3, 0, 0, -5])
+  0x07d01e: call 0x06000cdc_NTT12(note, [-5, -5, 0, -5, -6, -4, -3, -4, -3, 0, 0, -5])
+  0x07d03b: call 0x06000cdc_NTT12(note, [-4, -5, 0, -4, -5, -4, -3, -3, -3, 0, 1, -5])
+  0x07d058: call 0x06000cdc_NTT12(note, [-4, -5, 0, -3, -6, -4, -3, -3, -3, 0, 0, -5])
+  0x07d075: ldarg.1
+  0x07d076: ret
+  --------------------------------------------------
+  0x07d077: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -4, -4, 1, 2, -3, 0, 0, -5])
+  0x07d092: call 0x06000cdc_NTT12(note, [-5, -5, 0, -4, -2, -5, -3, -3, -3, 0, 0, -5])
+  0x07d0af: call 0x06000cdc_NTT12(note, [-6, -5, 0, -4, -5, -4, -3, -4, -3, 0, 2, -5])
+  0x07d0cc: call 0x06000cdc_NTT12(note, [-6, -5, 0, -4, -5, -4, -3, -3, -2, 0, 2, -5])
+  0x07d0e9: call 0x06000cdc_NTT12(note, [-6, -5, 0, -4, -4, -4, -3, -3, -3, 0, 0, -5])
+  0x07d106: call 0x06000cdc_NTT12(note, [-2, -5, 0, -4, -2, -4, -3, -2, -3, 0, 0, -5])
+  0x07d123: ldarg.0
+  0x07d124: ldfld currentChordRoot
+  0x07d129: ldc.i4.8
+  0x07d12b: ldarg.0
+  0x07d12c: ldarg.0
+  0x07d12d: ldfld currentChordRoot
+  0x07d132: ldc.i4.s 12
+  0x07d135: ldarg.2
+  0x07d136: and
+  0x07d137: brfalse -> 0x07d5ff
+  0x07d13c: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -9, -9, -7, -7, -7, -12, 0, -8])
+  0x07d202: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -7, -8, -7, -7, -7, -12, 0, -8])
+  0x07d220: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -9, -9, -7, -8, -7, -12, 2, -8])
+  0x07d23e: call 0x06000cdc_NTT12(note, [-8, -7, 0, -9, -10, -9, -7, -8, -7, -12, 2, -8])
+  0x07d25c: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -9, -9, -7, -5, -8, -12, 0, -8])
+  0x07d27a: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -5, -9, -7, -5, -8, -12, 2, -8])
+  0x07d298: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -7, -9, -6, -5, -7, -12, 2, -8])
+  0x07d2b6: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -8, -9, -7, -7, -7, -12, 0, -8])
+  0x07d2d4: call 0x06000cdc_NTT12(note, [-9, -8, 0, -8, -9, -9, -7, -7, -7, -12, 0, -8])
+  0x07d2f2: call 0x06000cdc_NTT12(note, [-9, -8, 0, -6, -7, -9, -7, -7, -7, -12, 0, -8])
+  0x07d310: call 0x06000cdc_NTT12(note, [-9, -8, 0, -8, -9, -9, -6, -9, -7, -12, 0, -8])
+  0x07d32e: call 0x06000cdc_NTT12(note, [-9, -8, 0, -9, -10, -9, -6, -9, -7, -12, 0, -8])
+  0x07d34c: call 0x06000cdc_NTT12(note, [-9, -8, 0, -8, -9, -9, -7, -5, -8, -12, 0, -8])
+  0x07d36a: call 0x06000cdc_NTT12(note, [-9, -8, 0, -8, -6, -9, -7, -5, -8, -12, 0, -8])
+  0x07d388: call 0x06000cdc_NTT12(note, [-7, -8, 0, 5, -6, -9, -7, -4, -7, -12, 0, -8])
+  0x07d3a5: call 0x06000cdc_NTT12(note, [-9, -8, 0, -8, -9, -9, -7, -8, -7, -12, 2, -8])
+  0x07d3c3: call 0x06000cdc_NTT12(note, [-10, -8, 0, -12, -13, -9, -7, -8, -7, -12, 2, -8])
+  0x07d3e1: call 0x06000cdc_NTT12(note, [-9, -8, 0, -9, -10, -9, -7, -10, -7, -12, -1, -8])
+  0x07d3ff: call 0x06000cdc_NTT12(note, [-9, -8, 0, -9, -10, -9, -7, -10, -7, -12, -1, -8])
+  0x07d41d: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -9, -9, -7, -9, -7, -12, 0, -8])
+  0x07d43b: call 0x06000cdc_NTT12(note, [-7, -8, 0, -9, -9, -9, -7, -9, -7, -12, 0, -8])
+  0x07d459: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -10, -9, -6, -9, -7, -12, 0, -8])
+  0x07d477: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -6, -9, -4, -5, -6, -12, 0, -8])
+  0x07d495: call 0x06000cdc_NTT12(note, [-6, -7, 0, -9, -6, -9, -7, -5, -7, -12, 0, -8])
+  0x07d4b3: call 0x06000cdc_NTT12(note, [-3, -8, 0, -9, -6, -9, -7, -5, -7, -12, 0, -8])
+  0x07d4d1: call 0x06000cdc_NTT12(note, [-8, -8, -1, -9, -6, -9, -5, -6, -7, -12, 0, -8])
+  0x07d4ef: call 0x06000cdc_NTT12(note, [-9, -8, 0, -8, -9, -9, -7, -9, -7, -12, 0, -8])
+  0x07d50d: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -8, -9, -7, -8, -7, -12, 1, -8])
+  0x07d52b: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -8, -9, -6, -9, -7, -12, 0, -8])
+  0x07d549: ldarg.1
+  0x07d54a: ret
+  --------------------------------------------------
+  0x07d54b: call 0x06000cdc_NTT12(note, [-7, -8, 0, -9, -9, -9, -7, -7, -7, -12, 0, -6])
+  0x07d569: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -9, -9, -7, -5, -8, -12, 0, -8])
+  0x07d587: call 0x06000cdc_NTT12(note, [-9, -8, 0, -9, -10, -9, -7, -8, -7, -12, 2, -8])
+  0x07d5a5: call 0x06000cdc_NTT12(note, [-8, -7, 0, -9, -10, -9, -7, -8, -7, -12, 2, -8])
+  0x07d5c3: call 0x06000cdc_NTT12(note, [-8, -8, 0, -9, -10, -9, -7, -7, -7, -12, 0, -8])
+  0x07d5e1: call 0x06000cdc_NTT12(note, [-7, -8, 0, -9, -6, -9, -7, -5, -7, -12, 0, -8])
+  0x07d5ff: ldarg.1
+
+--- MOTOR KORG/KETRON 0x083B40..0x083D3F ---
+  0x083b40: stloc.s V_48
+  0x083b42: ldarg.2
+  0x083b48: brtrue.s -> 0x083b4b
+  0x083b4b: ldloc.s V_5
+  0x083b4d: stloc.0
+  0x083b4e: ldarg.s A_5
+  0x083b50: brfalse.s -> 0x083b7c
+  0x083b52: ldarg.0
+  0x083b53: ldarg.1
+  0x083b54: ldarg.3
+  0x083b55: callvirt 0x06000cd7
+  0x083b5a: stloc.1
+  0x083b5b: ldloc.1
+  0x083b5c: ldc.i4.0
+  0x083b5d: ble.s -> 0x083b61
+  0x083b5f: ldloc.1
+  0x083b60: ret
+  --------------------------------------------------
+  0x083b61: ldarg.1
+  0x083b62: ldc.i4.s 9
+  0x083b64: beq -> 0x083d17
+  0x083b69: ldarg.0
+  0x083b6a: ldarg.1
+  0x083b6b: ldarg.3
+  0x083b6c: callvirt 0x06000cda
+  0x083b71: stloc.2
+  0x083b72: ldloc.2
+  0x083b73: ldc.i4.0
+  0x083b74: ble.s -> 0x083b9e
+  0x083b76: ldarg.s A_4
+  0x083b78: ldc.i4.1
+  0x083b7a: ldloc.2
+  0x083b7b: ret
+  --------------------------------------------------
+  0x083b7c: ldarg.1
+  0x083b7d: ldc.i4.s 9
+  0x083b7f: beq -> 0x083d17
+  0x083b84: ldarg.1
+  0x083b85: ldc.i4.8
+  0x083b86: beq -> 0x083d17
+  0x083b8b: ldarg.0
+  0x083b8c: ldarg.1
+  0x083b8d: ldarg.3
+  0x083b8e: callvirt 0x06000cd6
+  0x083b93: brfalse.s -> 0x083b9e
+  0x083b95: ldarg.s A_4
+  0x083b97: ldc.i4.1
+  0x083b99: br -> 0x083d17
+  0x083b9e: ldarg.1
+  0x083b9f: ldc.i4.4
+  0x083ba0: bne.un.s -> 0x083bea
+  0x083ba2: ldarg.0
+  0x083ba3: ldfld bassToLowest
+  0x083ba8: ldarg.0
+  0x083ba9: ldfld currentChordRoot
+  0x083bae: ldarg.0
+  0x083baf: ldfld lowestBassNote
+  0x083bb6: ldc.i4.0
+  0x083bb9: and
+  0x083bba: ldarg.3
+  0x083bbb: ldc.i4.s 12
+  0x083bbd: rem
+  0x083bbe: ldc.i4.0
+  0x083bc1: and
+  0x083bc2: brfalse -> 0x083cb9
+  0x083bc7: ldarg.0
+  0x083bc8: ldfld lowestBassNote
+  0x083bcd: ldc.i4.s 24
+  0x083bcf: add.ovf
+  0x083bd2: stloc.1
+  0x083bd3: ldarg.1
+  0x083bd5: ldarg.3
+  0x083bd6: ldc.i4.s 28
+  0x083bd8: bge.s -> 0x083be3
+  0x083bda: ldarg.3
+  0x083bdb: ldc.i4.s 12
+  0x083bdd: add.ovf
+  0x083be0: stloc.1
+  0x083be1: ldarg.1
+  0x083be3: ldarg.3
+  0x083be4: stloc.0
+  0x083be5: br -> 0x083d17
+  0x083bea: ldarg.0
+  0x083beb: ldfld 0x04000691
+  0x083bf0: ldstr 'Intro'
+  0x083bf5: ldc.i4.0
+  0x083bf6: call 0x0a0000c4
+  0x083bfb: ldarg.0
+  0x083bfc: ldfld 0x04000691
+  0x083c01: ldstr 'Ending'
+  0x083c06: ldc.i4.0
+  0x083c07: call 0x0a0000c4
+  0x083c0c: or
+  0x083c0d: ldarg.0
+  0x083c0e: ldfld 0x04000691
+  0x083c13: ldstr 'RIFF'
+  0x083c18: ldc.i4.0
+  0x083c19: call 0x0a0000c4
+  0x083c1e: or
+  0x083c1f: ldc.i4.0
+  0x083c21: ldarg.1
+  0x083c22: brfalse.s -> 0x083c5f
+  0x083c24: ldarg.0
+  0x083c25: ldarg.3
+  0x083c26: ldc.i4.2
+  0x083c27: callvirt 0x06000cdd
+  0x083c2c: ldarg.0
+  0x083c2d: ldfld currentChordRoot
+  0x083c32: add.ovf
+  0x083c34: stloc.0
+  0x083c35: ldarg.0
+  0x083c36: ldfld currentChordRoot
+  0x083c3b: ldc.i4.6
+  0x083c3c: ble -> 0x083d17
+  0x083c41: ldloc.0
+  0x083c42: ldc.i4.s 11
+  0x083c44: ble.s -> 0x083c4c
+  0x083c46: ldloc.0
+  0x083c47: ldc.i4.s 12
+  0x083c49: sub.ovf
+  0x083c4b: stloc.0
+  0x083c4c: ldloc.0
+  0x083c4d: ldc.i4.s 63
+  0x083c4f: bge -> 0x083d17
+  0x083c54: ldloc.0
+  0x083c55: ldc.i4.s 12
+  0x083c57: add.ovf
+  0x083c59: stloc.0
+  0x083c5a: br -> 0x083d17
+  0x083c5f: ldarg.3
+  0x083c60: ldc.i4.s 60
+  0x083c62: blt.s -> 0x083cb9
+  0x083c64: ldarg.0
+  0x083c65: callvirt 0x06000c08
+  0x083c6a: ldfld 0x040000a0
+  0x083c6f: ldarg.2
+  0x083c71: ldc.i4.0
+  0x083c73: ldarg.1
+  0x083c75: ldc.i4.0
+  0x083c76: bne.un.s -> 0x083ca6
+  0x083c78: ldarg.0
+  0x083c79: ldarg.3
+  0x083c7a: ldc.i4.1
+  0x083c7b: callvirt 0x06000cdd
+  0x083c80: ldarg.0
+  0x083c81: ldfld currentChordRoot
+  0x083c86: add.ovf
+  0x083c88: stloc.0
+  0x083c89: ldarg.0
+  0x083c8a: ldfld currentChordRoot
+  0x083c8f: ldarg.0
+  0x083c90: callvirt 0x06000c08
+  0x083c95: ldfld 0x0400008a
+  0x083c9a: ldc.i4.3
+  0x083c9b: add.ovf
+  0x083c9c: ble.s -> 0x083d17
+  0x083c9e: ldloc.0
+  0x083c9f: ldc.i4.s 12
+  0x083ca1: sub.ovf
+  0x083ca3: stloc.0
+  0x083ca4: br.s -> 0x083d17
+  0x083ca6: ldarg.0
+  0x083ca7: ldarg.3
+  0x083ca8: ldc.i4.0
+  0x083ca9: callvirt 0x06000cdd
+  0x083cae: ldarg.0
+  0x083caf: ldfld currentChordRoot
+  0x083cb4: add.ovf
+  0x083cb6: stloc.0
+  0x083cb7: br.s -> 0x083d17
+  0x083cb9: ldarg.0
+  0x083cba: ldarg.3
+  0x083cbb: ldc.i4.2
+  0x083cbc: callvirt 0x06000cdd
+  0x083cc1: ldarg.0
+  0x083cc2: ldfld currentChordRoot
+  0x083cc7: add.ovf
+  0x083cc9: stloc.0
+  0x083cca: ldarg.0
+  0x083ccb: ldfld currentChordRoot
+  0x083cd0: ldarg.0
+  0x083cd1: callvirt 0x06000c08
+  0x083cd6: ldfld 0x0400008a
+  0x083cdb: ldc.i4.3
+  0x083cdc: add.ovf
+  0x083cde: ldarg.0
+  0x083cdf: ldloc.0
+  0x083ce0: ldc.i4.s 11
+  0x083ce3: ldarg.0
+  0x083ce4: and
+  0x083ce5: brfalse.s -> 0x083ced
+  0x083ce7: ldloc.0
+  0x083ce8: ldc.i4.s 12
+  0x083cea: sub.ovf
+  0x083cec: stloc.0
+  0x083ced: ldarg.0
+  0x083cee: callvirt 0x06000c08
+  0x083cf3: ldfld 0x0400008b
+  0x083cf8: ldc.i4.0
+  0x083cfa: ldarg.1
+  0x083cfb: brfalse.s -> 0x083d12
+  0x083cfd: br.s -> 0x083d05
+  0x083cff: ldloc.0
+  0x083d00: ldc.i4.s 12
+  0x083d02: add.ovf
+  0x083d04: stloc.0
+  0x083d05: ldloc.0
+  0x083d06: ldc.i4.s 24
+  0x083d08: blt.s -> 0x083cff
+  0x083d0a: br.s -> 0x083d17
+  0x083d0c: ldloc.0
+  0x083d0d: ldc.i4.s 12
+  0x083d0f: add.ovf
+  0x083d11: stloc.0
+  0x083d12: ldloc.0
+  0x083d13: ldc.i4.s 28
+  0x083d15: blt.s -> 0x083d0c
+  0x083d17: ldloc.0
+  0x083d18: ret
+  --------------------------------------------------
+  0x083d1c: stloc.s V_48
+  0x083d1e: ldarg.3
+  0x083d24: beq.s -> 0x083d27
+  0x083d27: ldloc.s V_5
+  0x083d29: stloc.0
+  0x083d2a: ldarg.s A_6
+  0x083d2d: stloc.1
+  0x083d2e: ldarg.0
+  0x083d2f: callvirt 0x06000c09
+  0x083d34: ldfld styleSectionsList
+  0x083d39: ldarg.s A_4
+```
+
+## 2. Seletor de Chord Variations Korg (`Arrange A/B/C/D MAJ / MIN / 7TH`, `0x084D54..0x08509F` e `0x091A00..0x096000`)
+```
+  0x084d54: stloc.s V_48
+  0x084d56: ldarg.1
+  0x084d58: bgt -> 0x32084d60
+  0x084d5f: ldloc.s V_2
+  0x084d61: ldfld 0x0400064c
+  0x084d66: ldc.i4.1
+  0x084d67: bne.un.s -> 0x084d72
+  0x084d69: ldarg.0
+  0x084d6a: callvirt 0x06000c09
+  0x084d6f: stloc.0
+  0x084d70: br.s -> 0x084d94
+  0x084d72: ldarg.0
+  0x084d73: ldfld 0x0400064c
+  0x084d78: ldc.i4.2
+  0x084d79: bne.un.s -> 0x084d84
+  0x084d7b: ldarg.0
+  0x084d7c: callvirt 0x06000c08
+  0x084d81: stloc.0
+  0x084d82: br.s -> 0x084d94
+  0x084d84: ldarg.0
+  0x084d85: ldfld 0x0400064c
+  0x084d8a: ldc.i4.4
+  0x084d8b: bne.un.s -> 0x084d94
+  0x084d8d: ldarg.0
+  0x084d8e: callvirt 0x06000c0a
+  0x084d93: stloc.0
+  0x084d94: ldc.i4.0
+  0x084d95: ldloc.0
+  0x084d96: ldfld styleSectionsList
+  0x084d9b: callvirt 0x0a0000c5
+  0x084da0: ldc.i4.1
+  0x084da1: sub.ovf
+  0x084da2: stloc.1
+  0x084da3: stloc.2
+  0x084da4: br.s -> 0x084dd6
+  0x084da6: ldloc.0
+  0x084da7: ldfld styleSectionsList
+  0x084dac: ldloc.2
+  0x084dad: callvirt 0x0a0000bd
+  0x084db2: ldfld sectionName
+  0x084db7: stloc.3
+  0x084db8: ldloc.3
+  0x084db9: call 0x0a000192
+  0x084dbe: ldarg.1
+  0x084dbf: call 0x0a000192
+  0x084dc4: ldc.i4.0
+  0x084dc5: call 0x0a00005f
+  0x084dca: ldc.i4.0
+  0x084dcb: bne.un.s -> 0x084dd2
+  0x084dcd: br -> 0x08509b
+  0x084dd2: ldloc.2
+  0x084dd3: ldc.i4.1
+  0x084dd4: add.ovf
+  0x084dd5: stloc.2
+  0x084dd6: ldloc.2
+  0x084dd7: ldloc.1
+  0x084dd8: ble.s -> 0x084da6
+  0x084dda: ldarg.1
+  0x084ddb: ldstr 'Fill In AA'
+  0x084de0: ldc.i4.0
+  0x084de1: call 0x0a00005f
+  0x084de6: ldc.i4.0
+  0x084de7: bne.un.s -> 0x084df7
+  0x084de9: ldstr 'Fill In 1'
+  0x084def: stloc.1
+  0x084df2: br -> 0x085047
+  0x084df7: ldarg.1
+  0x084df8: ldstr 'Fill In BB'
+  0x084dfd: ldc.i4.0
+  0x084dfe: call 0x0a00005f
+  0x084e03: ldc.i4.0
+  0x084e04: bne.un.s -> 0x084e14
+  0x084e06: ldstr 'Fill In 2'
+  0x084e0c: stloc.1
+  0x084e0f: br -> 0x085047
+  0x084e14: ldarg.1
+  0x084e15: ldstr 'Fill In CC'
+  0x084e1a: ldc.i4.0
+  0x084e1b: call 0x0a00005f
+  0x084e20: ldc.i4.0
+  0x084e21: bne.un.s -> 0x084e31
+  0x084e23: ldstr 'Fill In 3'
+  0x084e29: stloc.1
+  0x084e2c: br -> 0x085047
+  0x084e31: ldarg.1
+  0x084e32: ldstr 'Fill In BA'
+  0x084e37: ldc.i4.0
+  0x084e38: call 0x0a00005f
+  0x084e3d: ldc.i4.0
+  0x084e3e: bne.un.s -> 0x084e4e
+  0x084e40: ldstr 'Fill In Break'
+  0x084e46: stloc.1
+  0x084e49: br -> 0x085047
+  0x084e4e: ldarg.1
+  0x084e4f: ldstr 'Fill In 1'
+  0x084e54: ldc.i4.0
+  0x084e55: call 0x0a00005f
+  0x084e5a: ldc.i4.0
+  0x084e5b: bne.un.s -> 0x084e6b
+  0x084e5d: ldstr 'Fill In AA'
+  0x084e63: stloc.1
+  0x084e66: br -> 0x085047
+  0x084e6b: ldarg.1
+  0x084e6c: ldstr 'Fill In 2'
+  0x084e71: ldc.i4.0
+  0x084e72: call 0x0a00005f
+  0x084e77: ldc.i4.0
+  0x084e78: bne.un.s -> 0x084e88
+  0x084e7a: ldstr 'Fill In BB'
+  0x084e80: stloc.1
+  0x084e83: br -> 0x085047
+  0x084e88: ldarg.1
+  0x084e89: ldstr 'Fill In 3'
+  0x084e8e: ldc.i4.0
+  0x084e8f: call 0x0a00005f
+  0x084e94: ldc.i4.0
+  0x084e95: bne.un.s -> 0x084ea5
+  0x084e97: ldstr 'Fill In CC'
+  0x084e9d: stloc.1
+  0x084ea0: br -> 0x085047
+  0x084ea5: ldarg.1
+  0x084ea6: ldstr 'Fill In Break'
+  0x084eab: ldc.i4.0
+  0x084eac: call 0x0a00005f
+  0x084eb1: ldc.i4.0
+  0x084eb2: bne.un.s -> 0x084ec2
+  0x084eb4: ldstr 'Fill In BA'
+  0x084eba: stloc.1
+  0x084ebd: br -> 0x085047
+  0x084ec2: ldarg.1
+  0x084ec3: ldstr 'Main RIFF'
+  0x084ec8: ldc.i4.0
+  0x084ec9: call 0x0a00005f
+  0x084ece: ldc.i4.0
+  0x084ecf: bne.un.s -> 0x084edf
+  0x084ed1: ldstr 'Main D'
+  0x084ed7: stloc.1
+  0x084eda: br -> 0x085047
+  0x084edf: ldarg.1
+  0x084ee0: ldstr 'Main D'
+  0x084ee5: ldc.i4.0
+  0x084ee6: call 0x0a00005f
+  0x084eeb: ldc.i4.0
+  0x084eec: bne.un.s -> 0x084efc
+  0x084eee: ldstr 'Main RIFF'
+  0x084ef4: stloc.1
+  0x084ef7: br -> 0x085047
+  0x084efc: ldarg.1
+  0x084efd: ldstr 'Intro A'
+  0x084f02: ldc.i4.0
+  0x084f03: call 0x0a00005f
+  0x084f08: ldc.i4.0
+  0x084f09: bne.un.s -> 0x084f19
+  0x084f0b: ldstr 'Intro 1'
+  0x084f11: stloc.1
+  0x084f14: br -> 0x085047
+  0x084f19: ldarg.1
+  0x084f1a: ldstr 'Intro B'
+  0x084f1f: ldc.i4.0
+  0x084f20: call 0x0a00005f
+  0x084f25: ldc.i4.0
+  0x084f26: bne.un.s -> 0x084f36
+  0x084f28: ldstr 'Intro 2'
+  0x084f2e: stloc.1
+  0x084f31: br -> 0x085047
+  0x084f36: ldarg.1
+  0x084f37: ldstr 'Intro C'
+  0x084f3c: ldc.i4.0
+  0x084f3d: call 0x0a00005f
+  0x084f42: ldc.i4.0
+  0x084f43: bne.un.s -> 0x084f53
+  0x084f45: ldstr 'Intro 3'
+  0x084f4b: stloc.1
+  0x084f4e: br -> 0x085047
+  0x084f53: ldarg.1
+  0x084f54: ldstr 'Intro 1'
+  0x084f59: ldc.i4.0
+  0x084f5a: call 0x0a00005f
+  0x084f5f: ldc.i4.0
+  0x084f60: bne.un.s -> 0x084f70
+  0x084f62: ldstr 'Intro A'
+  0x084f68: stloc.1
+  0x084f6b: br -> 0x085047
+  0x084f70: ldarg.1
+  0x084f71: ldstr 'Intro 2'
+  0x084f76: ldc.i4.0
+  0x084f77: call 0x0a00005f
+  0x084f7c: ldc.i4.0
+  0x084f7d: bne.un.s -> 0x084f8d
+  0x084f7f: ldstr 'Intro B'
+  0x084f85: stloc.1
+  0x084f88: br -> 0x085047
+  0x084f8d: ldarg.1
+  0x084f8e: ldstr 'Intro 3'
+  0x084f93: ldc.i4.0
+  0x084f94: call 0x0a00005f
+  0x084f99: ldc.i4.0
+  0x084f9a: bne.un.s -> 0x084faa
+  0x084f9c: ldstr 'Intro C'
+  0x084fa2: stloc.1
+  0x084fa5: br -> 0x085047
+  0x084faa: ldarg.1
+  0x084fab: ldstr 'Ending A'
+  0x084fb0: ldc.i4.0
+  0x084fb1: call 0x0a00005f
+  0x084fb6: ldc.i4.0
+  0x084fb7: bne.un.s -> 0x084fc7
+  0x084fb9: ldstr 'Ending 1'
+  0x084fbf: stloc.1
+  0x084fc2: br -> 0x085047
+  0x084fc7: ldarg.1
+  0x084fc8: ldstr 'Ending B'
+  0x084fcd: ldc.i4.0
+  0x084fce: call 0x0a00005f
+  0x084fd3: ldc.i4.0
+  0x084fd4: bne.un.s -> 0x084fe1
+  0x084fd6: ldstr 'Ending 2'
+  0x084fdc: stloc.1
+  0x084fdf: br.s -> 0x085047
+  0x084fe1: ldarg.1
+  0x084fe2: ldstr 'Ending C'
+  0x084fe7: ldc.i4.0
+  0x084fe8: call 0x0a00005f
+  0x084fed: ldc.i4.0
+  0x084fee: bne.un.s -> 0x084ffb
+  0x084ff0: ldstr 'Ending 3'
+  0x084ff6: stloc.1
+  0x084ff9: br.s -> 0x085047
+  0x084ffb: ldarg.1
+  0x084ffc: ldstr 'Ending 1'
+  0x085001: ldc.i4.0
+  0x085002: call 0x0a00005f
+  0x085007: ldc.i4.0
+  0x085008: bne.un.s -> 0x085015
+  0x08500a: ldstr 'Ending A'
+  0x085010: stloc.1
+  0x085013: br.s -> 0x085047
+  0x085015: ldarg.1
+  0x085016: ldstr 'Ending 2'
+  0x08501b: ldc.i4.0
+  0x08501c: call 0x0a00005f
+  0x085021: ldc.i4.0
+  0x085022: bne.un.s -> 0x08502f
+  0x085024: ldstr 'Ending B'
+  0x08502a: stloc.1
+  0x08502d: br.s -> 0x085047
+  0x08502f: ldarg.1
+  0x085030: ldstr 'Ending 3'
+  0x085035: ldc.i4.0
+  0x085036: call 0x0a00005f
+  0x08503b: ldc.i4.0
+  0x08503c: bne.un.s -> 0x085047
+  0x08503e: ldstr 'Ending C'
+  0x085044: stloc.1
+  0x085047: ldc.i4.0
+  0x085048: ldloc.0
+  0x085049: ldfld styleSectionsList
+  0x08504e: callvirt 0x0a0000c5
+  0x085053: ldc.i4.1
+  0x085054: sub.ovf
+  0x085055: stloc.s V_4
+  0x085057: stloc.s V_5
+  0x085059: br.s -> 0x08508d
+  0x08505b: ldloc.0
+  0x08505c: ldfld styleSectionsList
+  0x085061: ldloc.s V_5
+  0x085063: callvirt 0x0a0000bd
+  0x085068: ldfld sectionName
+  0x08506d: stloc.s V_6
+  0x08506f: ldloc.s V_6
+  0x085071: call 0x0a000192
+  0x085076: ldarg.1
+  0x085077: call 0x0a000192
+  0x08507c: ldc.i4.0
+  0x08507d: call 0x0a00005f
+  0x085082: ldc.i4.0
+  0x085083: bne.un.s -> 0x085087
+  0x085085: br.s -> 0x085099
+  0x085087: ldloc.s V_5
+  0x085089: ldc.i4.1
+  0x08508a: add.ovf
+  0x08508b: stloc.s V_5
+  0x08508d: ldloc.s V_5
+  0x08508f: ldloc.s V_4
+  0x085091: ble.s -> 0x08505b
+  0x085097: stloc.0
+  0x085098: ret
+  --------------------------------------------------
+  0x085099: ldarg.1
+  0x08509a: ret
+  --------------------------------------------------
+  0x08509b: ldarg.1
+  0x08509c: ret
+  --------------------------------------------------
+
+--- PARSER KORG STI/STY E CHORD VARIATIONS (0x091A00..0x096000) ---
+  0x091a00: call 0x0a0000c4
+  0x091a05: ldc.i4.0
+  0x091a07: ldarg.1
+  0x091a08: brtrue.s -> 0x091a30
+  0x091a0a: ldarg.0
+  0x091a0b: ldstr 'Fill In 3U'
+  0x091a10: callvirt 0x06000d47
+  0x091a15: brfalse.s -> 0x091a56
+  0x091a17: ldarg.0
+  0x091a18: ldstr 'Fill In 3U'
+  0x091a1d: ldc.i4.3
+  0x091a1e: ldc.i4.0
+  0x091a1f: callvirt 0x06000d4e
+  0x091a24: ldarg.0
+  0x091a25: ldarg.1
+  0x091a26: stfld 0x04000695
+  0x091a2b: br -> 0x091ad6
+  0x091a30: ldarg.0
+  0x091a31: ldstr 'Fill In 3D'
+  0x091a36: callvirt 0x06000d47
+  0x091a3b: brfalse.s -> 0x091a56
+  0x091a3d: ldarg.0
+  0x091a3e: ldstr 'Fill In 3D'
+  0x091a43: ldc.i4.3
+  0x091a44: ldc.i4.0
+  0x091a45: callvirt 0x06000d4e
+  0x091a4a: ldarg.0
+  0x091a4b: ldarg.1
+  0x091a4c: stfld 0x04000695
+  0x091a51: br -> 0x091ad6
+  0x091a56: ldarg.0
+  0x091a57: ldarg.1
+  0x091a58: stfld 0x04000694
+  0x091a5d: ldarg.0
+  0x091a5e: ldarg.1
+  0x091a5f: stfld 0x04000695
+  0x091a64: ldarg.3
+  0x091a65: brtrue.s -> 0x091ab0
+  0x091a67: ldarg.0
+  0x091a68: ldc.i4.s 10
+  0x091a6a: ldc.i4.0
+  0x091a6b: ldc.i4.0
+  0x091a70: stloc.0
+  0x091a71: callvirt 0x06000c13
+  0x091a76: ldarg.0
+  0x091a77: ldfld 0x04000691
+  0x091a7c: ldstr 'Fill In'
+  0x091a81: ldc.i4.0
+  0x091a82: call 0x0a0000c4
+  0x091a87: ldc.i4.0
+  0x091a89: ldarg.1
+  0x091a8a: brfalse.s -> 0x091a93
+  0x091a8c: ldarg.0
+  0x091a8d: ldc.i4.1
+  0x091a8e: stfld 0x040006c0
+  0x091a93: ldarg.0
+  0x091a94: ldfld 0x04000691
+  0x091a99: ldstr 'Intro'
+  0x091a9e: ldc.i4.0
+  0x091a9f: call 0x0a0000c4
+  0x091aa4: ldc.i4.0
+  0x091aa6: ldarg.1
+  0x091aa7: brfalse.s -> 0x091ab0
+  0x091aa9: ldarg.0
+  0x091aaa: ldc.i4.1
+  0x091aab: stfld 0x040006c1
+  0x091ab0: ldarg.0
+  0x091ab1: ldfld 0x0400069b
+  0x091ab6: brtrue.s -> 0x091ad6
+  0x091ab8: ldarg.0
+  0x091ab9: ldarg.1
+  0x091aba: callvirt 0x06000d68
+  0x091abf: stloc.1
+  0x091ac0: ldloc.1
+  0x091ac1: ldc.i4 100000
+  0x091ac6: beq.s -> 0x091ad6
+  0x091ac8: ldarg.0
+  0x091ac9: ldloc.1
+  0x091acb: ldc.i4.0
+  0x091acc: ldc.i4 255
+  0x091ad1: callvirt 0x06000cd4
+  0x091ad6: ldarg.0
+  0x091ad7: ldfld 0x0400064c
+  0x091adc: ldc.i4.2
+  0x091add: bne.un.s -> 0x091aeb
+  0x091adf: ldarg.0
+  0x091ae0: ldarg.0
+  0x091ae1: ldfld 0x04000695
+  0x091ae6: callvirt 0x06000cd1
+  0x091aeb: ldarg.3
+  0x091aec: brfalse.s -> 0x091b00
+  0x091aee: ldarg.0
+  0x091aef: ldarg.0
+  0x091af0: ldfld 0x04000695
+  0x091af5: ldc.i4.0
+  0x091af6: callvirt 0x06000d4b
+  0x091afb: br -> 0x091b8c
+  0x091b00: ldarg.0
+  0x091b01: ldc.i4.s 47
+  0x091b03: ldc.i4.0
+  0x091b04: ldc.i4.0
+  0x091b05: ldarg.0
+  0x091b06: ldfld 0x04000695
+  0x091b0b: callvirt 0x06000c13
+  0x091b10: br.s -> 0x091b8c
+  0x091b12: ldarg.0
+  0x091b13: ldarg.1
+  0x091b14: stfld 0x04000694
+  0x091b19: ldarg.0
+  0x091b1a: ldc.i4.s 10
+  0x091b1c: ldc.i4.0
+  0x091b1d: ldc.i4.0
+  0x091b22: stloc.0
+  0x091b23: callvirt 0x06000c13
+  0x091b28: ldarg.0
+  0x091b29: ldfld 0x0400069b
+  0x091b2e: brtrue.s -> 0x091b8c
+  0x091b30: ldarg.0
+  0x091b31: ldarg.1
+  0x091b32: callvirt 0x06000d68
+  0x091b37: stloc.2
+  0x091b38: ldloc.2
+  0x091b39: ldc.i4 100000
+  0x091b3e: beq.s -> 0x091b8c
+  0x091b40: ldarg.0
+  0x091b41: ldloc.2
+  0x091b43: ldc.i4.0
+  0x091b44: ldc.i4 255
+  0x091b49: callvirt 0x06000cd4
+  0x091b4e: br.s -> 0x091b8c
+  0x091b50: ldarg.0
+  0x091b51: ldarg.1
+  0x091b52: stfld 0x04000694
+  0x091b57: ldarg.0
+  0x091b58: ldc.i4.s 10
+  0x091b5a: ldc.i4.0
+  0x091b5b: ldc.i4.0
+  0x091b60: stloc.0
+  0x091b61: callvirt 0x06000c13
+  0x091b66: ldarg.0
+  0x091b67: ldfld 0x0400069b
+  0x091b6c: brtrue.s -> 0x091b8c
+  0x091b6e: ldarg.0
+  0x091b6f: ldarg.1
+  0x091b70: callvirt 0x06000d68
+  0x091b75: stloc.3
+  0x091b76: ldloc.3
+  0x091b77: ldc.i4 100000
+  0x091b7c: beq.s -> 0x091b8c
+  0x091b7e: ldarg.0
+  0x091b7f: ldloc.3
+  0x091b81: ldc.i4.0
+  0x091b82: ldc.i4 255
+  0x091b87: callvirt 0x06000cd4
+  0x091b8c: ret
+  --------------------------------------------------
+  0x091b91: ldarg.0
+  0x091b92: ldarg.0
+  0x091b93: callvirt 0x0600092a
+  0x091b98: callvirt 0x0a000032
+  0x091b9d: ldarg.0
+  0x091b9e: callvirt 0x0600092a
+  0x091ba3: callvirt 0x0a000032
+  0x091ba8: ldarg.1
+  0x091baa: ldc.i4.0
+  0x091bae: callvirt 0x0a000326
+  0x091bb3: callvirt 0x0a0002a3
+  0x091bb8: callvirt 0x0a000327
+  0x091bbd: call 0x0a000132
+  0x091bc2: ldc.i4.4
+  0x091bc3: ldc.i4.0
+  0x091bc4: callvirt 0x06000d4e
+  0x091bc9: ret
+  --------------------------------------------------
+  0x091bcc: stloc.s V_48
+  0x091bce: ldarg.3
+  0x091bd7: ldloc.s V_2
+  0x091bd9: ldfld 0x040006a8
+  0x091bde: ldarg.0
+  0x091bdf: ldfld 0x040005dc
+  0x091be4: bne.un.s -> 0x091be7
+  0x091be6: ret
+  --------------------------------------------------
+  0x091be7: ldarg.0
+  0x091be8: ldarg.0
+  0x091be9: ldfld 0x040006a8
+  0x091bee: ldc.i4.1
+  0x091bef: add.ovf
+  0x091bf0: stfld 0x040006a9
+  0x091bf5: ldarg.0
+  0x091bf6: ldfld 0x0400064c
+  0x091bfb: ldc.i4.1
+  0x091bfc: bne.un.s -> 0x091c07
+  0x091bfe: ldarg.0
+  0x091bff: callvirt 0x06000c09
+  0x091c04: stloc.0
+  0x091c05: br.s -> 0x091c29
+  0x091c07: ldarg.0
+  0x091c08: ldfld 0x0400064c
+  0x091c0d: ldc.i4.2
+  0x091c0e: bne.un.s -> 0x091c19
+  0x091c10: ldarg.0
+  0x091c11: callvirt 0x06000c08
+  0x091c16: stloc.0
+  0x091c17: br.s -> 0x091c29
+  0x091c19: ldarg.0
+  0x091c1a: ldfld 0x0400064c
+  0x091c1f: ldc.i4.4
+  0x091c20: bne.un.s -> 0x091c29
+  0x091c22: ldarg.0
+  0x091c23: callvirt 0x06000c0a
+  0x091c28: stloc.0
+  0x091c29: ldloc.0
+  0x091c2a: brfalse.s -> 0x091c38
+  0x091c2c: ldloc.0
+  0x091c2d: ldarg.0
+  0x091c2e: ldfld 0x040006a9
+  0x091c33: stfld 0x04000366
+  0x091c38: ldarg.0
+  0x091c39: ldc.i4.1
+  0x091c3a: stfld 0x04000667
+  0x091c3f: ldarg.0
+  0x091c40: ldfld 0x04000616
+  0x091c45: brtrue.s -> 0x091c5c
+  0x091c47: ldarg.0
+  0x091c48: ldc.i4.s 16
+  0x091c4a: ldarg.0
+  0x091c4b: ldfld 0x040006a9
+  0x091c51: ldc.i4.0
+  0x091c56: stloc.0
+  0x091c57: callvirt 0x06000c13
+  0x091c5c: ret
+  --------------------------------------------------
+  0x091c60: stloc.s V_48
+  0x091c62: ldarg.3
+  0x091c6b: ldloc.s V_2
+  0x091c6d: ldfld 0x040006a8
+  0x091c72: ldarg.0
+  0x091c73: ldfld 0x040005db
+  0x091c78: bne.un.s -> 0x091c7b
+  0x091c7a: ret
+  --------------------------------------------------
+  0x091c7b: ldarg.0
+  0x091c7c: ldarg.0
+  0x091c7d: ldfld 0x040006a8
+  0x091c82: ldc.i4.1
+  0x091c83: sub.ovf
+  0x091c84: stfld 0x040006a9
+  0x091c89: ldarg.0
+  0x091c8a: ldfld 0x0400064c
+  0x091c8f: ldc.i4.1
+  0x091c90: bne.un.s -> 0x091c9b
+  0x091c92: ldarg.0
+  0x091c93: callvirt 0x06000c09
+  0x091c98: stloc.0
+  0x091c99: br.s -> 0x091cbd
+  0x091c9b: ldarg.0
+  0x091c9c: ldfld 0x0400064c
+  0x091ca1: ldc.i4.2
+  0x091ca2: bne.un.s -> 0x091cad
+  0x091ca4: ldarg.0
+  0x091ca5: callvirt 0x06000c08
+  0x091caa: stloc.0
+  0x091cab: br.s -> 0x091cbd
+  0x091cad: ldarg.0
+  0x091cae: ldfld 0x0400064c
+  0x091cb3: ldc.i4.4
+  0x091cb4: bne.un.s -> 0x091cbd
+  0x091cb6: ldarg.0
+  0x091cb7: callvirt 0x06000c0a
+  0x091cbc: stloc.0
+  0x091cbd: ldloc.0
+  0x091cbe: brfalse.s -> 0x091ccc
+  0x091cc0: ldloc.0
+  0x091cc1: ldarg.0
+  0x091cc2: ldfld 0x040006a9
+  0x091cc7: stfld 0x04000366
+  0x091ccc: ldarg.0
+  0x091ccd: ldc.i4.1
+  0x091cce: stfld 0x04000667
+  0x091cd3: ldarg.0
+  0x091cd4: ldfld 0x04000616
+  0x091cd9: brtrue.s -> 0x091cf0
+  0x091cdb: ldarg.0
+  0x091cdc: ldc.i4.s 16
+  0x091cde: ldarg.0
+  0x091cdf: ldfld 0x040006a9
+  0x091ce5: ldc.i4.0
+  0x091cea: stloc.0
+  0x091ceb: callvirt 0x06000c13
+  0x091cf0: ret
+  --------------------------------------------------
+  0x091cf4: ble -> 0x52781efb
+  0x091cf9: ldloc.3
+  0x091cfb: ldloc.0
+  0x091cfc: ldc.i4.0
+  0x091cfd: ldc.i4.0
+  0x091cfe: callvirt 0x06000d53
+  0x091d03: ret
+  --------------------------------------------------
+  0x091d04: stloc.s V_48
+  0x091d06: ldloc.0
+  0x091d0f: ldloc.s V_2
+  0x091d11: ldfld 0x0400065f
+  0x091d16: ldarg.2
+  0x091d17: ldarg.0
+  0x091d18: ldfld 0x0400065f
+  0x091d1d: ldarg.2
+  0x091d1f: ldc.i4.0
+  0x091d23: ldarg.1
+  0x091d24: ldarg.0
+  0x091d25: ldfld 0x0400065f
+  0x091d2a: ldarg.2
+  0x091d2c: call 0x0a0000da
+  0x091d32: ldc.i4.s 0
+  0x091d36: ldarg.3
+  0x091d37: call 0x0a000019
+  0x091d3d: ldc.i4.s 0
+  0x091d41: call 0x0a00001f
+  0x091d47: ldc.i4.s 0
+  0x091d4b: call 0x0a0000b9
+  0x091d50: call 0x0a000107
+  0x091d55: call 0x0a0000b9
+  0x091d5b: brtrue.s -> 0x091d61
+  0x091d5e: ldloc.0
+  0x091d5f: br.s -> 0x091d6b
+  0x091d62: ldc.i4.s 0
+  0x091d67: ldc.i4.s 0
+  0x091d6b: callvirt 0x0a00003e
+  0x091d70: ldarg.0
+  0x091d71: callvirt 0x06000d55
+  0x091d76: ret
+  --------------------------------------------------
+  0x091d78: stloc.s V_48
+  0x091d7a: ldarg.0
+  0x091d7c: ldc.i4.6
+  0x091d83: ldloc.s V_22
+  0x091d85: stloc.0
+  0x091d86: br.s -> 0x091d92
+  0x091d88: ldloc.0
+  0x091d89: ldc.i4.1
+  0x091d8a: add
+  0x091d8c: stloc.0
+  0x091d8d: ldloc.0
+  0x091d8e: ldc.i4.s 11
+  0x091d90: bgt.un.s -> 0x091d9e
+  0x091d92: ldarg.0
+  0x091d93: ldfld 0x0400065f
+  0x091d98: ldloc.0
+  0x091d9a: brfalse.s -> 0x091d88
+  0x091d9c: ldc.i4.1
+  0x091d9d: ret
+  --------------------------------------------------
+  0x091d9e: ldloc.1
+  0x091d9f: ret
+  --------------------------------------------------
+  0x091da0: stloc.s V_48
+  0x091da2: ldarg.3
+  0x091dab: ldloc.s V_126
+  0x091db0: stloc.0
+  0x091db1: stloc.0
+  0x091db2: ldc.i4.0
+  0x091db3: stloc.1
+  0x091db4: ldloc.0
+  0x091db5: ldarg.0
+  0x091db6: ldarg.0
+  0x091db7: ldfld 0x0400065f
+  0x091dbc: ldc.i4.s 12
+  0x091dbe: ldloc.1
+  0x091dbf: add.ovf
+  0x091dc0: ldarg.0
+  0x091dc1: ldfld globalTranspose
+  0x091dc6: sub.ovf
+  0x091dc7: ldc.i4.s 12
+  0x091dc9: rem
+  0x091dcb: callvirt 0x06000d56
+  0x091dd0: call 0x0a000079
+  0x091dd5: stloc.0
+  0x091dd6: ldloc.1
+  0x091dd7: ldc.i4.1
+  0x091dd8: add.ovf
+  0x091dd9: stloc.1
+  0x091dda: ldloc.1
+  0x091ddb: ldc.i4.s 11
+  0x091ddd: ble.s -> 0x091db4
+  0x091ddf: ldarg.0
+  0x091de0: ldfld 0x04000620
+  0x091de5: ldstr 'F0 26 7B 0A 7F '
+  0x091dea: ldloc.0
+  0x091deb: ldstr 'F7'
+  0x091df0: call 0x0a000081
+  0x091df5: callvirt 0x06001124
+  0x091dfa: ldarg.0
+  0x091dfb: ldfld 0x04000621
+  0x091e00: ldstr 'F0 26 7B 0A 7F '
+  0x091e05: ldloc.0
+  0x091e06: ldstr 'F7'
+  0x091e0b: call 0x0a000081
+  0x091e10: callvirt 0x06001124
+  0x091e15: ldarg.0
+  0x091e16: ldfld 0x04000622
+  0x091e1b: ldstr 'F0 26 7B 0A 7F '
+  0x091e20: ldloc.0
+  0x091e21: ldstr 'F7'
+  0x091e26: call 0x0a000081
+  0x091e2b: callvirt 0x06001124
+  0x091e30: ret
+  --------------------------------------------------
+  0x091e34: ble -> 0x720f4a3c
+  0x091e3d: ret
+  --------------------------------------------------
+  0x091e3e: ldstr '40 '
+  0x091e43: ret
+  --------------------------------------------------
+  0x091e44: ble -> 0x5478204b
+  0x091e49: ldloc.3
+  0x091e4b: ldloc.0
+  0x091e4c: ldc.i4.2
+  0x091e4d: ldc.i4.0
+  0x091e4e: callvirt 0x06000d53
+  0x091e53: ret
+  --------------------------------------------------
+  0x091e54: ble -> 0x5678205b
+  0x091e59: ldloc.3
+  0x091e5b: ldloc.0
+  0x091e5c: ldc.i4.4
+  0x091e5d: ldc.i4.0
+  0x091e5e: callvirt 0x06000d53
+  0x091e63: ret
+  --------------------------------------------------
+  0x091e64: ble -> 0x5878206b
+  0x091e69: ldloc.3
+  0x091e6b: ldloc.0
+  0x091e6c: ldc.i4.5
+  0x091e6d: ldc.i4.0
+  0x091e6e: callvirt 0x06000d53
+  0x091e73: ret
+  --------------------------------------------------
+  0x091e74: ble -> 0x5a78207b
+  0x091e79: ldloc.3
+  0x091e7b: ldloc.0
+  0x091e7c: ldc.i4.7
+  0x091e7d: ldc.i4.0
+  0x091e7e: callvirt 0x06000d53
+  0x091e83: ret
+  --------------------------------------------------
+  0x091e84: bgt.un -> 0x5c78208b
+  0x091e89: ldloc.3
+  0x091e8b: ldloc.0
+  0x091e8c: ldc.i4.s 9
+  0x091e8e: ldc.i4.0
+  0x091e8f: callvirt 0x06000d53
+  0x091e94: ret
+  --------------------------------------------------
+  0x091e98: bgt.un -> 0x5e78209f
+  0x091e9d: ldloc.3
+  0x091e9f: ldloc.0
+  0x091ea0: ldc.i4.s 11
+  0x091ea2: ldc.i4.0
+  0x091ea3: callvirt 0x06000d53
+  0x091ea8: ret
+  --------------------------------------------------
+  0x091eac: ble -> 0x627820b3
+  0x091eb1: ldloc.3
+  0x091eb3: ldloc.0
+  0x091eb4: ldc.i4.1
+  0x091eb5: ldc.i4.1
+  0x091eb6: callvirt 0x06000d53
+  0x091ebb: ret
+  --------------------------------------------------
+  0x091ebc: ble -> 0x647820c3
+  0x091ec1: ldloc.3
+  0x091ec3: ldloc.0
+  0x091ec4: ldc.i4.3
+  0x091ec5: ldc.i4.1
+  0x091ec6: callvirt 0x06000d53
+  0x091ecb: ret
+  --------------------------------------------------
+  0x091ecc: ble -> 0x667820d3
+  0x091ed1: ldloc.3
+  0x091ed3: ldloc.0
+  0x091ed4: ldc.i4.6
+  0x091ed5: ldc.i4.1
+  0x091ed6: callvirt 0x06000d53
+  0x091edb: ret
+  --------------------------------------------------
+  0x091edc: ble -> 0x687820e3
+  0x091ee1: ldloc.3
+  0x091ee3: ldloc.0
+  0x091ee4: ldc.i4.8
+  0x091ee5: ldc.i4.1
+  0x091ee6: callvirt 0x06000d53
+  0x091eeb: ret
+  --------------------------------------------------
+  0x091eec: bgt.un -> 0x6a7820f3
+  0x091ef1: ldloc.3
+  0x091ef3: ldloc.0
+  0x091ef4: ldc.i4.s 10
+  0x091ef6: ldc.i4.1
+  0x091ef7: callvirt 0x06000d53
+  0x091efc: ret
+  --------------------------------------------------
+  0x091f00: stloc.s V_48
+  0x091f02: ldarg.2
+  0x091f0b: ldloc.s V_22
+  0x091f0d: stloc.0
+  0x091f0e: ldarg.0
+  0x091f0f: ldfld 0x0400065f
+  0x091f14: ldc.i4.0
+  0x091f15: ldc.i4.0
+  0x091f17: ldarg.0
+  0x091f18: callvirt 0x0600096c
+  0x091f1d: callvirt 0x0a000032
+  0x091f22: ldstr 'Arabic'
+  0x091f27: ldc.i4.0
+  0x091f28: ldc.i4.1
+  0x091f29: add.ovf
+  0x091f2a: call 0x0a00012e
+  0x091f2f: call 0x0a000079
+  0x091f34: callvirt 0x0a0001b3
+  0x091f3e: stloc.1
+  0x091f3f: br.s -> 0x091fbb
+  0x091f41: ldarg.0
+  0x091f42: ldfld 0x0400065f
+  0x091f47: ldloc.0
+  0x091f48: ldc.i4.0
+  0x091f4a: ldarg.0
+  0x091f4b: callvirt 0x0600096c
+  0x091f50: callvirt 0x0a000032
+  0x091f55: ldstr 'Arabic'
+  0x091f5a: ldloc.0
+  0x091f5b: ldc.i4.1
+  0x091f5c: add.ovf
+  0x091f5d: call 0x0a00012e
+  0x091f62: call 0x0a000079
+  0x091f67: callvirt 0x0a0001b3
+  0x091f71: stloc.1
+  0x091f72: ldloc.0
+  0x091f73: ldc.i4.1
+  0x091f74: sub
+  0x091f75: SWITCH (10 cases): 0->0x091fa4, 1->0x091fbb, 2->0x091fa4, 3->0x091fbb, 4->0x091fbb, 5->0x091fa4, 6->0x091fbb, 7->0x091fa4, 8->0x091fbb, 9->0x091fa4
+  0x091fa2: br.s -> 0x091fbb
+  0x091fa4: ldloc.1
+  0x091fa5: call 0x0a000019
+  0x091faa: callvirt 0x0a00003e
+  0x091faf: ldloc.0
+  0x091fb0: ldc.i4.1
+  0x091fb1: add
+  0x091fb3: stloc.0
+  0x091fb4: ldloc.0
+  0x091fb5: ldc.i4.s 11
+  0x091fb7: ble.un.s -> 0x091f41
+  0x091fb9: br.s -> 0x091fc8
+  0x091fbb: ldloc.1
+  0x091fbc: call 0x0a00001f
+  0x091fc1: callvirt 0x0a00003e
+  0x091fc6: br.s -> 0x091faf
+  0x091fc8: ldarg.0
+  0x091fc9: callvirt 0x06000d55
+  0x091fce: ret
+  --------------------------------------------------
+  0x091fd0: blt.s -> 0x091fd4
+  0x091fd2: ldc.i4.0
+  0x091fd3: ldc.i4.0
+  0x091fd4: ldc.i4.0
+  0x091fd5: ldc.i4.0
+  0x091fd6: ldc.i4.1
+  0x091fd7: callvirt 0x06000d04
+  0x091fdc: ret
+  --------------------------------------------------
+  0x091fe0: stloc.s V_48
+  0x091fe2: ldarg.2
+  0x091fe5: ldloc.1
+  0x091feb: ldloc.s V_3
+  0x091fed: ldc.i4.s 15
+  0x091fef: ble.s -> 0x091ff2
+  0x091ff1: ret
+  --------------------------------------------------
+  0x091ff2: call 0x06001078
+  0x091ff7: callvirt 0x0600107f
+  0x091ffc: callvirt 0x0a000016
+  0x092001: ldarg.2
+  0x092002: brfalse.s -> 0x092023
+  0x092004: call 0x06001078
+  0x092009: callvirt 0x0600107f
+  0x09200e: callvirt 0x0a00006f
+  0x092013: call 0x06001078
+  0x092018: callvirt 0x0600107f
+  0x09201d: ldc.i4.1
+  0x09201e: callvirt 0x0a000061
+  0x092023: ldarg.1
+  0x092026: ldarg.0
+  0x092028: ldarg.2
+  0x092029: call 0x06001078
+  0x09202e: callvirt 0x0600107f
+  0x092033: callvirt 0x06000439
+  0x092038: ldarg.1
+  0x092039: ldc.i4.1
+  0x09203a: add.ovf
+  0x09203b: call 0x0a00012e
+  0x092040: callvirt 0x0a0000d1
+  0x092045: call 0x06001078
+  0x09204a: callvirt 0x0600107f
+  0x09204f: callvirt 0x0600043b
+  0x092056: ldloc.0
+  0x092058: ldarg.2
+  0x092059: ldarg.1
+  0x09205b: ldarg.3
+  0x09205e: ldarg.0
+  0x09205f: ldfld 0x04000708
+  0x092064: call 0x0a0000c2
+  0x092069: callvirt 0x0a0000d1
+  0x09206e: call 0x06001078
+  0x092073: callvirt 0x0600107f
+  0x092078: callvirt 0x0600043f
+  0x09207f: ldloc.0
+  0x092081: ldarg.2
+  0x092082: ldarg.1
+  0x092084: ldarg.3
+  0x092087: ldarg.0
+  0x092088: ldfld 0x04000709
+  0x09208d: call 0x0a0000c2
+  0x092092: callvirt 0x0a0000d1
+  0x092097: call 0x06001078
+  0x09209c: callvirt 0x0600107f
+  0x0920a1: callvirt 0x0600043d
+  0x0920a8: ldloc.0
+  0x0920aa: ldarg.2
+  0x0920ab: ldarg.1
+  0x0920ad: ldarg.3
+  0x0920b0: ldarg.0
+  0x0920b1: ldfld 0x0400070c
+  0x0920b6: call 0x0a0000c2
+  0x0920bb: callvirt 0x0a0000d1
+  0x0920c0: call 0x06001078
+  0x0920c5: callvirt 0x0600107f
+  0x0920ca: callvirt 0x0600032d
+  0x0920d1: ldloc.0
+  0x0920d3: ldarg.2
+  0x0920d4: ldarg.1
+  0x0920d6: ldarg.3
+  0x0920d9: ldarg.0
+  0x0920da: ldfld 0x0400072d
+  0x0920df: callvirt 0x06000f41
+  0x0920e4: call 0x06001078
+  0x0920e9: callvirt 0x0600107f
+  0x0920ee: callvirt 0x0600032f
+  0x0920f5: ldloc.0
+  0x0920f7: ldarg.2
+  0x0920f8: ldarg.1
+  0x0920fa: ldarg.3
+  0x0920fd: ldarg.0
+  0x0920fe: ldfld 0x0400072e
+  0x092103: callvirt 0x06000f41
+  0x092108: call 0x06001078
+  0x09210d: callvirt 0x0600107f
+  0x092112: callvirt 0x06000331
+  0x092119: ldloc.0
+  0x09211b: ldarg.2
+  0x09211c: ldarg.1
+  0x09211e: ldarg.3
+  0x092121: ldarg.0
+  0x092122: ldfld 0x0400072f
+  0x092127: callvirt 0x06000f41
+  0x09212c: call 0x06001078
+  0x092131: callvirt 0x0600107f
+  0x092136: callvirt 0x06000333
+  0x09213d: ldloc.0
+  0x09213f: ldarg.2
+  0x092140: ldarg.1
+  0x092142: ldarg.3
+  0x092145: ldarg.0
+  0x092146: ldfld 0x04000730
+  0x09214b: callvirt 0x06000f41
+  0x092150: call 0x06001078
+  0x092155: callvirt 0x0600107f
+  0x09215a: callvirt 0x0600037f
+  0x092161: ldloc.0
+  0x092163: ldarg.2
+  0x092164: ldarg.1
+  0x092166: ldarg.3
+  0x092169: ldarg.0
+  0x09216a: ldfld 0x04000731
+  0x09216f: callvirt 0x06000f41
+  0x092174: call 0x06001078
+  0x092179: callvirt 0x0600107f
+  0x09217e: callvirt 0x06000451
+  0x092185: ldloc.0
+  0x092187: ldarg.2
+  0x092188: ldarg.1
+  0x09218a: ldarg.3
+  0x09218d: ldarg.0
+  0x09218e: ldfld 0x04000716
+  0x092193: callvirt 0x06000f41
+  0x092198: call 0x06001078
+  0x09219d: callvirt 0x0600107f
+  0x0921a2: callvirt 0x06000361
+  0x0921a9: ldloc.0
+  0x0921ab: ldarg.2
+  0x0921ac: ldarg.1
+  0x0921ae: ldarg.3
+  0x0921b1: ldarg.0
+  0x0921b2: ldfld 0x04000725
+  0x0921b7: ldc.i4.0
+  0x0921b9: ldarg.0
+  0x0921ba: callvirt 0x0a00010e
+  0x0921bf: call 0x06001078
+  0x0921c4: callvirt 0x0600107f
+  0x0921c9: callvirt 0x06000363
+  0x0921d0: ldloc.0
+  0x0921d2: ldarg.2
+  0x0921d3: ldarg.1
+  0x0921d5: ldarg.3
+  0x0921d8: ldarg.0
+  0x0921d9: ldfld 0x04000726
+  0x0921de: callvirt 0x06000f41
+  0x0921e3: call 0x06001078
+  0x0921e8: callvirt 0x0600107f
+  0x0921ed: callvirt 0x06000337
+  0x0921f4: ldloc.0
+  0x0921f6: ldarg.2
+  0x0921f7: ldarg.1
+  0x0921f9: ldarg.3
+  0x0921fc: ldarg.0
+  0x0921fd: ldfld 0x04000727
+  0x092202: callvirt 0x06000f41
+  0x092207: call 0x06001078
+  0x09220c: callvirt 0x0600107f
+  0x092211: callvirt 0x06000335
+  0x092218: ldloc.0
+  0x09221a: ldarg.2
+  0x09221b: ldarg.1
+  0x09221d: ldarg.3
+  0x092220: ldarg.0
+  0x092221: ldfld 0x04000728
+  0x092226: callvirt 0x06000f41
+  0x09222b: call 0x06001078
+  0x092230: callvirt 0x0600107f
+  0x092235: callvirt 0x06000371
+  0x09223c: ldloc.0
+  0x09223e: ldarg.2
+  0x09223f: ldarg.1
+  0x092241: ldarg.3
+  0x092244: ldarg.0
+  0x092245: ldfld 0x04000736
+  0x09224a: callvirt 0x06000f41
+  0x09224f: call 0x06001078
+  0x092254: callvirt 0x0600107f
+  0x092259: callvirt 0x06000375
+  0x092260: ldloc.0
+  0x092262: ldarg.2
+  0x092263: ldarg.1
+  0x092265: ldarg.3
+  0x092268: ldarg.0
+  0x092269: ldfld 0x04000737
+  0x09226e: callvirt 0x06000f41
+  0x092273: call 0x06001078
+  0x092278: callvirt 0x0600107f
+  0x09227d: callvirt 0x06000373
+  0x092284: ldloc.0
+  0x092286: ldarg.2
+  0x092287: ldarg.1
+  0x092289: ldarg.3
+  0x09228c: ldarg.0
+  0x09228d: ldfld 0x04000738
+  0x092292: callvirt 0x06000f41
+  0x092297: call 0x06001078
+  0x09229c: callvirt 0x0600107f
+  0x0922a1: callvirt 0x06000377
+  0x0922a8: ldloc.0
+  0x0922aa: ldarg.2
+  0x0922ab: ldarg.1
+  0x0922ad: ldarg.3
+  0x0922b0: ldarg.0
+  0x0922b1: ldfld 0x04000739
+  0x0922b6: callvirt 0x06000f41
+  0x0922bb: call 0x06001078
+  0x0922c0: callvirt 0x0600107f
+  0x0922c5: callvirt 0x0600037d
+  0x0922cc: ldloc.0
+  0x0922ce: ldarg.2
+  0x0922cf: ldarg.1
+  0x0922d1: ldarg.3
+  0x0922d4: ldarg.0
+  0x0922d5: ldfld 0x0400073a
+  0x0922da: callvirt 0x06000f41
+  0x0922df: call 0x06001078
+  0x0922e4: callvirt 0x0600107f
+  0x0922e9: callvirt 0x06000379
+  0x0922f0: ldloc.0
+  0x0922f2: ldarg.2
+  0x0922f3: ldarg.1
+  0x0922f5: ldarg.3
+  0x0922f8: ldarg.0
+  0x0922f9: ldfld 0x0400073b
+  0x0922fe: callvirt 0x06000f41
+  0x092303: call 0x06001078
+  0x092308: callvirt 0x0600107f
+  0x09230d: callvirt 0x0600037b
+  0x092314: ldloc.0
+  0x092316: ldarg.2
+  0x092317: ldarg.1
+  0x092319: ldarg.3
+  0x09231c: ldarg.0
+  0x09231d: ldfld 0x0400073c
+  0x092322: callvirt 0x06000f41
+  0x092327: call 0x06001078
+  0x09232c: callvirt 0x0600107f
+  0x092331: callvirt 0x06000445
+  0x092338: ldloc.0
+  0x09233a: ldarg.2
+  0x09233b: ldarg.1
+  0x09233d: ldarg.3
+  0x092340: ldarg.0
+  0x092341: ldfld 0x0400072c
+  0x092346: callvirt 0x06001333
+  0x09234b: call 0x06001078
+  0x092350: callvirt 0x0600107f
+  0x092355: callvirt 0x06000437
+  0x09235c: ldloc.0
+  0x09235e: ldarg.2
+  0x09235f: ldarg.1
+  0x092361: ldarg.3
+  0x092364: ldarg.0
+  0x092365: ldfld 0x04000732
+  0x09236a: call 0x0a0000c2
+  0x09236f: callvirt 0x0a0000d1
+  0x092374: call 0x06001078
+  0x092379: callvirt 0x0600107f
+  0x09237e: callvirt 0x0600035d
+  0x092385: ldloc.0
+  0x092387: ldarg.2
+  0x092388: ldarg.1
+  0x09238a: ldarg.3
+  0x09238d: ldarg.0
+  0x09238e: ldfld 0x04000722
+  0x092393: ldc.i4.0
+  0x092395: ldarg.0
+  0x092396: callvirt 0x0a00010e
+  0x09239b: call 0x06001078
+  0x0923a0: callvirt 0x0600107f
+  0x0923a5: callvirt 0x0600035f
+  0x0923ac: ldloc.0
+  0x0923ae: ldarg.2
+  0x0923af: ldarg.1
+  0x0923b1: ldarg.3
+  0x0923b4: ldarg.0
+  0x0923b5: ldfld 0x04000713
+  0x0923ba: callvirt 0x06000f41
+  0x0923bf: call 0x06001078
+  0x0923c4: callvirt 0x0600107f
+  0x0923c9: callvirt 0x06000365
+  0x0923d0: ldloc.0
+  0x0923d2: ldarg.2
+  0x0923d3: ldarg.1
+  0x0923d5: ldarg.3
+  0x0923d8: ldarg.0
+  0x0923d9: ldfld 0x04000735
+  0x0923de: ldc.i4.0
+  0x0923e0: ldarg.0
+  0x0923e1: callvirt 0x0a00010e
+  0x0923e6: call 0x06001078
+  0x0923eb: callvirt 0x0600107f
+  0x0923f0: callvirt 0x0600033d
+  0x0923f5: callvirt 0x0a00006e
+  0x0923fa: stloc.0
+  0x0923fb: call 0x06001078
+  0x092400: callvirt 0x0600107f
+  0x092405: callvirt 0x06000393
+  0x09240a: callvirt 0x0a00006e
+  0x09240f: stloc.1
+  0x092410: ldarg.1
+  0x092411: ldc.i4.s 12
+  0x092415: ldarg.1
+  0x092416: ldc.i4.s 13
+  0x09241a: or
+  0x09241b: ldarg.1
+  0x09241c: ldc.i4.s 14
+  0x092420: or
+  0x092421: ldarg.1
+  0x092422: ldc.i4.s 15
+  0x092426: or
+  0x092427: ldarg.1
+  0x092428: ldc.i4.1
+  0x09242b: or
+  0x09242c: ldarg.1
+  0x09242d: ldc.i4.2
+  0x092430: or
+  0x092431: ldarg.1
+  0x092432: ldc.i4.3
+  0x092435: or
+  0x092436: ldarg.1
+  0x092437: ldc.i4.0
+  0x09243a: or
+  0x09243b: brfalse -> 0x092553
+  0x092440: call 0x06001078
+  0x092445: callvirt 0x0600107f
+  0x09244a: callvirt 0x0600033d
+  0x09244f: ldc.i4.1
+  0x092450: callvirt 0x0a000062
+  0x092455: call 0x06001078
+  0x09245a: callvirt 0x0600107f
+  0x09245f: callvirt 0x06000341
+  0x092466: ldloc.0
+  0x092468: ldarg.2
+  0x092469: ldarg.1
+  0x09246b: ldarg.3
+  0x09246e: ldarg.0
+  0x09246f: ldfld 0x0400073d
+  0x092474: call 0x0a0000c2
+  0x092479: callvirt 0x0a00003f
+  0x09247e: call 0x06001078
+  0x092483: callvirt 0x0600107f
+  0x092488: callvirt 0x0600033f
+  0x09248f: ldloc.0
+  0x092491: ldarg.2
+  0x092492: ldarg.1
+  0x092494: ldarg.3
+  0x092497: ldarg.0
+  0x092498: ldfld 0x0400073e
+  0x09249d: call 0x0a0000c2
+  0x0924a2: callvirt 0x0a00003f
+  0x0924a7: call 0x06001078
+  0x0924ac: callvirt 0x0600107f
+  0x0924b1: callvirt 0x06000347
+  0x0924b8: ldloc.0
+  0x0924ba: ldarg.2
+  0x0924bb: ldarg.1
+  0x0924bd: ldarg.3
+  0x0924c0: ldarg.0
+  0x0924c1: ldfld 0x04000733
+  0x0924c6: ldc.i4.s 12
+  0x0924c8: rem
+  0x0924c9: call 0x0a00012e
+  0x0924ce: callvirt 0x0a0000d1
+  0x0924d3: call 0x06001078
+  0x0924d8: callvirt 0x0600107f
+  0x0924dd: callvirt 0x0600044f
+  0x0924e4: ldloc.0
+  0x0924e6: ldarg.2
+  0x0924e7: ldarg.1
+  0x0924e9: ldarg.3
+  0x0924ec: ldarg.0
+  0x0924ed: ldfld 0x04000733
+  0x0924f2: ldc.i4.s 12
+  0x0924f4: div
+  0x0924f5: call 0x0a00012e
+  0x0924fa: callvirt 0x0a0000d1
+  0x0924ff: call 0x06001078
+  0x092504: callvirt 0x0600107f
+  0x092509: callvirt 0x0600035b
+  0x092510: ldloc.0
+  0x092512: ldarg.2
+  0x092513: ldarg.1
+  0x092515: ldarg.3
+  0x092518: ldarg.0
+  0x092519: ldfld 0x0400073f
+  0x09251e: call 0x0a0000c2
+  0x092523: callvirt 0x0a0000d1
+  0x092528: call 0x06001078
+  0x09252d: callvirt 0x0600107f
+  0x092532: callvirt 0x06000353
+  0x092539: ldloc.0
+  0x09253b: ldarg.2
+  0x09253c: ldarg.1
+  0x09253e: ldarg.3
+  0x092541: ldarg.0
+  0x092542: ldfld 0x04000740
+  0x092547: call 0x0a0000c2
+  0x09254c: callvirt 0x0a0000d1
+  0x092551: br.s -> 0x092568
+  0x092553: call 0x06001078
+  0x092558: callvirt 0x0600107f
+  0x09255d: callvirt 0x0600033d
+  0x092562: ldc.i4.0
+  0x092563: callvirt 0x0a000062
+  0x09256a: ldloc.0
+  0x09256c: ldarg.2
+  0x09256d: ldarg.1
+  0x09256f: ldarg.3
+  0x092572: ldarg.0
+  0x092573: ldfld 0x04000707
+  0x092578: ldc.i4.1
+  0x092579: bne.un -> 0x092760
+  0x09257e: ldc.i4.0
+  0x09257f: stloc.2
+  0x092580: call 0x06001078
+  0x092585: callvirt 0x0600107f
+  0x09258a: callvirt 0x06000393
+  0x09258f: callvirt 0x0a000032
+  0x092594: ldstr 'Auxer'
+  0x092599: ldc.i4.s 19
+  0x09259b: ldloc.2
+  0x09259c: add.ovf
+  0x09259d: call 0x0a00012e
+  0x0925a2: call 0x0a000079
+  0x0925a7: callvirt 0x0a0001b3
+  0x0925b0: ldarg.0
+  0x0925b1: stloc.3
+  0x0925b2: ldloc.3
+  0x0925b5: ldloc.0
+  0x0925b7: ldarg.2
+  0x0925b8: ldarg.1
+  0x0925ba: ldarg.3
+  0x0925bd: ldarg.0
+  0x0925be: ldfld 0x0400074a
+  0x0925c3: ldloc.2
+  0x0925c5: callvirt 0x06000f41
+  0x0925ca: call 0x06001078
+  0x0925cf: callvirt 0x0600107f
+  0x0925d4: callvirt 0x06000393
+  0x0925d9: callvirt 0x0a000032
+  0x0925de: ldstr 'Auxer'
+  0x0925e3: ldc.i4.s 38
+  0x0925e5: ldloc.2
+  0x0925e6: sub.ovf
+  0x0925e7: call 0x0a00012e
+  0x0925ec: call 0x0a000079
+  0x0925f1: callvirt 0x0a0001b3
+  0x0925fa: ldarg.0
+  0x0925fb: stloc.3
+  0x0925fc: ldloc.3
+  0x0925ff: ldloc.0
+  0x092601: ldarg.2
+  0x092602: ldarg.1
+  0x092604: ldarg.3
+  0x092607: ldarg.0
+  0x092608: ldfld 0x0400074b
+  0x09260d: ldloc.2
+  0x09260f: callvirt 0x06000f41
+  0x092614: call 0x06001078
+  0x092619: callvirt 0x0600107f
+  0x09261e: callvirt 0x06000393
+  0x092623: callvirt 0x0a000032
+  0x092628: ldstr 'Auxer'
+  0x09262d: ldc.i4.s 48
+  0x09262f: ldloc.2
+  0x092630: sub.ovf
+  0x092631: call 0x0a00012e
+  0x092636: call 0x0a000079
+  0x09263b: callvirt 0x0a0001b3
+  0x092644: ldarg.0
+  0x092645: stloc.3
+  0x092646: ldloc.3
+  0x092649: ldloc.0
+  0x09264b: ldarg.2
+  0x09264c: ldarg.1
+  0x09264e: ldarg.3
+  0x092651: ldarg.0
+  0x092652: ldfld 0x0400074c
+  0x092657: ldloc.2
+  0x092659: callvirt 0x06000f41
+  0x09265e: call 0x06001078
+  0x092663: callvirt 0x0600107f
+  0x092668: callvirt 0x06000393
+  0x09266d: callvirt 0x0a000032
+  0x092672: ldstr 'Auxer'
+  0x092677: ldc.i4.s 58
+  0x092679: ldloc.2
+  0x09267a: sub.ovf
+  0x09267b: call 0x0a00012e
+  0x092680: call 0x0a000079
+  0x092685: callvirt 0x0a0001b3
+  0x09268e: ldarg.0
+  0x09268f: stloc.3
+  0x092690: ldloc.3
+  0x092693: ldloc.0
+  0x092695: ldarg.2
+  0x092696: ldarg.1
+  0x092698: ldarg.3
+  0x09269b: ldarg.0
+  0x09269c: ldfld 0x0400074d
+  0x0926a1: ldloc.2
+  0x0926a3: callvirt 0x06000f41
+  0x0926a8: call 0x06001078
+  0x0926ad: callvirt 0x0600107f
+  0x0926b2: callvirt 0x06000393
+  0x0926b7: callvirt 0x0a000032
+  0x0926bc: ldstr 'Auxer'
+  0x0926c1: ldc.i4.s 68
+  0x0926c3: ldloc.2
+  0x0926c4: sub.ovf
+  0x0926c5: call 0x0a00012e
+  0x0926ca: call 0x0a000079
+  0x0926cf: callvirt 0x0a0001b3
+  0x0926d8: ldarg.0
+  0x0926d9: stloc.3
+  0x0926da: ldloc.3
+  0x0926dd: ldloc.0
+  0x0926df: ldarg.2
+  0x0926e0: ldarg.1
+  0x0926e2: ldarg.3
+  0x0926e5: ldarg.0
+  0x0926e6: ldfld 0x0400074f
+  0x0926eb: ldloc.2
+  0x0926ed: callvirt 0x06000f41
+  0x0926f2: call 0x06001078
+  0x0926f7: callvirt 0x0600107f
+  0x0926fc: callvirt 0x06000393
+  0x092701: callvirt 0x0a000032
+  0x092706: ldstr 'Auxer'
+  0x09270b: ldc.i4.s 78
+  0x09270d: ldloc.2
+  0x09270e: sub.ovf
+  0x09270f: call 0x0a00012e
+  0x092714: call 0x0a000079
+  0x092719: callvirt 0x0a0001b3
+  0x092722: ldarg.0
+  0x092723: stloc.3
+  0x092724: ldloc.3
+  0x092727: ldloc.0
+  0x092729: ldarg.2
+  0x09272a: ldarg.1
+  0x09272c: ldarg.3
+  0x09272f: ldarg.0
+  0x092730: ldfld 0x0400074e
+  0x092735: ldloc.2
+  0x092737: callvirt 0x06000f41
+  0x09273c: ldloc.2
+  0x09273d: ldc.i4.1
+  0x09273e: add
+  0x092740: stloc.2
+  0x092741: ldloc.2
+  0x092742: ldc.i4.s 9
+  0x092744: ble.un -> 0x092580
+  0x092749: call 0x06001078
+  0x09274e: callvirt 0x0600107f
+  0x092753: callvirt 0x06000393
+  0x092758: ldc.i4.1
+  0x092759: callvirt 0x0a000062
+  0x09275e: br.s -> 0x092775
+  0x092760: call 0x06001078
+  0x092765: callvirt 0x0600107f
+  0x09276a: callvirt 0x06000393
+  0x09276f: ldc.i4.0
+  0x092770: callvirt 0x0a000062
+  0x092775: ldarg.2
+  0x092776: brfalse.s -> 0x092787
+  0x092778: call 0x06001078
+  0x09277d: callvirt 0x0600107f
+  0x092782: callvirt 0x0a000060
+  0x092787: call 0x06001078
+  0x09278c: callvirt 0x0600107f
+  0x092791: callvirt 0x0a000072
+  0x092796: ldloc.0
+  0x092797: call 0x06001078
+  0x09279c: callvirt 0x0600107f
+  0x0927a1: callvirt 0x0600033d
+  0x0927a6: callvirt 0x0a00006e
+  0x0927ad: ldc.i4.0
+  0x0927b0: ldloc.1
+  0x0927b1: call 0x06001078
+  0x0927b6: callvirt 0x0600107f
+  0x0927bb: callvirt 0x06000393
+  0x0927c0: callvirt 0x0a00006e
+  0x0927c7: ldc.i4.0
+  0x0927ca: or
+  0x0927cb: brfalse.s -> 0x0927dc
+  0x0927cd: call 0x06001078
+  0x0927d2: callvirt 0x0600107f
+  0x0927d7: callvirt 0x0a00027b
+  0x0927dc: ldarg.0
+  0x0927dd: ldc.i4.1
+  0x0927de: stfld 0x040005dd
+  0x0927e3: ret
+  --------------------------------------------------
+  0x0927e4: stloc.s V_48
+  0x0927e6: ldloc.0
+  0x0927e8: beq.s -> 0x0927f5
+  0x0927ef: ldloc.s V_126
+  0x0927f4: stloc.0
+  0x0927f5: stloc.0
+  0x0927f6: ldarg.1
+  0x0927f7: ldstr 'Count In'
+  0x0927fc: ldc.i4.0
+  0x0927fd: call 0x0a00005f
+  0x092802: ldc.i4.0
+  0x092803: bne.un.s -> 0x092826
+  0x092805: ldarg.0
+  0x092806: ldc.i4.s 20
+  0x092808: stfld 0x040006c2
+  0x09280d: ldarg.0
+  0x09280e: ldc.i4.1
+  0x09280f: stfld 0x040006c3
+  0x092814: ldarg.0
+  0x092815: ldarg.0
+  0x092816: callvirt 0x06000c08
+  0x09281b: ldfld 0x040000c0
+  0x092820: stfld 0x040006c6
+  0x092825: ret
+  --------------------------------------------------
+  0x092826: ldarg.1
+  0x092827: ldstr 'Main'
+  0x09282c: ldstr 'Arrange'
+  0x092831: ldc.i4.1
+  0x092832: ldc.i4.m1
+  0x092833: ldc.i4.0
+  0x092834: call 0x0a0000b4
+  0x09283a: stloc.1
+  0x09283d: ldarg.1
+  0x09283e: ldstr 'RIFF'
+  0x092843: ldstr 'D'
+  0x092848: ldc.i4.1
+  0x092849: ldc.i4.m1
+  0x09284a: ldc.i4.0
+  0x09284b: call 0x0a0000b4
+  0x092851: stloc.1
+  0x092854: ldarg.1
+  0x092855: ldstr 'Fill In Break'
+  0x09285a: ldstr 'Break'
+  0x09285f: ldc.i4.1
+  0x092860: ldc.i4.m1
+  0x092861: ldc.i4.0
+  0x092862: call 0x0a0000b4
+  0x092868: stloc.1
+  0x09286b: ldarg.1
+  0x09286c: ldstr 'Fill In'
+  0x092871: ldstr 'Fill'
+  0x092876: ldc.i4.1
+  0x092877: ldc.i4.m1
+  0x092878: ldc.i4.0
+  0x092879: call 0x0a0000b4
+  0x09287f: stloc.1
+  0x092882: ldarg.1
+  0x092883: ldstr 'Ending To End'
+  0x092888: ldstr 'To End'
+  0x09288d: ldc.i4.1
+  0x09288e: ldc.i4.m1
+  0x09288f: ldc.i4.0
+  0x092890: call 0x0a0000b4
+  0x092896: stloc.1
+  0x092899: ldarg.1
+  0x09289a: ldstr 'MAJ'
+  0x09289f: ldc.i4.0
+  0x0928a0: call 0x0a0000c4
+  0x0928a5: ldc.i4.0
+  0x0928a8: ldarg.1
+  0x0928a9: ldstr 'MIN'
+  0x0928ae: ldc.i4.0
+  0x0928af: call 0x0a0000c4
+  0x0928b4: ldc.i4.0
+  0x0928b7: and
+  0x0928b8: ldarg.1
+  0x0928b9: ldstr '7TH'
+  0x0928be: ldc.i4.0
+  0x0928bf: call 0x0a0000c4
+  0x0928c4: ldc.i4.0
+  0x0928c7: and
+  0x0928c8: brfalse.s -> 0x092904
+  0x0928ca: ldarg.0
+  0x0928cb: ldfld 0x04000665
+  0x0928d0: SWITCH (3 cases): 0->0x0928e3, 1->0x0928eb, 2->0x0928f3
+  0x0928e1: br.s -> 0x0928f9
+  0x0928e3: ldstr ' MAJ'
+  0x0928e8: stloc.0
+  0x0928e9: br.s -> 0x0928f9
+  0x0928eb: ldstr ' MIN'
+  0x0928f0: stloc.0
+  0x0928f1: br.s -> 0x0928f9
+  0x0928f3: ldstr ' 7TH'
+  0x0928f8: stloc.0
+  0x0928f9: ldarg.1
+  0x0928fa: ldloc.0
+  0x0928fb: call 0x0a000079
+  0x092901: stloc.1
+  0x092904: ldarg.1
+  0x092905: stloc.1
+  0x092906: ldloc.1
+  0x092907: ldstr 'Arrange A MAJ'
+  0x09290c: ldc.i4.0
+  0x09290d: call 0x0a00005f
+  0x092912: ldc.i4.0
+  0x092913: bne.un.s -> 0x09293c
+  0x092915: ldarg.0
+  0x092916: ldc.i4.1
+  0x092917: stfld 0x040006c2
+  0x09291c: ldarg.0
+  0x09291d: ldc.i4.s 12
+  0x09291f: stfld 0x040006c3
+  0x092924: ldc.i4.1
+  0x092925: stloc.2
+  0x092926: ldarg.0
+  0x092927: ldarg.0
+  0x092928: callvirt 0x06000c08
+  0x09292d: ldfld 0x040000b6
+  0x092932: stfld 0x040006c6
+  0x092937: br -> 0x0932cb
+  0x09293c: ldloc.1
+  0x09293d: ldstr 'Arrange A MIN'
+  0x092942: ldc.i4.0
+  0x092943: call 0x0a00005f
+  0x092948: ldc.i4.0
+  0x092949: bne.un.s -> 0x092972
+  0x09294b: ldarg.0
+  0x09294c: ldc.i4.1
+  0x09294d: stfld 0x040006c2
+  0x092952: ldarg.0
+  0x092953: ldc.i4.s 11
+  0x092955: stfld 0x040006c3
+  0x09295a: ldc.i4.1
+  0x09295b: stloc.2
+  0x09295c: ldarg.0
+  0x09295d: ldarg.0
+  0x09295e: callvirt 0x06000c08
+  0x092963: ldfld 0x040000b6
+  0x092968: stfld 0x040006c6
+  0x09296d: br -> 0x0932cb
+  0x092972: ldloc.1
+  0x092973: ldstr 'Arrange A 7TH'
+  0x092978: ldc.i4.0
+  0x092979: call 0x0a00005f
+  0x09297e: ldc.i4.0
+  0x09297f: bne.un.s -> 0x0929a8
+  0x092981: ldarg.0
+  0x092982: ldc.i4.1
+  0x092983: stfld 0x040006c2
+  0x092988: ldarg.0
+  0x092989: ldc.i4.s 10
+  0x09298b: stfld 0x040006c3
+  0x092990: ldc.i4.1
+  0x092991: stloc.2
+  0x092992: ldarg.0
+  0x092993: ldarg.0
+  0x092994: callvirt 0x06000c08
+  0x092999: ldfld 0x040000b6
+  0x09299e: stfld 0x040006c6
+  0x0929a3: br -> 0x0932cb
+  0x0929a8: ldloc.1
+  0x0929a9: ldstr 'Arrange B MAJ'
+  0x0929ae: ldc.i4.0
+  0x0929af: call 0x0a00005f
+  0x0929b4: ldc.i4.0
+  0x0929b5: bne.un.s -> 0x0929de
+  0x0929b7: ldarg.0
+  0x0929b8: ldc.i4.1
+  0x0929b9: stfld 0x040006c2
+  0x0929be: ldarg.0
+  0x0929bf: ldc.i4.s 9
+  0x0929c1: stfld 0x040006c3
+  0x0929c6: ldc.i4.2
+  0x0929c7: stloc.2
+  0x0929c8: ldarg.0
+  0x0929c9: ldarg.0
+  0x0929ca: callvirt 0x06000c08
+  0x0929cf: ldfld 0x040000b6
+  0x0929d4: stfld 0x040006c6
+  0x0929d9: br -> 0x0932cb
+  0x0929de: ldloc.1
+  0x0929df: ldstr 'Arrange B MIN'
+  0x0929e4: ldc.i4.0
+  0x0929e5: call 0x0a00005f
+  0x0929ea: ldc.i4.0
+  0x0929eb: bne.un.s -> 0x092a13
+  0x0929ed: ldarg.0
+  0x0929ee: ldc.i4.1
+  0x0929ef: stfld 0x040006c2
+  0x0929f4: ldarg.0
+  0x0929f5: ldc.i4.8
+  0x0929f6: stfld 0x040006c3
+  0x0929fb: ldc.i4.2
+  0x0929fc: stloc.2
+  0x0929fd: ldarg.0
+  0x0929fe: ldarg.0
+  0x0929ff: callvirt 0x06000c08
+  0x092a04: ldfld 0x040000b6
+  0x092a09: stfld 0x040006c6
+  0x092a0e: br -> 0x0932cb
+  0x092a13: ldloc.1
+  0x092a14: ldstr 'Arrange B 7TH'
+  0x092a19: ldc.i4.0
+  0x092a1a: call 0x0a00005f
+  0x092a1f: ldc.i4.0
+  0x092a20: bne.un.s -> 0x092a48
+  0x092a22: ldarg.0
+  0x092a23: ldc.i4.1
+  0x092a24: stfld 0x040006c2
+  0x092a29: ldarg.0
+  0x092a2a: ldc.i4.7
+  0x092a2b: stfld 0x040006c3
+  0x092a30: ldc.i4.2
+  0x092a31: stloc.2
+  0x092a32: ldarg.0
+  0x092a33: ldarg.0
+  0x092a34: callvirt 0x06000c08
+  0x092a39: ldfld 0x040000b6
+  0x092a3e: stfld 0x040006c6
+  0x092a43: br -> 0x0932cb
+  0x092a48: ldloc.1
+  0x092a49: ldstr 'Arrange C MAJ'
+  0x092a4e: ldc.i4.0
+  0x092a4f: call 0x0a00005f
+  0x092a54: ldc.i4.0
+  0x092a55: bne.un.s -> 0x092a7d
+  0x092a57: ldarg.0
+  0x092a58: ldc.i4.1
+  0x092a59: stfld 0x040006c2
+  0x092a5e: ldarg.0
+  0x092a5f: ldc.i4.6
+  0x092a60: stfld 0x040006c3
+  0x092a65: ldc.i4.3
+  0x092a66: stloc.2
+  0x092a67: ldarg.0
+  0x092a68: ldarg.0
+  0x092a69: callvirt 0x06000c08
+  0x092a6e: ldfld 0x040000b6
+  0x092a73: stfld 0x040006c6
+  0x092a78: br -> 0x0932cb
+  0x092a7d: ldloc.1
+  0x092a7e: ldstr 'Arrange C MIN'
+  0x092a83: ldc.i4.0
+  0x092a84: call 0x0a00005f
+  0x092a89: ldc.i4.0
+  0x092a8a: bne.un.s -> 0x092ab2
+  0x092a8c: ldarg.0
+  0x092a8d: ldc.i4.1
+  0x092a8e: stfld 0x040006c2
+  0x092a93: ldarg.0
+  0x092a94: ldc.i4.5
+  0x092a95: stfld 0x040006c3
+  0x092a9a: ldc.i4.3
+  0x092a9b: stloc.2
+  0x092a9c: ldarg.0
+  0x092a9d: ldarg.0
+  0x092a9e: callvirt 0x06000c08
+  0x092aa3: ldfld 0x040000b6
+  0x092aa8: stfld 0x040006c6
+  0x092aad: br -> 0x0932cb
+  0x092ab2: ldloc.1
+  0x092ab3: ldstr 'Arrange C 7TH'
+  0x092ab8: ldc.i4.0
+  0x092ab9: call 0x0a00005f
+  0x092abe: ldc.i4.0
+  0x092abf: bne.un.s -> 0x092ae7
+  0x092ac1: ldarg.0
+  0x092ac2: ldc.i4.1
+  0x092ac3: stfld 0x040006c2
+  0x092ac8: ldarg.0
+  0x092ac9: ldc.i4.4
+  0x092aca: stfld 0x040006c3
+  0x092acf: ldc.i4.3
+  0x092ad0: stloc.2
+  0x092ad1: ldarg.0
+  0x092ad2: ldarg.0
+  0x092ad3: callvirt 0x06000c08
+  0x092ad8: ldfld 0x040000b6
+  0x092add: stfld 0x040006c6
+  0x092ae2: br -> 0x0932cb
+  0x092ae7: ldloc.1
+  0x092ae8: ldstr 'Arrange D MAJ'
+  0x092aed: ldc.i4.0
+  0x092aee: call 0x0a00005f
+  0x092af3: ldc.i4.0
+  0x092af4: bne.un.s -> 0x092b49
+  0x092af6: ldarg.0
+  0x092af7: ldc.i4.1
+  0x092af8: stfld 0x040006c2
+  0x092afd: ldarg.0
+  0x092afe: ldc.i4.3
+  0x092aff: stfld 0x040006c3
+  0x092b04: ldc.i4.4
+  0x092b05: stloc.2
+  0x092b06: ldarg.0
+  0x092b07: ldarg.0
+  0x092b08: callvirt 0x06000c08
+  0x092b0d: ldfld 0x040000bf
+  0x092b12: ldc.i4.0
+  0x092b15: ldarg.0
+  0x092b16: callvirt 0x06000c08
+  0x092b1b: ldfld 0x040000b6
+  0x092b21: and
+  0x092b25: ldarg.0
+  0x092b26: callvirt 0x06000c08
+  0x092b2b: ldfld 0x040000bf
+  0x092b31: and
+  0x092b35: call 0x0a0000b9
+  0x092b3a: call 0x0a000123
+  0x092b3f: stfld 0x040006c6
+  0x092b44: br -> 0x0932cb
+  0x092b49: ldloc.1
+  0x092b4a: ldstr 'Arrange D MIN'
+  0x092b4f: ldc.i4.0
+  0x092b50: call 0x0a00005f
+  0x092b55: ldc.i4.0
+  0x092b56: bne.un.s -> 0x092bab
+  0x092b58: ldarg.0
+  0x092b59: ldc.i4.1
+  0x092b5a: stfld 0x040006c2
+  0x092b5f: ldarg.0
+  0x092b60: ldc.i4.2
+  0x092b61: stfld 0x040006c3
+  0x092b66: ldc.i4.4
+  0x092b67: stloc.2
+  0x092b68: ldarg.0
+  0x092b69: ldarg.0
+  0x092b6a: callvirt 0x06000c08
+  0x092b6f: ldfld 0x040000bf
+  0x092b74: ldc.i4.0
+  0x092b77: ldarg.0
+  0x092b78: callvirt 0x06000c08
+  0x092b7d: ldfld 0x040000b6
+  0x092b83: and
+  0x092b87: ldarg.0
+  0x092b88: callvirt 0x06000c08
+  0x092b8d: ldfld 0x040000bf
+  0x092b93: and
+  0x092b97: call 0x0a0000b9
+  0x092b9c: call 0x0a000123
+  0x092ba1: stfld 0x040006c6
+  0x092ba6: br -> 0x0932cb
+  0x092bab: ldloc.1
+  0x092bac: ldstr 'Arrange D 7TH'
+  0x092bb1: ldc.i4.0
+  0x092bb2: call 0x0a00005f
+  0x092bb7: ldc.i4.0
+  0x092bb8: bne.un.s -> 0x092c0d
+  0x092bba: ldarg.0
+  0x092bbb: ldc.i4.1
+  0x092bbc: stfld 0x040006c2
+  0x092bc1: ldarg.0
+  0x092bc2: ldc.i4.1
+  0x092bc3: stfld 0x040006c3
+  0x092bc8: ldc.i4.4
+  0x092bc9: stloc.2
+  0x092bca: ldarg.0
+  0x092bcb: ldarg.0
+  0x092bcc: callvirt 0x06000c08
+  0x092bd1: ldfld 0x040000bf
+  0x092bd6: ldc.i4.0
+  0x092bd9: ldarg.0
+  0x092bda: callvirt 0x06000c08
+  0x092bdf: ldfld 0x040000b6
+  0x092be5: and
+  0x092be9: ldarg.0
+  0x092bea: callvirt 0x06000c08
+  0x092bef: ldfld 0x040000bf
+  0x092bf5: and
+  0x092bf9: call 0x0a0000b9
+  0x092bfe: call 0x0a000123
+  0x092c03: stfld 0x040006c6
+  0x092c08: br -> 0x0932cb
+  0x092c0d: ldloc.1
+  0x092c0e: ldstr 'Fill 1 MAJ'
+  0x092c13: ldc.i4.0
+  0x092c14: call 0x0a00005f
+  0x092c19: ldc.i4.0
+  0x092c1a: bne.un.s -> 0x092c41
+  0x092c1c: ldarg.0
+  0x092c1d: ldc.i4.2
+  0x092c1e: stfld 0x040006c2
+  0x092c23: ldarg.0
+  0x092c24: ldc.i4.s 12
+  0x092c26: stfld 0x040006c3
+  0x092c2b: ldarg.0
+  0x092c2c: ldarg.0
+  0x092c2d: callvirt 0x06000c08
+  0x092c32: ldfld 0x040000b7
+  0x092c37: stfld 0x040006c6
+  0x092c3c: br -> 0x0932cb
+  0x092c41: ldloc.1
+  0x092c42: ldstr 'Fill 1 MIN'
+  0x092c47: ldc.i4.0
+  0x092c48: call 0x0a00005f
+  0x092c4d: ldc.i4.0
+  0x092c4e: bne.un.s -> 0x092c75
+  0x092c50: ldarg.0
+  0x092c51: ldc.i4.2
+  0x092c52: stfld 0x040006c2
+  0x092c57: ldarg.0
+  0x092c58: ldc.i4.s 11
+  0x092c5a: stfld 0x040006c3
+  0x092c5f: ldarg.0
+  0x092c60: ldarg.0
+  0x092c61: callvirt 0x06000c08
+  0x092c66: ldfld 0x040000b7
+  0x092c6b: stfld 0x040006c6
+  0x092c70: br -> 0x0932cb
+  0x092c75: ldloc.1
+  0x092c76: ldstr 'Fill 1 7TH'
+  0x092c7b: ldc.i4.0
+  0x092c7c: call 0x0a00005f
+  0x092c81: ldc.i4.0
+  0x092c82: bne.un.s -> 0x092ca9
+  0x092c84: ldarg.0
+  0x092c85: ldc.i4.2
+  0x092c86: stfld 0x040006c2
+  0x092c8b: ldarg.0
+  0x092c8c: ldc.i4.s 10
+  0x092c8e: stfld 0x040006c3
+  0x092c93: ldarg.0
+  0x092c94: ldarg.0
+  0x092c95: callvirt 0x06000c08
+  0x092c9a: ldfld 0x040000b7
+  0x092c9f: stfld 0x040006c6
+  0x092ca4: br -> 0x0932cb
+  0x092ca9: ldloc.1
+  0x092caa: ldstr 'Fill 2 MAJ'
+  0x092caf: ldc.i4.0
+  0x092cb0: call 0x0a00005f
+  0x092cb5: ldc.i4.0
+  0x092cb6: bne.un.s -> 0x092cdd
+  0x092cb8: ldarg.0
+  0x092cb9: ldc.i4.2
+  0x092cba: stfld 0x040006c2
+  0x092cbf: ldarg.0
+  0x092cc0: ldc.i4.s 9
+  0x092cc2: stfld 0x040006c3
+  0x092cc7: ldarg.0
+  0x092cc8: ldarg.0
+  0x092cc9: callvirt 0x06000c08
+  0x092cce: ldfld 0x040000b7
+  0x092cd3: stfld 0x040006c6
+  0x092cd8: br -> 0x0932cb
+  0x092cdd: ldloc.1
+  0x092cde: ldstr 'Fill 2 MIN'
+  0x092ce3: ldc.i4.0
+  0x092ce4: call 0x0a00005f
+  0x092ce9: ldc.i4.0
+  0x092cea: bne.un.s -> 0x092d10
+  0x092cec: ldarg.0
+  0x092ced: ldc.i4.2
+  0x092cee: stfld 0x040006c2
+  0x092cf3: ldarg.0
+  0x092cf4: ldc.i4.8
+  0x092cf5: stfld 0x040006c3
+  0x092cfa: ldarg.0
+  0x092cfb: ldarg.0
+  0x092cfc: callvirt 0x06000c08
+  0x092d01: ldfld 0x040000b7
+  0x092d06: stfld 0x040006c6
+  0x092d0b: br -> 0x0932cb
+  0x092d10: ldloc.1
+  0x092d11: ldstr 'Fill 2 7TH'
+  0x092d16: ldc.i4.0
+  0x092d17: call 0x0a00005f
+  0x092d1c: ldc.i4.0
+  0x092d1d: bne.un.s -> 0x092d43
+  0x092d1f: ldarg.0
+  0x092d20: ldc.i4.2
+  0x092d21: stfld 0x040006c2
+  0x092d26: ldarg.0
+  0x092d27: ldc.i4.7
+  0x092d28: stfld 0x040006c3
+  0x092d2d: ldarg.0
+  0x092d2e: ldarg.0
+  0x092d2f: callvirt 0x06000c08
+  0x092d34: ldfld 0x040000b7
+  0x092d39: stfld 0x040006c6
+  0x092d3e: br -> 0x0932cb
+  0x092d43: ldloc.1
+  0x092d44: ldstr 'Fill 3 MAJ'
+  0x092d49: ldc.i4.0
+  0x092d4a: call 0x0a00005f
+  0x092d4f: ldc.i4.0
+  0x092d50: bne.un.s -> 0x092d76
+  0x092d52: ldarg.0
+  0x092d53: ldc.i4.2
+  0x092d54: stfld 0x040006c2
+  0x092d59: ldarg.0
+  0x092d5a: ldc.i4.6
+  0x092d5b: stfld 0x040006c3
+  0x092d60: ldarg.0
+  0x092d61: ldarg.0
+  0x092d62: callvirt 0x06000c08
+  0x092d67: ldfld 0x040000b7
+  0x092d6c: stfld 0x040006c6
+  0x092d71: br -> 0x0932cb
+  0x092d76: ldloc.1
+  0x092d77: ldstr 'Fill 3 MIN'
+  0x092d7c: ldc.i4.0
+  0x092d7d: call 0x0a00005f
+  0x092d82: ldc.i4.0
+  0x092d83: bne.un.s -> 0x092da9
+  0x092d85: ldarg.0
+  0x092d86: ldc.i4.2
+  0x092d87: stfld 0x040006c2
+  0x092d8c: ldarg.0
+  0x092d8d: ldc.i4.5
+  0x092d8e: stfld 0x040006c3
+  0x092d93: ldarg.0
+  0x092d94: ldarg.0
+  0x092d95: callvirt 0x06000c08
+  0x092d9a: ldfld 0x040000b7
+  0x092d9f: stfld 0x040006c6
+  0x092da4: br -> 0x0932cb
+  0x092da9: ldloc.1
+  0x092daa: ldstr 'Fill 3 7TH'
+  0x092daf: ldc.i4.0
+  0x092db0: call 0x0a00005f
+  0x092db5: ldc.i4.0
+  0x092db6: bne.un.s -> 0x092ddc
+  0x092db8: ldarg.0
+  0x092db9: ldc.i4.2
+  0x092dba: stfld 0x040006c2
+  0x092dbf: ldarg.0
+  0x092dc0: ldc.i4.4
+  0x092dc1: stfld 0x040006c3
+  0x092dc6: ldarg.0
+  0x092dc7: ldarg.0
+  0x092dc8: callvirt 0x06000c08
+  0x092dcd: ldfld 0x040000b7
+  0x092dd2: stfld 0x040006c6
+  0x092dd7: br -> 0x0932cb
+  0x092ddc: ldloc.1
+  0x092ddd: ldstr 'Break MAJ'
+  0x092de2: ldc.i4.0
+  0x092de3: call 0x0a00005f
+  0x092de8: ldc.i4.0
+  0x092de9: bne.un.s -> 0x092e0f
+  0x092deb: ldarg.0
+  0x092dec: ldc.i4.2
+  0x092ded: stfld 0x040006c2
+  0x092df2: ldarg.0
+  0x092df3: ldc.i4.3
+  0x092df4: stfld 0x040006c3
+  0x092df9: ldarg.0
+  0x092dfa: ldarg.0
+  0x092dfb: callvirt 0x06000c08
+  0x092e00: ldfld 0x040000b7
+  0x092e05: stfld 0x040006c6
+  0x092e0a: br -> 0x0932cb
+  0x092e0f: ldloc.1
+  0x092e10: ldstr 'Break MIN'
+  0x092e15: ldc.i4.0
+  0x092e16: call 0x0a00005f
+  0x092e1b: ldc.i4.0
+  0x092e1c: bne.un.s -> 0x092e42
+  0x092e1e: ldarg.0
+  0x092e1f: ldc.i4.2
+  0x092e20: stfld 0x040006c2
+  0x092e25: ldarg.0
+  0x092e26: ldc.i4.2
+  0x092e27: stfld 0x040006c3
+  0x092e2c: ldarg.0
+  0x092e2d: ldarg.0
+  0x092e2e: callvirt 0x06000c08
+  0x092e33: ldfld 0x040000b7
+  0x092e38: stfld 0x040006c6
+  0x092e3d: br -> 0x0932cb
+  0x092e42: ldloc.1
+  0x092e43: ldstr 'Break 7TH'
+  0x092e48: ldc.i4.0
+  0x092e49: call 0x0a00005f
+  0x092e4e: ldc.i4.0
+  0x092e4f: bne.un.s -> 0x092e75
+  0x092e51: ldarg.0
+  0x092e52: ldc.i4.2
+  0x092e53: stfld 0x040006c2
+  0x092e58: ldarg.0
+  0x092e59: ldc.i4.1
+  0x092e5a: stfld 0x040006c3
+  0x092e5f: ldarg.0
+  0x092e60: ldarg.0
+  0x092e61: callvirt 0x06000c08
+  0x092e66: ldfld 0x040000b7
+  0x092e6b: stfld 0x040006c6
+  0x092e70: br -> 0x0932cb
+  0x092e75: ldloc.1
+  0x092e76: ldstr 'Intro 1 MAJ'
+  0x092e7b: ldc.i4.0
+  0x092e7c: call 0x0a00005f
+  0x092e81: ldc.i4.0
+  0x092e82: bne.un.s -> 0x092eab
+  0x092e84: ldarg.0
+  0x092e85: ldc.i4.3
+  0x092e86: stfld 0x040006c2
+  0x092e8b: ldarg.0
+  0x092e8c: ldc.i4.s 12
+  0x092e8e: stfld 0x040006c3
+  0x092e93: ldc.i4.5
+  0x092e94: stloc.2
+  0x092e95: ldarg.0
+  0x092e96: ldarg.0
+  0x092e97: callvirt 0x06000c08
+  0x092e9c: ldfld 0x040000b8
+  0x092ea1: stfld 0x040006c6
+  0x092ea6: br -> 0x0932cb
+  0x092eab: ldloc.1
+  0x092eac: ldstr 'Intro 1 MIN'
+  0x092eb1: ldc.i4.0
+  0x092eb2: call 0x0a00005f
+  0x092eb7: ldc.i4.0
+  0x092eb8: bne.un.s -> 0x092ee1
+  0x092eba: ldarg.0
+  0x092ebb: ldc.i4.3
+  0x092ebc: stfld 0x040006c2
+  0x092ec1: ldarg.0
+  0x092ec2: ldc.i4.s 11
+  0x092ec4: stfld 0x040006c3
+  0x092ec9: ldc.i4.5
+  0x092eca: stloc.2
+  0x092ecb: ldarg.0
+  0x092ecc: ldarg.0
+  0x092ecd: callvirt 0x06000c08
+  0x092ed2: ldfld 0x040000b8
+  0x092ed7: stfld 0x040006c6
+  0x092edc: br -> 0x0932cb
+  0x092ee1: ldloc.1
+  0x092ee2: ldstr 'Intro 1 7TH'
+  0x092ee7: ldc.i4.0
+  0x092ee8: call 0x0a00005f
+  0x092eed: ldc.i4.0
+  0x092eee: bne.un.s -> 0x092f17
+  0x092ef0: ldarg.0
+  0x092ef1: ldc.i4.3
+  0x092ef2: stfld 0x040006c2
+  0x092ef7: ldarg.0
+  0x092ef8: ldc.i4.s 10
+  0x092efa: stfld 0x040006c3
+  0x092eff: ldc.i4.5
+  0x092f00: stloc.2
+  0x092f01: ldarg.0
+  0x092f02: ldarg.0
+  0x092f03: callvirt 0x06000c08
+  0x092f08: ldfld 0x040000b8
+  0x092f0d: stfld 0x040006c6
+  0x092f12: br -> 0x0932cb
+  0x092f17: ldloc.1
+  0x092f18: ldstr 'Intro 2 MAJ'
+  0x092f1d: ldc.i4.0
+  0x092f1e: call 0x0a00005f
+  0x092f23: ldc.i4.0
+  0x092f24: bne.un.s -> 0x092f4d
+  0x092f26: ldarg.0
+  0x092f27: ldc.i4.3
+  0x092f28: stfld 0x040006c2
+  0x092f2d: ldarg.0
+  0x092f2e: ldc.i4.s 9
+  0x092f30: stfld 0x040006c3
+  0x092f35: ldc.i4.6
+  0x092f36: stloc.2
+  0x092f37: ldarg.0
+  0x092f38: ldarg.0
+  0x092f39: callvirt 0x06000c08
+  0x092f3e: ldfld 0x040000b9
+  0x092f43: stfld 0x040006c6
+  0x092f48: br -> 0x0932cb
+  0x092f4d: ldloc.1
+  0x092f4e: ldstr 'Intro 2 MIN'
+  0x092f53: ldc.i4.0
+  0x092f54: call 0x0a00005f
+  0x092f59: ldc.i4.0
+  0x092f5a: bne.un.s -> 0x092f82
+  0x092f5c: ldarg.0
+  0x092f5d: ldc.i4.3
+  0x092f5e: stfld 0x040006c2
+  0x092f63: ldarg.0
+  0x092f64: ldc.i4.8
+  0x092f65: stfld 0x040006c3
+  0x092f6a: ldc.i4.6
+  0x092f6b: stloc.2
+  0x092f6c: ldarg.0
+  0x092f6d: ldarg.0
+  0x092f6e: callvirt 0x06000c08
+  0x092f73: ldfld 0x040000b9
+  0x092f78: stfld 0x040006c6
+  0x092f7d: br -> 0x0932cb
+  0x092f82: ldloc.1
+  0x092f83: ldstr 'Intro 2 7TH'
+  0x092f88: ldc.i4.0
+  0x092f89: call 0x0a00005f
+  0x092f8e: ldc.i4.0
+  0x092f8f: bne.un.s -> 0x092fb7
+  0x092f91: ldarg.0
+  0x092f92: ldc.i4.3
+  0x092f93: stfld 0x040006c2
+  0x092f98: ldarg.0
+  0x092f99: ldc.i4.7
+  0x092f9a: stfld 0x040006c3
+  0x092f9f: ldc.i4.6
+  0x092fa0: stloc.2
+  0x092fa1: ldarg.0
+  0x092fa2: ldarg.0
+  0x092fa3: callvirt 0x06000c08
+  0x092fa8: ldfld 0x040000b9
+  0x092fad: stfld 0x040006c6
+  0x092fb2: br -> 0x0932cb
+  0x092fb7: ldloc.1
+  0x092fb8: ldstr 'Intro 3 MAJ'
+  0x092fbd: ldc.i4.0
+  0x092fbe: call 0x0a00005f
+  0x092fc3: ldc.i4.0
+  0x092fc4: bne.un.s -> 0x092fec
+  0x092fc6: ldarg.0
+  0x092fc7: ldc.i4.3
+  0x092fc8: stfld 0x040006c2
+  0x092fcd: ldarg.0
+  0x092fce: ldc.i4.6
+  0x092fcf: stfld 0x040006c3
+  0x092fd4: ldc.i4.7
+  0x092fd5: stloc.2
+  0x092fd6: ldarg.0
+  0x092fd7: ldarg.0
+  0x092fd8: callvirt 0x06000c08
+  0x092fdd: ldfld 0x040000ba
+  0x092fe2: stfld 0x040006c6
+  0x092fe7: br -> 0x0932cb
+  0x092fec: ldloc.1
+  0x092fed: ldstr 'Intro 3 MIN'
+  0x092ff2: ldc.i4.0
+  0x092ff3: call 0x0a00005f
+  0x092ff8: ldc.i4.0
+  0x092ff9: bne.un.s -> 0x093021
+  0x092ffb: ldarg.0
+  0x092ffc: ldc.i4.3
+  0x092ffd: stfld 0x040006c2
+  0x093002: ldarg.0
+  0x093003: ldc.i4.5
+  0x093004: stfld 0x040006c3
+  0x093009: ldc.i4.7
+  0x09300a: stloc.2
+  0x09300b: ldarg.0
+  0x09300c: ldarg.0
+  0x09300d: callvirt 0x06000c08
+  0x093012: ldfld 0x040000ba
+  0x093017: stfld 0x040006c6
+  0x09301c: br -> 0x0932cb
+  0x093021: ldloc.1
+  0x093022: ldstr 'Intro 3 7TH'
+  0x093027: ldc.i4.0
+  0x093028: call 0x0a00005f
+  0x09302d: ldc.i4.0
+  0x09302e: bne.un.s -> 0x093056
+  0x093030: ldarg.0
+  0x093031: ldc.i4.3
+  0x093032: stfld 0x040006c2
+  0x093037: ldarg.0
+  0x093038: ldc.i4.4
+  0x093039: stfld 0x040006c3
+  0x09303e: ldc.i4.7
+  0x09303f: stloc.2
+  0x093040: ldarg.0
+  0x093041: ldarg.0
+  0x093042: callvirt 0x06000c08
+  0x093047: ldfld 0x040000ba
+  0x09304c: stfld 0x040006c6
+  0x093051: br -> 0x0932cb
+  0x093056: ldloc.1
+  0x093057: ldstr 'Ending 1 MAJ'
+  0x09305c: ldc.i4.0
+  0x09305d: call 0x0a00005f
+  0x093062: ldc.i4.0
+  0x093063: bne.un.s -> 0x09308c
+  0x093065: ldarg.0
+  0x093066: ldc.i4.4
+  0x093067: stfld 0x040006c2
+  0x09306c: ldarg.0
+  0x09306d: ldc.i4.s 12
+  0x09306f: stfld 0x040006c3
+  0x093074: ldc.i4.8
+  0x093075: stloc.2
+  0x093076: ldarg.0
+  0x093077: ldarg.0
+  0x093078: callvirt 0x06000c08
+  0x09307d: ldfld 0x040000bb
+  0x093082: stfld 0x040006c6
+  0x093087: br -> 0x0932cb
+  0x09308c: ldloc.1
+  0x09308d: ldstr 'Ending 1 MIN'
+  0x093092: ldc.i4.0
+  0x093093: call 0x0a00005f
+  0x093098: ldc.i4.0
+  0x093099: bne.un.s -> 0x0930c2
+  0x09309b: ldarg.0
+  0x09309c: ldc.i4.4
+  0x09309d: stfld 0x040006c2
+  0x0930a2: ldarg.0
+  0x0930a3: ldc.i4.s 11
+  0x0930a5: stfld 0x040006c3
+  0x0930aa: ldc.i4.8
+  0x0930ab: stloc.2
+  0x0930ac: ldarg.0
+  0x0930ad: ldarg.0
+  0x0930ae: callvirt 0x06000c08
+  0x0930b3: ldfld 0x040000bb
+  0x0930b8: stfld 0x040006c6
+  0x0930bd: br -> 0x0932cb
+  0x0930c2: ldloc.1
+  0x0930c3: ldstr 'Ending 1 7TH'
+  0x0930c8: ldc.i4.0
+  0x0930c9: call 0x0a00005f
+  0x0930ce: ldc.i4.0
+  0x0930cf: bne.un.s -> 0x0930f8
+  0x0930d1: ldarg.0
+  0x0930d2: ldc.i4.4
+  0x0930d3: stfld 0x040006c2
+  0x0930d8: ldarg.0
+  0x0930d9: ldc.i4.s 10
+  0x0930db: stfld 0x040006c3
+  0x0930e0: ldc.i4.8
+  0x0930e1: stloc.2
+  0x0930e2: ldarg.0
+  0x0930e3: ldarg.0
+  0x0930e4: callvirt 0x06000c08
+  0x0930e9: ldfld 0x040000bb
+  0x0930ee: stfld 0x040006c6
+  0x0930f3: br -> 0x0932cb
+  0x0930f8: ldloc.1
+  0x0930f9: ldstr 'Ending 2 MAJ'
+  0x0930fe: ldc.i4.0
+  0x0930ff: call 0x0a00005f
+  0x093104: ldc.i4.0
+  0x093105: bne.un.s -> 0x09312f
+  0x093107: ldarg.0
+  0x093108: ldc.i4.4
+  0x093109: stfld 0x040006c2
+  0x09310e: ldarg.0
+  0x09310f: ldc.i4.s 9
+  0x093111: stfld 0x040006c3
+  0x093116: ldc.i4.s 9
+  0x093118: stloc.2
+  0x093119: ldarg.0
+  0x09311a: ldarg.0
+  0x09311b: callvirt 0x06000c08
+  0x093120: ldfld 0x040000bc
+  0x093125: stfld 0x040006c6
+  0x09312a: br -> 0x0932cb
+  0x09312f: ldloc.1
+  0x093130: ldstr 'Ending 2 MIN'
+  0x093135: ldc.i4.0
+  0x093136: call 0x0a00005f
+  0x09313b: ldc.i4.0
+  0x09313c: bne.un.s -> 0x093165
+  0x09313e: ldarg.0
+  0x09313f: ldc.i4.4
+  0x093140: stfld 0x040006c2
+  0x093145: ldarg.0
+  0x093146: ldc.i4.8
+  0x093147: stfld 0x040006c3
+  0x09314c: ldc.i4.s 9
+  0x09314e: stloc.2
+  0x09314f: ldarg.0
+  0x093150: ldarg.0
+  0x093151: callvirt 0x06000c08
+  0x093156: ldfld 0x040000bc
+  0x09315b: stfld 0x040006c6
+  0x093160: br -> 0x0932cb
+  0x093165: ldloc.1
+  0x093166: ldstr 'Ending 2 7TH'
+  0x09316b: ldc.i4.0
+  0x09316c: call 0x0a00005f
+  0x093171: ldc.i4.0
+  0x093172: bne.un.s -> 0x09319b
+  0x093174: ldarg.0
+  0x093175: ldc.i4.4
+  0x093176: stfld 0x040006c2
+  0x09317b: ldarg.0
+  0x09317c: ldc.i4.7
+  0x09317d: stfld 0x040006c3
+  0x093182: ldc.i4.s 9
+  0x093184: stloc.2
+  0x093185: ldarg.0
+  0x093186: ldarg.0
+  0x093187: callvirt 0x06000c08
+  0x09318c: ldfld 0x040000bc
+  0x093191: stfld 0x040006c6
+  0x093196: br -> 0x0932cb
+  0x09319b: ldloc.1
+  0x09319c: ldstr 'Ending 3 MAJ'
+  0x0931a1: ldc.i4.0
+  0x0931a2: call 0x0a00005f
+  0x0931a7: ldc.i4.0
+  0x0931a8: bne.un.s -> 0x0931d1
+  0x0931aa: ldarg.0
+  0x0931ab: ldc.i4.4
+  0x0931ac: stfld 0x040006c2
+  0x0931b1: ldarg.0
+  0x0931b2: ldc.i4.6
+  0x0931b3: stfld 0x040006c3
+  0x0931b8: ldc.i4.s 10
+  0x0931ba: stloc.2
+  0x0931bb: ldarg.0
+  0x0931bc: ldarg.0
+  0x0931bd: callvirt 0x06000c08
+  0x0931c2: ldfld 0x040000bd
+  0x0931c7: stfld 0x040006c6
+  0x0931cc: br -> 0x0932cb
+  0x0931d1: ldloc.1
+  0x0931d2: ldstr 'Ending 3 MIN'
+  0x0931d7: ldc.i4.0
+  0x0931d8: call 0x0a00005f
+  0x0931dd: ldc.i4.0
+  0x0931de: bne.un.s -> 0x093207
+  0x0931e0: ldarg.0
+  0x0931e1: ldc.i4.4
+  0x0931e2: stfld 0x040006c2
+  0x0931e7: ldarg.0
+  0x0931e8: ldc.i4.5
+  0x0931e9: stfld 0x040006c3
+  0x0931ee: ldc.i4.s 10
+  0x0931f0: stloc.2
+  0x0931f1: ldarg.0
+  0x0931f2: ldarg.0
+  0x0931f3: callvirt 0x06000c08
+  0x0931f8: ldfld 0x040000bd
+  0x0931fd: stfld 0x040006c6
+  0x093202: br -> 0x0932cb
+  0x093207: ldloc.1
+  0x093208: ldstr 'Ending 3 7TH'
+  0x09320d: ldc.i4.0
+  0x09320e: call 0x0a00005f
+  0x093213: ldc.i4.0
+  0x093214: bne.un.s -> 0x09323d
+  0x093216: ldarg.0
+  0x093217: ldc.i4.4
+  0x093218: stfld 0x040006c2
+  0x09321d: ldarg.0
+  0x09321e: ldc.i4.4
+  0x09321f: stfld 0x040006c3
+  0x093224: ldc.i4.s 10
+  0x093226: stloc.2
+  0x093227: ldarg.0
+  0x093228: ldarg.0
+  0x093229: callvirt 0x06000c08
+  0x09322e: ldfld 0x040000bd
+  0x093233: stfld 0x040006c6
+  0x093238: br -> 0x0932cb
+  0x09323d: ldloc.1
+  0x09323e: ldstr 'To End MAJ'
+  0x093243: ldc.i4.0
+  0x093244: call 0x0a00005f
+  0x093249: ldc.i4.0
+  0x09324a: bne.un.s -> 0x09326d
+  0x09324c: ldarg.0
+  0x09324d: ldc.i4.4
+  0x09324e: stfld 0x040006c2
+  0x093253: ldarg.0
+  0x093254: ldc.i4.3
+  0x093255: stfld 0x040006c3
+  0x09325a: ldarg.0
+  0x09325b: ldarg.0
+  0x09325c: callvirt 0x06000c08
+  0x093261: ldfld 0x040000be
+  0x093266: stfld 0x040006c6
+  0x09326b: br.s -> 0x0932cb
+  0x09326d: ldloc.1
+  0x09326e: ldstr 'To End MIN'
+  0x093273: ldc.i4.0
+  0x093274: call 0x0a00005f
+  0x093279: ldc.i4.0
+  0x09327a: bne.un.s -> 0x09329d
+  0x09327c: ldarg.0
+  0x09327d: ldc.i4.4
+  0x09327e: stfld 0x040006c2
+  0x093283: ldarg.0
+  0x093284: ldc.i4.2
+  0x093285: stfld 0x040006c3
+  0x09328a: ldarg.0
+  0x09328b: ldarg.0
+  0x09328c: callvirt 0x06000c08
+  0x093291: ldfld 0x040000be
+  0x093296: stfld 0x040006c6
+  0x09329b: br.s -> 0x0932cb
+  0x09329d: ldloc.1
+  0x09329e: ldstr 'To End 7TH'
+  0x0932a3: ldc.i4.0
+  0x0932a4: call 0x0a00005f
+  0x0932a9: ldc.i4.0
+  0x0932aa: bne.un.s -> 0x0932cb
+  0x0932ac: ldarg.0
+  0x0932ad: ldc.i4.4
+  0x0932ae: stfld 0x040006c2
+  0x0932b3: ldarg.0
+  0x0932b4: ldc.i4.1
+  0x0932b5: stfld 0x040006c3
+  0x0932ba: ldarg.0
+  0x0932bb: ldarg.0
+  0x0932bc: callvirt 0x06000c08
+  0x0932c1: ldfld 0x040000be
+  0x0932c6: stfld 0x040006c6
+  0x0932d3: bne.un -> 0x6ccadda
+  0x0932d9: ldarg.2
+  0x0932e2: ldloc.2
+  0x0932e4: div
+  0x0932e5: call 0x0a00032a
+  0x0932ea: add
+  0x0932eb: call 0x0a000069
+  0x0932f2: ldloc.2
+  0x0932f3: ldc.i4.0
+  0x0932f4: beq.s -> 0x09330b
+  0x0932f6: ldarg.0
+  0x0932f7: ldfld 0x040006c5
+  0x0932fc: ldloc.2
+  0x0932fd: ldc.i4.1
+  0x0932fe: sub.ovf
+  0x0932ff: beq.s -> 0x09330b
+  0x093301: ldarg.0
+  0x093302: ldloc.2
+  0x093303: ldc.i4.1
+  0x093304: sub.ovf
+  0x093306: stfld 0x040006c5
+  0x09330b: ldarg.0
+  0x09330c: ldarg.0
+  0x09330d: ldfld 0x040006c5
+  0x093312: ldc.i4.0
+  0x093313: ldc.i4 255
+  0x093318: callvirt 0x06000cd4
+  0x09331d: ret
+  --------------------------------------------------
+  0x093320: stloc.s V_48
+  0x093322: ldloc.0
+  0x093325: ldloc.1
+  0x09332b: ldloc.s V_126
+  0x093330: stloc.0
+  0x093331: stloc.0
+  0x093332: ldarg.0
+  0x093333: ldarg.1
+  0x093334: callvirt 0x06000d68
+  0x093339: stloc.1
+  0x09333a: ldloc.1
+  0x09333b: ldc.i4 100000
+  0x093340: beq.s -> 0x093366
+  0x093342: ldarg.0
+  0x093343: ldarg.0
+  0x093344: callvirt 0x06000c09
+  0x093349: ldfld styleSectionsList
+  0x09334e: ldloc.1
+  0x09334f: callvirt 0x0a0000bd
+  0x093354: ldfld 0x04000372
+  0x09335a: stfld 0x040006c6
+  0x09335f: ldarg.0
+  0x093360: ldloc.1
+  0x093361: stfld 0x04000619
+  0x093366: ldarg.1
+  0x093367: ldstr 'Count In'
+  0x09336c: ldc.i4.0
+  0x09336d: call 0x0a00005f
+  0x093372: ldc.i4.0
+  0x093373: bne.un.s -> 0x093396
+  0x093375: ldarg.0
+  0x093376: ldc.i4.s 20
+  0x093378: stfld 0x040006c2
+  0x09337d: ldarg.0
+  0x09337e: ldc.i4.1
+  0x09337f: stfld 0x040006c3
+  0x093384: ldarg.0
+  0x093385: ldarg.0
+  0x093386: callvirt 0x06000c08
+  0x09338b: ldfld 0x040000c0
+  0x093390: stfld 0x040006c6
+  0x093395: ret
+  --------------------------------------------------
+  0x093396: ldarg.1
+  0x093397: ldstr 'Main'
+  0x09339c: ldstr 'Arrange'
+  0x0933a1: ldc.i4.1
+  0x0933a2: ldc.i4.m1
+  0x0933a3: ldc.i4.0
+  0x0933a4: call 0x0a0000b4
+  0x0933aa: stloc.1
+  0x0933ad: ldarg.1
+  0x0933ae: ldstr 'RIFF'
+  0x0933b3: ldstr 'D'
+  0x0933b8: ldc.i4.1
+  0x0933b9: ldc.i4.m1
+  0x0933ba: ldc.i4.0
+  0x0933bb: call 0x0a0000b4
+  0x0933c1: stloc.1
+  0x0933c4: ldarg.1
+  0x0933c5: ldstr 'Fill In Break'
+  0x0933ca: ldstr 'Break'
+  0x0933cf: ldc.i4.1
+  0x0933d0: ldc.i4.m1
+  0x0933d1: ldc.i4.0
+  0x0933d2: call 0x0a0000b4
+  0x0933d8: stloc.1
+  0x0933db: ldarg.1
+  0x0933dc: ldstr 'Fill In'
+  0x0933e1: ldstr 'Fill'
+  0x0933e6: ldc.i4.1
+  0x0933e7: ldc.i4.m1
+  0x0933e8: ldc.i4.0
+  0x0933e9: call 0x0a0000b4
+  0x0933ef: stloc.1
+  0x0933f2: ldarg.1
+  0x0933f3: ldstr 'Ending To End'
+  0x0933f8: ldstr 'To End'
+  0x0933fd: ldc.i4.1
+  0x0933fe: ldc.i4.m1
+  0x0933ff: ldc.i4.0
+  0x093400: call 0x0a0000b4
+  0x093406: stloc.1
+  0x093409: ldarg.1
+  0x09340a: ldstr 'MAJ'
+  0x09340f: ldc.i4.0
+  0x093410: call 0x0a0000c4
+  0x093415: ldc.i4.0
+  0x093418: ldarg.1
+  0x093419: ldstr 'MIN'
+  0x09341e: ldc.i4.0
+  0x09341f: call 0x0a0000c4
+  0x093424: ldc.i4.0
+  0x093427: and
+  0x093428: ldarg.1
+  0x093429: ldstr '7TH'
+  0x09342e: ldc.i4.0
+  0x09342f: call 0x0a0000c4
+  0x093434: ldc.i4.0
+  0x093437: and
+  0x093438: brfalse.s -> 0x093474
+  0x09343a: ldarg.0
+  0x09343b: ldfld 0x04000665
+  0x093440: SWITCH (3 cases): 0->0x093453, 1->0x09345b, 2->0x093463
+  0x093451: br.s -> 0x093469
+  0x093453: ldstr ' MAJ'
+  0x093458: stloc.0
+  0x093459: br.s -> 0x093469
+  0x09345b: ldstr ' MIN'
+  0x093460: stloc.0
+  0x093461: br.s -> 0x093469
+  0x093463: ldstr ' 7TH'
+  0x093468: stloc.0
+  0x093469: ldarg.1
+  0x09346a: ldloc.0
+  0x09346b: call 0x0a000079
+  0x093471: stloc.1
+  0x093474: ldarg.1
+  0x093475: stloc.2
+  0x093476: ldloc.2
+  0x093477: ldstr 'Arrange A MAJ'
+  0x09347c: ldc.i4.0
+  0x09347d: call 0x0a00005f
+  0x093482: ldc.i4.0
+  0x093483: bne.un.s -> 0x09349b
+  0x093485: ldarg.0
+  0x093486: ldc.i4.1
+  0x093487: stfld 0x040006c2
+  0x09348c: ldarg.0
+  0x09348d: ldc.i4.s 12
+  0x09348f: stfld 0x040006c3
+  0x093494: ldc.i4.1
+  0x093495: stloc.3
+  0x093496: br -> 0x093ab1
+  0x09349b: ldloc.2
+  0x09349c: ldstr 'Arrange A MIN'
+  0x0934a1: ldc.i4.0
+  0x0934a2: call 0x0a00005f
+  0x0934a7: ldc.i4.0
+  0x0934a8: bne.un.s -> 0x0934c0
+  0x0934aa: ldarg.0
+  0x0934ab: ldc.i4.1
+  0x0934ac: stfld 0x040006c2
+  0x0934b1: ldarg.0
+  0x0934b2: ldc.i4.s 11
+  0x0934b4: stfld 0x040006c3
+  0x0934b9: ldc.i4.1
+  0x0934ba: stloc.3
+  0x0934bb: br -> 0x093ab1
+  0x0934c0: ldloc.2
+  0x0934c1: ldstr 'Arrange A 7TH'
+  0x0934c6: ldc.i4.0
+  0x0934c7: call 0x0a00005f
+  0x0934cc: ldc.i4.0
+  0x0934cd: bne.un.s -> 0x0934e5
+  0x0934cf: ldarg.0
+  0x0934d0: ldc.i4.1
+  0x0934d1: stfld 0x040006c2
+  0x0934d6: ldarg.0
+  0x0934d7: ldc.i4.s 10
+  0x0934d9: stfld 0x040006c3
+  0x0934de: ldc.i4.1
+  0x0934df: stloc.3
+  0x0934e0: br -> 0x093ab1
+  0x0934e5: ldloc.2
+  0x0934e6: ldstr 'Arrange B MAJ'
+  0x0934eb: ldc.i4.0
+  0x0934ec: call 0x0a00005f
+  0x0934f1: ldc.i4.0
+  0x0934f2: bne.un.s -> 0x09350a
+  0x0934f4: ldarg.0
+  0x0934f5: ldc.i4.1
+  0x0934f6: stfld 0x040006c2
+  0x0934fb: ldarg.0
+  0x0934fc: ldc.i4.s 9
+  0x0934fe: stfld 0x040006c3
+  0x093503: ldc.i4.2
+  0x093504: stloc.3
+  0x093505: br -> 0x093ab1
+  0x09350a: ldloc.2
+  0x09350b: ldstr 'Arrange B MIN'
+  0x093510: ldc.i4.0
+  0x093511: call 0x0a00005f
+  0x093516: ldc.i4.0
+  0x093517: bne.un.s -> 0x09352e
+  0x093519: ldarg.0
+  0x09351a: ldc.i4.1
+  0x09351b: stfld 0x040006c2
+  0x093520: ldarg.0
+  0x093521: ldc.i4.8
+  0x093522: stfld 0x040006c3
+  0x093527: ldc.i4.2
+  0x093528: stloc.3
+  0x093529: br -> 0x093ab1
+  0x09352e: ldloc.2
+  0x09352f: ldstr 'Arrange B 7TH'
+  0x093534: ldc.i4.0
+  0x093535: call 0x0a00005f
+  0x09353a: ldc.i4.0
+  0x09353b: bne.un.s -> 0x093552
+  0x09353d: ldarg.0
+  0x09353e: ldc.i4.1
+  0x09353f: stfld 0x040006c2
+  0x093544: ldarg.0
+  0x093545: ldc.i4.7
+  0x093546: stfld 0x040006c3
+  0x09354b: ldc.i4.2
+  0x09354c: stloc.3
+  0x09354d: br -> 0x093ab1
+  0x093552: ldloc.2
+  0x093553: ldstr 'Arrange C MAJ'
+  0x093558: ldc.i4.0
+  0x093559: call 0x0a00005f
+  0x09355e: ldc.i4.0
+  0x09355f: bne.un.s -> 0x093576
+  0x093561: ldarg.0
+  0x093562: ldc.i4.1
+  0x093563: stfld 0x040006c2
+  0x093568: ldarg.0
+  0x093569: ldc.i4.6
+  0x09356a: stfld 0x040006c3
+  0x09356f: ldc.i4.3
+  0x093570: stloc.3
+  0x093571: br -> 0x093ab1
+  0x093576: ldloc.2
+  0x093577: ldstr 'Arrange C MIN'
+  0x09357c: ldc.i4.0
+  0x09357d: call 0x0a00005f
+  0x093582: ldc.i4.0
+  0x093583: bne.un.s -> 0x09359a
+  0x093585: ldarg.0
+  0x093586: ldc.i4.1
+  0x093587: stfld 0x040006c2
+  0x09358c: ldarg.0
+  0x09358d: ldc.i4.5
+  0x09358e: stfld 0x040006c3
+  0x093593: ldc.i4.3
+  0x093594: stloc.3
+  0x093595: br -> 0x093ab1
+  0x09359a: ldloc.2
+  0x09359b: ldstr 'Arrange C 7TH'
+  0x0935a0: ldc.i4.0
+  0x0935a1: call 0x0a00005f
+  0x0935a6: ldc.i4.0
+  0x0935a7: bne.un.s -> 0x0935be
+  0x0935a9: ldarg.0
+  0x0935aa: ldc.i4.1
+  0x0935ab: stfld 0x040006c2
+  0x0935b0: ldarg.0
+  0x0935b1: ldc.i4.4
+  0x0935b2: stfld 0x040006c3
+  0x0935b7: ldc.i4.3
+  0x0935b8: stloc.3
+  0x0935b9: br -> 0x093ab1
+  0x0935be: ldloc.2
+  0x0935bf: ldstr 'Arrange D MAJ'
+  0x0935c4: ldc.i4.0
+  0x0935c5: call 0x0a00005f
+  0x0935ca: ldc.i4.0
+  0x0935cb: bne.un.s -> 0x0935e2
+  0x0935cd: ldarg.0
+  0x0935ce: ldc.i4.1
+  0x0935cf: stfld 0x040006c2
+  0x0935d4: ldarg.0
+  0x0935d5: ldc.i4.3
+  0x0935d6: stfld 0x040006c3
+  0x0935db: ldc.i4.4
+  0x0935dc: stloc.3
+  0x0935dd: br -> 0x093ab1
+  0x0935e2: ldloc.2
+  0x0935e3: ldstr 'Arrange D MIN'
+  0x0935e8: ldc.i4.0
+  0x0935e9: call 0x0a00005f
+  0x0935ee: ldc.i4.0
+  0x0935ef: bne.un.s -> 0x093606
+  0x0935f1: ldarg.0
+  0x0935f2: ldc.i4.1
+  0x0935f3: stfld 0x040006c2
+  0x0935f8: ldarg.0
+  0x0935f9: ldc.i4.2
+  0x0935fa: stfld 0x040006c3
+  0x0935ff: ldc.i4.4
+  0x093600: stloc.3
+  0x093601: br -> 0x093ab1
+  0x093606: ldloc.2
+  0x093607: ldstr 'Arrange D 7TH'
+  0x09360c: ldc.i4.0
+  0x09360d: call 0x0a00005f
+  0x093612: ldc.i4.0
+  0x093613: bne.un.s -> 0x09362a
+  0x093615: ldarg.0
+  0x093616: ldc.i4.1
+  0x093617: stfld 0x040006c2
+  0x09361c: ldarg.0
+  0x09361d: ldc.i4.1
+  0x09361e: stfld 0x040006c3
+  0x093623: ldc.i4.4
+  0x093624: stloc.3
+  0x093625: br -> 0x093ab1
+  0x09362a: ldloc.2
+  0x09362b: ldstr 'Fill 1 MAJ'
+  0x093630: ldc.i4.0
+  0x093631: call 0x0a00005f
+  0x093636: ldc.i4.0
+  0x093637: bne.un.s -> 0x09364d
+  0x093639: ldarg.0
+  0x09363a: ldc.i4.2
+  0x09363b: stfld 0x040006c2
+  0x093640: ldarg.0
+  0x093641: ldc.i4.s 12
+  0x093643: stfld 0x040006c3
+  0x093648: br -> 0x093ab1
+  0x09364d: ldloc.2
+  0x09364e: ldstr 'Fill 1 MIN'
+  0x093653: ldc.i4.0
+  0x093654: call 0x0a00005f
+  0x093659: ldc.i4.0
+  0x09365a: bne.un.s -> 0x093670
+  0x09365c: ldarg.0
+  0x09365d: ldc.i4.2
+  0x09365e: stfld 0x040006c2
+  0x093663: ldarg.0
+  0x093664: ldc.i4.s 11
+  0x093666: stfld 0x040006c3
+  0x09366b: br -> 0x093ab1
+  0x093670: ldloc.2
+  0x093671: ldstr 'Fill 1 7TH'
+  0x093676: ldc.i4.0
+  0x093677: call 0x0a00005f
+  0x09367c: ldc.i4.0
+  0x09367d: bne.un.s -> 0x093693
+  0x09367f: ldarg.0
+  0x093680: ldc.i4.2
+  0x093681: stfld 0x040006c2
+  0x093686: ldarg.0
+  0x093687: ldc.i4.s 10
+  0x093689: stfld 0x040006c3
+  0x09368e: br -> 0x093ab1
+  0x093693: ldloc.2
+  0x093694: ldstr 'Fill 2 MAJ'
+  0x093699: ldc.i4.0
+  0x09369a: call 0x0a00005f
+  0x09369f: ldc.i4.0
+  0x0936a0: bne.un.s -> 0x0936b6
+  0x0936a2: ldarg.0
+  0x0936a3: ldc.i4.2
+  0x0936a4: stfld 0x040006c2
+  0x0936a9: ldarg.0
+  0x0936aa: ldc.i4.s 9
+  0x0936ac: stfld 0x040006c3
+  0x0936b1: br -> 0x093ab1
+  0x0936b6: ldloc.2
+  0x0936b7: ldstr 'Fill 2 MIN'
+  0x0936bc: ldc.i4.0
+  0x0936bd: call 0x0a00005f
+  0x0936c2: ldc.i4.0
+  0x0936c3: bne.un.s -> 0x0936d8
+  0x0936c5: ldarg.0
+  0x0936c6: ldc.i4.2
+  0x0936c7: stfld 0x040006c2
+  0x0936cc: ldarg.0
+  0x0936cd: ldc.i4.8
+  0x0936ce: stfld 0x040006c3
+  0x0936d3: br -> 0x093ab1
+  0x0936d8: ldloc.2
+  0x0936d9: ldstr 'Fill 2 7TH'
+  0x0936de: ldc.i4.0
+  0x0936df: call 0x0a00005f
+  0x0936e4: ldc.i4.0
+  0x0936e5: bne.un.s -> 0x0936fa
+  0x0936e7: ldarg.0
+  0x0936e8: ldc.i4.2
+  0x0936e9: stfld 0x040006c2
+  0x0936ee: ldarg.0
+  0x0936ef: ldc.i4.7
+  0x0936f0: stfld 0x040006c3
+  0x0936f5: br -> 0x093ab1
+  0x0936fa: ldloc.2
+  0x0936fb: ldstr 'Fill 3 MAJ'
+  0x093700: ldc.i4.0
+  0x093701: call 0x0a00005f
+  0x093706: ldc.i4.0
+  0x093707: bne.un.s -> 0x09371c
+  0x093709: ldarg.0
+  0x09370a: ldc.i4.2
+  0x09370b: stfld 0x040006c2
+  0x093710: ldarg.0
+  0x093711: ldc.i4.6
+  0x093712: stfld 0x040006c3
+  0x093717: br -> 0x093ab1
+  0x09371c: ldloc.2
+  0x09371d: ldstr 'Fill 3 MIN'
+  0x093722: ldc.i4.0
+  0x093723: call 0x0a00005f
+  0x093728: ldc.i4.0
+  0x093729: bne.un.s -> 0x09373e
+  0x09372b: ldarg.0
+  0x09372c: ldc.i4.2
+  0x09372d: stfld 0x040006c2
+  0x093732: ldarg.0
+  0x093733: ldc.i4.5
+  0x093734: stfld 0x040006c3
+  0x093739: br -> 0x093ab1
+  0x09373e: ldloc.2
+  0x09373f: ldstr 'Fill 3 7TH'
+  0x093744: ldc.i4.0
+  0x093745: call 0x0a00005f
+  0x09374a: ldc.i4.0
+  0x09374b: bne.un.s -> 0x093760
+  0x09374d: ldarg.0
+  0x09374e: ldc.i4.2
+  0x09374f: stfld 0x040006c2
+  0x093754: ldarg.0
+  0x093755: ldc.i4.4
+  0x093756: stfld 0x040006c3
+  0x09375b: br -> 0x093ab1
+  0x093760: ldloc.2
+  0x093761: ldstr 'Break MAJ'
+  0x093766: ldc.i4.0
+  0x093767: call 0x0a00005f
+  0x09376c: ldc.i4.0
+  0x09376d: bne.un.s -> 0x093782
+  0x09376f: ldarg.0
+  0x093770: ldc.i4.2
+  0x093771: stfld 0x040006c2
+  0x093776: ldarg.0
+  0x093777: ldc.i4.3
+  0x093778: stfld 0x040006c3
+  0x09377d: br -> 0x093ab1
+  0x093782: ldloc.2
+  0x093783: ldstr 'Break MIN'
+  0x093788: ldc.i4.0
+  0x093789: call 0x0a00005f
+  0x09378e: ldc.i4.0
+  0x09378f: bne.un.s -> 0x0937a4
+  0x093791: ldarg.0
+  0x093792: ldc.i4.2
+  0x093793: stfld 0x040006c2
+  0x093798: ldarg.0
+  0x093799: ldc.i4.2
+  0x09379a: stfld 0x040006c3
+  0x09379f: br -> 0x093ab1
+  0x0937a4: ldloc.2
+  0x0937a5: ldstr 'Break 7TH'
+  0x0937aa: ldc.i4.0
+  0x0937ab: call 0x0a00005f
+  0x0937b0: ldc.i4.0
+  0x0937b1: bne.un.s -> 0x0937c6
+  0x0937b3: ldarg.0
+  0x0937b4: ldc.i4.2
+  0x0937b5: stfld 0x040006c2
+  0x0937ba: ldarg.0
+  0x0937bb: ldc.i4.1
+  0x0937bc: stfld 0x040006c3
+  0x0937c1: br -> 0x093ab1
+  0x0937c6: ldloc.2
+  0x0937c7: ldstr 'Intro 1 MAJ'
+  0x0937cc: ldc.i4.0
+  0x0937cd: call 0x0a00005f
+  0x0937d2: ldc.i4.0
+  0x0937d3: bne.un.s -> 0x0937eb
+  0x0937d5: ldarg.0
+  0x0937d6: ldc.i4.3
+  0x0937d7: stfld 0x040006c2
+  0x0937dc: ldarg.0
+  0x0937dd: ldc.i4.s 12
+  0x0937df: stfld 0x040006c3
+  0x0937e4: ldc.i4.5
+  0x0937e5: stloc.3
+  0x0937e6: br -> 0x093ab1
+  0x0937eb: ldloc.2
+  0x0937ec: ldstr 'Intro 1 MIN'
+  0x0937f1: ldc.i4.0
+  0x0937f2: call 0x0a00005f
+  0x0937f7: ldc.i4.0
+  0x0937f8: bne.un.s -> 0x093810
+  0x0937fa: ldarg.0
+  0x0937fb: ldc.i4.3
+  0x0937fc: stfld 0x040006c2
+  0x093801: ldarg.0
+  0x093802: ldc.i4.s 11
+  0x093804: stfld 0x040006c3
+  0x093809: ldc.i4.5
+  0x09380a: stloc.3
+  0x09380b: br -> 0x093ab1
+  0x093810: ldloc.2
+  0x093811: ldstr 'Intro 1 7TH'
+  0x093816: ldc.i4.0
+  0x093817: call 0x0a00005f
+  0x09381c: ldc.i4.0
+  0x09381d: bne.un.s -> 0x093835
+  0x09381f: ldarg.0
+  0x093820: ldc.i4.3
+  0x093821: stfld 0x040006c2
+  0x093826: ldarg.0
+  0x093827: ldc.i4.s 10
+  0x093829: stfld 0x040006c3
+  0x09382e: ldc.i4.5
+  0x09382f: stloc.3
+  0x093830: br -> 0x093ab1
+  0x093835: ldloc.2
+  0x093836: ldstr 'Intro 2 MAJ'
+  0x09383b: ldc.i4.0
+  0x09383c: call 0x0a00005f
+  0x093841: ldc.i4.0
+  0x093842: bne.un.s -> 0x09385a
+  0x093844: ldarg.0
+  0x093845: ldc.i4.3
+  0x093846: stfld 0x040006c2
+  0x09384b: ldarg.0
+  0x09384c: ldc.i4.s 9
+  0x09384e: stfld 0x040006c3
+  0x093853: ldc.i4.6
+  0x093854: stloc.3
+  0x093855: br -> 0x093ab1
+  0x09385a: ldloc.2
+  0x09385b: ldstr 'Intro 2 MIN'
+  0x093860: ldc.i4.0
+  0x093861: call 0x0a00005f
+  0x093866: ldc.i4.0
+  0x093867: bne.un.s -> 0x09387e
+  0x093869: ldarg.0
+  0x09386a: ldc.i4.3
+  0x09386b: stfld 0x040006c2
+  0x093870: ldarg.0
+  0x093871: ldc.i4.8
+  0x093872: stfld 0x040006c3
+  0x093877: ldc.i4.6
+  0x093878: stloc.3
+  0x093879: br -> 0x093ab1
+  0x09387e: ldloc.2
+  0x09387f: ldstr 'Intro 2 7TH'
+  0x093884: ldc.i4.0
+  0x093885: call 0x0a00005f
+  0x09388a: ldc.i4.0
+  0x09388b: bne.un.s -> 0x0938a2
+  0x09388d: ldarg.0
+  0x09388e: ldc.i4.3
+  0x09388f: stfld 0x040006c2
+  0x093894: ldarg.0
+  0x093895: ldc.i4.7
+  0x093896: stfld 0x040006c3
+  0x09389b: ldc.i4.6
+  0x09389c: stloc.3
+  0x09389d: br -> 0x093ab1
+  0x0938a2: ldloc.2
+  0x0938a3: ldstr 'Intro 3 MAJ'
+  0x0938a8: ldc.i4.0
+  0x0938a9: call 0x0a00005f
+  0x0938ae: ldc.i4.0
+  0x0938af: bne.un.s -> 0x0938c6
+  0x0938b1: ldarg.0
+  0x0938b2: ldc.i4.3
+  0x0938b3: stfld 0x040006c2
+  0x0938b8: ldarg.0
+  0x0938b9: ldc.i4.6
+  0x0938ba: stfld 0x040006c3
+  0x0938bf: ldc.i4.7
+  0x0938c0: stloc.3
+  0x0938c1: br -> 0x093ab1
+  0x0938c6: ldloc.2
+  0x0938c7: ldstr 'Intro 3 MIN'
+  0x0938cc: ldc.i4.0
+  0x0938cd: call 0x0a00005f
+  0x0938d2: ldc.i4.0
+  0x0938d3: bne.un.s -> 0x0938ea
+  0x0938d5: ldarg.0
+  0x0938d6: ldc.i4.3
+  0x0938d7: stfld 0x040006c2
+  0x0938dc: ldarg.0
+  0x0938dd: ldc.i4.5
+  0x0938de: stfld 0x040006c3
+  0x0938e3: ldc.i4.7
+  0x0938e4: stloc.3
+  0x0938e5: br -> 0x093ab1
+  0x0938ea: ldloc.2
+  0x0938eb: ldstr 'Intro 3 7TH'
+  0x0938f0: ldc.i4.0
+  0x0938f1: call 0x0a00005f
+  0x0938f6: ldc.i4.0
+  0x0938f7: bne.un.s -> 0x09390e
+  0x0938f9: ldarg.0
+  0x0938fa: ldc.i4.3
+  0x0938fb: stfld 0x040006c2
+  0x093900: ldarg.0
+  0x093901: ldc.i4.4
+  0x093902: stfld 0x040006c3
+  0x093907: ldc.i4.7
+  0x093908: stloc.3
+  0x093909: br -> 0x093ab1
+  0x09390e: ldloc.2
+  0x09390f: ldstr 'Ending 1 MAJ'
+  0x093914: ldc.i4.0
+  0x093915: call 0x0a00005f
+  0x09391a: ldc.i4.0
+  0x09391b: bne.un.s -> 0x093933
+  0x09391d: ldarg.0
+  0x09391e: ldc.i4.4
+  0x09391f: stfld 0x040006c2
+  0x093924: ldarg.0
+  0x093925: ldc.i4.s 12
+  0x093927: stfld 0x040006c3
+  0x09392c: ldc.i4.8
+  0x09392d: stloc.3
+  0x09392e: br -> 0x093ab1
+  0x093933: ldloc.2
+  0x093934: ldstr 'Ending 1 MIN'
+  0x093939: ldc.i4.0
+  0x09393a: call 0x0a00005f
+  0x09393f: ldc.i4.0
+  0x093940: bne.un.s -> 0x093958
+  0x093942: ldarg.0
+  0x093943: ldc.i4.4
+  0x093944: stfld 0x040006c2
+  0x093949: ldarg.0
+  0x09394a: ldc.i4.s 11
+  0x09394c: stfld 0x040006c3
+  0x093951: ldc.i4.8
+  0x093952: stloc.3
+  0x093953: br -> 0x093ab1
+  0x093958: ldloc.2
+  0x093959: ldstr 'Ending 1 7TH'
+  0x09395e: ldc.i4.0
+  0x09395f: call 0x0a00005f
+  0x093964: ldc.i4.0
+  0x093965: bne.un.s -> 0x09397d
+  0x093967: ldarg.0
+  0x093968: ldc.i4.4
+  0x093969: stfld 0x040006c2
+  0x09396e: ldarg.0
+  0x09396f: ldc.i4.s 10
+  0x093971: stfld 0x040006c3
+  0x093976: ldc.i4.8
+  0x093977: stloc.3
+  0x093978: br -> 0x093ab1
+  0x09397d: ldloc.2
+  0x09397e: ldstr 'Ending 2 MAJ'
+  0x093983: ldc.i4.0
+  0x093984: call 0x0a00005f
+  0x093989: ldc.i4.0
+  0x09398a: bne.un.s -> 0x0939a3
+  0x09398c: ldarg.0
+  0x09398d: ldc.i4.4
+  0x09398e: stfld 0x040006c2
+  0x093993: ldarg.0
+  0x093994: ldc.i4.s 9
+  0x093996: stfld 0x040006c3
+  0x09399b: ldc.i4.s 9
+  0x09399d: stloc.3
+  0x09399e: br -> 0x093ab1
+  0x0939a3: ldloc.2
+  0x0939a4: ldstr 'Ending 2 MIN'
+  0x0939a9: ldc.i4.0
+  0x0939aa: call 0x0a00005f
+  0x0939af: ldc.i4.0
+  0x0939b0: bne.un.s -> 0x0939c8
+  0x0939b2: ldarg.0
+  0x0939b3: ldc.i4.4
+  0x0939b4: stfld 0x040006c2
+  0x0939b9: ldarg.0
+  0x0939ba: ldc.i4.8
+  0x0939bb: stfld 0x040006c3
+  0x0939c0: ldc.i4.s 9
+  0x0939c2: stloc.3
+  0x0939c3: br -> 0x093ab1
+  0x0939c8: ldloc.2
+  0x0939c9: ldstr 'Ending 2 7TH'
+  0x0939ce: ldc.i4.0
+  0x0939cf: call 0x0a00005f
+  0x0939d4: ldc.i4.0
+  0x0939d5: bne.un.s -> 0x0939ed
+  0x0939d7: ldarg.0
+  0x0939d8: ldc.i4.4
+  0x0939d9: stfld 0x040006c2
+  0x0939de: ldarg.0
+  0x0939df: ldc.i4.7
+  0x0939e0: stfld 0x040006c3
+  0x0939e5: ldc.i4.s 9
+  0x0939e7: stloc.3
+  0x0939e8: br -> 0x093ab1
+  0x0939ed: ldloc.2
+  0x0939ee: ldstr 'Ending 3 MAJ'
+  0x0939f3: ldc.i4.0
+  0x0939f4: call 0x0a00005f
+  0x0939f9: ldc.i4.0
+  0x0939fa: bne.un.s -> 0x093a12
+  0x0939fc: ldarg.0
+  0x0939fd: ldc.i4.4
+  0x0939fe: stfld 0x040006c2
+  0x093a03: ldarg.0
+  0x093a04: ldc.i4.6
+  0x093a05: stfld 0x040006c3
+  0x093a0a: ldc.i4.s 10
+  0x093a0c: stloc.3
+  0x093a0d: br -> 0x093ab1
+  0x093a12: ldloc.2
+  0x093a13: ldstr 'Ending 3 MIN'
+  0x093a18: ldc.i4.0
+  0x093a19: call 0x0a00005f
+  0x093a1e: ldc.i4.0
+  0x093a1f: bne.un.s -> 0x093a34
+  0x093a21: ldarg.0
+  0x093a22: ldc.i4.4
+  0x093a23: stfld 0x040006c2
+  0x093a28: ldarg.0
+  0x093a29: ldc.i4.5
+  0x093a2a: stfld 0x040006c3
+  0x093a2f: ldc.i4.s 10
+  0x093a31: stloc.3
+  0x093a32: br.s -> 0x093ab1
+  0x093a34: ldloc.2
+  0x093a35: ldstr 'Ending 3 7TH'
+  0x093a3a: ldc.i4.0
+  0x093a3b: call 0x0a00005f
+  0x093a40: ldc.i4.0
+  0x093a41: bne.un.s -> 0x093a56
+  0x093a43: ldarg.0
+  0x093a44: ldc.i4.4
+  0x093a45: stfld 0x040006c2
+  0x093a4a: ldarg.0
+  0x093a4b: ldc.i4.4
+  0x093a4c: stfld 0x040006c3
+  0x093a51: ldc.i4.s 10
+  0x093a53: stloc.3
+  0x093a54: br.s -> 0x093ab1
+  0x093a56: ldloc.2
+  0x093a57: ldstr 'To End MAJ'
+  0x093a5c: ldc.i4.0
+  0x093a5d: call 0x0a00005f
+  0x093a62: ldc.i4.0
+  0x093a63: bne.un.s -> 0x093a75
+  0x093a65: ldarg.0
+  0x093a66: ldc.i4.4
+  0x093a67: stfld 0x040006c2
+  0x093a6c: ldarg.0
+  0x093a6d: ldc.i4.3
+  0x093a6e: stfld 0x040006c3
+  0x093a73: br.s -> 0x093ab1
+  0x093a75: ldloc.2
+  0x093a76: ldstr 'To End MIN'
+  0x093a7b: ldc.i4.0
+  0x093a7c: call 0x0a00005f
+  0x093a81: ldc.i4.0
+  0x093a82: bne.un.s -> 0x093a94
+  0x093a84: ldarg.0
+  0x093a85: ldc.i4.4
+  0x093a86: stfld 0x040006c2
+  0x093a8b: ldarg.0
+  0x093a8c: ldc.i4.2
+  0x093a8d: stfld 0x040006c3
+  0x093a92: br.s -> 0x093ab1
+  0x093a94: ldloc.2
+  0x093a95: ldstr 'To End 7TH'
+  0x093a9a: ldc.i4.0
+  0x093a9b: call 0x0a00005f
+  0x093aa0: ldc.i4.0
+  0x093aa1: bne.un.s -> 0x093ab1
+  0x093aa3: ldarg.0
+  0x093aa4: ldc.i4.4
+  0x093aa5: stfld 0x040006c2
+  0x093aaa: ldarg.0
+  0x093aab: ldc.i4.1
+  0x093aac: stfld 0x040006c3
+  0x093ab9: bne.un -> 0x6ccb5c0
+  0x093abf: ldarg.2
+  0x093ac8: ldloc.2
+  0x093aca: div
+  0x093acb: call 0x0a00032a
+  0x093ad0: add
+  0x093ad1: call 0x0a000069
+  0x093ad8: ldloc.3
+  0x093ad9: ldc.i4.0
+  0x093ada: beq.s -> 0x093af1
+  0x093adc: ldarg.0
+  0x093add: ldfld 0x040006c5
+  0x093ae2: ldloc.3
+  0x093ae3: ldc.i4.1
+  0x093ae4: sub.ovf
+  0x093ae5: beq.s -> 0x093af1
+  0x093ae7: ldarg.0
+  0x093ae8: ldloc.3
+  0x093ae9: ldc.i4.1
+  0x093aea: sub.ovf
+  0x093aec: stfld 0x040006c5
+  0x093af1: ldarg.0
+  0x093af2: ldarg.0
+  0x093af3: ldfld 0x04000619
+  0x093af9: ldc.i4.0
+  0x093afa: ldc.i4 255
+  0x093aff: callvirt 0x06000cd4
+  0x093b04: ret
+  --------------------------------------------------
+  0x093b08: stloc.s V_48
+  0x093b0a: ldarg.2
+  0x093b14: ldarg.1
+  0x093b19: stloc.0
+  0x093b1a: ldc.i4.0
+  0x093b1b: call 0x0a00005f
+  0x093b20: ldc.i4.0
+  0x093b21: bne.un.s -> 0x093b24
+  0x093b23: ret
+  --------------------------------------------------
+  0x093b24: ldarg.1
+  0x093b25: ldstr 'Count In'
+  0x093b2a: ldc.i4.0
+  0x093b2b: call 0x0a00005f
+  0x093b30: ldc.i4.0
+  0x093b31: bne.un.s -> 0x093b54
+  0x093b33: ldarg.0
+  0x093b34: ldc.i4.s 20
+  0x093b36: stfld 0x040006c2
+  0x093b3b: ldarg.0
+  0x093b3c: ldc.i4.1
+  0x093b3d: stfld 0x040006c3
+  0x093b42: ldarg.0
+  0x093b43: ldarg.0
+  0x093b44: callvirt 0x06000c08
+  0x093b49: ldfld 0x040000c0
+  0x093b4e: stfld 0x040006c6
+  0x093b53: ret
+  --------------------------------------------------
+  0x093b54: ldarg.0
+  0x093b55: ldarg.1
+  0x093b56: call 0x06000072
+  0x093b5c: stfld 0x040006c2
+  0x093b61: ldarg.0
+  0x093b62: ldarg.0
+  0x093b63: callvirt 0x06000c0a
+  0x093b68: ldfld styleSectionsList
+  0x093b6d: ldarg.0
+  0x093b6e: ldfld 0x040006c2
+  0x093b73: callvirt 0x0a0000bd
+  0x093b78: ldfld 0x04000372
+  0x093b7e: stfld 0x040006c6
+  0x093b83: ldarg.0
+  0x093b84: ldarg.0
+  0x093b85: ldfld 0x040006c2
+  0x093b8a: ldc.i4.0
+  0x093b8b: ldc.i4 255
+  0x093b90: callvirt 0x06000cd4
+  0x093b95: ret
+  --------------------------------------------------
+  0x093b98: stloc.s V_48
+  0x093b9a: ldloc.0
+  0x093ba3: ldloc.s V_2
+  0x093ba5: ldfld 0x0400064c
+  0x093baa: ldc.i4.1
+  0x093bab: bne.un.s -> 0x093bf8
+  0x093bad: ldc.i4.0
+  0x093bae: ldarg.0
+  0x093baf: callvirt 0x06000c09
+  0x093bb4: ldfld styleSectionsList
+  0x093bb9: callvirt 0x0a0000c5
+  0x093bbe: ldc.i4.1
+  0x093bbf: sub.ovf
+  0x093bc0: stloc.0
+  0x093bc1: stloc.1
+  0x093bc2: br.s -> 0x093bec
+  0x093bc4: ldarg.0
+  0x093bc5: callvirt 0x06000c09
+  0x093bca: ldfld styleSectionsList
+  0x093bcf: ldloc.1
+  0x093bd0: callvirt 0x0a0000bd
+  0x093bd5: stloc.2
+  0x093bd6: ldloc.2
+  0x093bd7: ldfld sectionName
+  0x093bdc: ldarg.1
+  0x093bdd: ldc.i4.0
+  0x093bde: call 0x0a00005f
+  0x093be3: ldc.i4.0
+  0x093be4: bne.un.s -> 0x093be8
+  0x093be6: br.s -> 0x093bf6
+  0x093be8: ldloc.1
+  0x093be9: ldc.i4.1
+  0x093bea: add.ovf
+  0x093beb: stloc.1
+  0x093bec: ldloc.1
+  0x093bed: ldloc.0
+  0x093bee: ble.s -> 0x093bc4
+  0x093bf0: ldc.i4 100000
+  0x093bf5: ret
+  --------------------------------------------------
+  0x093bf6: ldloc.1
+  0x093bf7: ret
+  --------------------------------------------------
+  0x093bf8: ldarg.0
+  0x093bf9: ldfld 0x0400064c
+  0x093bfe: ldc.i4.4
+  0x093bff: bne.un.s -> 0x093c14
+  0x093c01: ldarg.1
+  0x093c02: call 0x06000072
+  0x093c07: stloc.3
+  0x093c08: ldloc.3
+  0x093c09: ldc.i4.m1
+  0x093c0a: bne.un.s -> 0x093c12
+  0x093c0c: ldc.i4 100000
+  0x093c11: ret
+  --------------------------------------------------
+  0x093c12: ldloc.3
+  0x093c13: ret
+  --------------------------------------------------
+  0x093c14: ldarg.0
+  0x093c15: ldfld 0x0400064c
+  0x093c1a: ldc.i4.2
+  0x093c1b: bne.un -> 0x093d81
+  0x093c20: ldarg.1
+  0x093c21: ldstr 'Main'
+  0x093c26: ldstr 'Arrange'
+  0x093c2b: ldc.i4.1
+  0x093c2c: ldc.i4.m1
+  0x093c2d: ldc.i4.0
+  0x093c2e: call 0x0a0000b4
+  0x093c34: stloc.1
+  0x093c37: ldarg.1
+  0x093c38: ldstr 'RIFF'
+  0x093c3d: ldstr 'D'
+  0x093c42: ldc.i4.1
+  0x093c43: ldc.i4.m1
+  0x093c44: ldc.i4.0
+  0x093c45: call 0x0a0000b4
+  0x093c4b: stloc.1
+  0x093c4e: ldarg.1
+  0x093c4f: ldstr 'Fill In Break'
+  0x093c54: ldstr 'Break'
+  0x093c59: ldc.i4.1
+  0x093c5a: ldc.i4.m1
+  0x093c5b: ldc.i4.0
+  0x093c5c: call 0x0a0000b4
+  0x093c62: stloc.1
+  0x093c65: ldarg.1
+  0x093c66: ldstr 'Fill In'
+  0x093c6b: ldstr 'Fill'
+  0x093c70: ldc.i4.1
+  0x093c71: ldc.i4.m1
+  0x093c72: ldc.i4.0
+  0x093c73: call 0x0a0000b4
+  0x093c79: stloc.1
+  0x093c7c: ldarg.1
+  0x093c7d: ldstr 'Ending To End'
+  0x093c82: ldstr 'To End'
+  0x093c87: ldc.i4.1
+  0x093c88: ldc.i4.m1
+  0x093c89: ldc.i4.0
+  0x093c8a: call 0x0a0000b4
+  0x093c90: stloc.1
+  0x093c93: ldarg.1
+  0x093c94: stloc.s V_4
+  0x093c96: ldloc.s V_4
+  0x093c98: ldstr 'Arrange A'
+  0x093c9d: ldc.i4.0
+  0x093c9e: call 0x0a00005f
+  0x093ca3: ldc.i4.0
+  0x093ca4: bne.un.s -> 0x093cae
+  0x093ca6: ldc.i4.1
+  0x093ca7: stloc.s V_5
+  0x093ca9: br -> 0x093d71
+  0x093cae: ldloc.s V_4
+  0x093cb0: ldstr 'Arrange B'
+  0x093cb5: ldc.i4.0
+  0x093cb6: call 0x0a00005f
+  0x093cbb: ldc.i4.0
+  0x093cbc: bne.un.s -> 0x093cc6
+  0x093cbe: ldc.i4.2
+  0x093cbf: stloc.s V_5
+  0x093cc1: br -> 0x093d71
+  0x093cc6: ldloc.s V_4
+  0x093cc8: ldstr 'Arrange C'
+  0x093ccd: ldc.i4.0
+  0x093cce: call 0x0a00005f
+  0x093cd3: ldc.i4.0
+  0x093cd4: bne.un.s -> 0x093cde
+  0x093cd6: ldc.i4.3
+  0x093cd7: stloc.s V_5
+  0x093cd9: br -> 0x093d71
+  0x093cde: ldloc.s V_4
+  0x093ce0: ldstr 'Arrange D'
+  0x093ce5: ldc.i4.0
+  0x093ce6: call 0x0a00005f
+  0x093ceb: ldc.i4.0
+  0x093cec: bne.un.s -> 0x093cf3
+  0x093cee: ldc.i4.4
+  0x093cef: stloc.s V_5
+  0x093cf1: br.s -> 0x093d71
+  0x093cf3: ldloc.s V_4
+  0x093cf5: ldstr 'Intro 1'
+  0x093cfa: ldc.i4.0
+  0x093cfb: call 0x0a00005f
+  0x093d00: ldc.i4.0
+  0x093d01: bne.un.s -> 0x093d08
+  0x093d03: ldc.i4.5
+  0x093d04: stloc.s V_5
+  0x093d06: br.s -> 0x093d71
+  0x093d08: ldloc.s V_4
+  0x093d0a: ldstr 'Intro 2'
+  0x093d0f: ldc.i4.0
+  0x093d10: call 0x0a00005f
+  0x093d15: ldc.i4.0
+  0x093d16: bne.un.s -> 0x093d1d
+  0x093d18: ldc.i4.6
+  0x093d19: stloc.s V_5
+  0x093d1b: br.s -> 0x093d71
+  0x093d1d: ldloc.s V_4
+  0x093d1f: ldstr 'Intro 3'
+  0x093d24: ldc.i4.0
+  0x093d25: call 0x0a00005f
+  0x093d2a: ldc.i4.0
+  0x093d2b: bne.un.s -> 0x093d32
+  0x093d2d: ldc.i4.7
+  0x093d2e: stloc.s V_5
+  0x093d30: br.s -> 0x093d71
+  0x093d32: ldloc.s V_4
+  0x093d34: ldstr 'Ending 1'
+  0x093d39: ldc.i4.0
+  0x093d3a: call 0x0a00005f
+  0x093d3f: ldc.i4.0
+  0x093d40: bne.un.s -> 0x093d47
+  0x093d42: ldc.i4.8
+  0x093d43: stloc.s V_5
+  0x093d45: br.s -> 0x093d71
+  0x093d47: ldloc.s V_4
+  0x093d49: ldstr 'Ending 2'
+  0x093d4e: ldc.i4.0
+  0x093d4f: call 0x0a00005f
+  0x093d54: ldc.i4.0
+  0x093d55: bne.un.s -> 0x093d5d
+  0x093d57: ldc.i4.s 9
+  0x093d59: stloc.s V_5
+  0x093d5b: br.s -> 0x093d71
+  0x093d5d: ldloc.s V_4
+  0x093d5f: ldstr 'Ending 3'
+  0x093d64: ldc.i4.0
+  0x093d65: call 0x0a00005f
+  0x093d6a: ldc.i4.0
+  0x093d6b: bne.un.s -> 0x093d71
+  0x093d6d: ldc.i4.s 10
+  0x093d6f: stloc.s V_5
+  0x093d71: ldloc.s V_5
+  0x093d73: ldc.i4.0
+  0x093d74: bne.un.s -> 0x093d7c
+  0x093d76: ldc.i4 100000
+  0x093d7b: ret
+  --------------------------------------------------
+  0x093d7c: ldloc.s V_5
+  0x093d7e: ldc.i4.1
+  0x093d7f: sub.ovf
+  0x093d80: ret
+  --------------------------------------------------
+  0x093d81: ldloc.s V_6
+  0x093d83: ret
+  --------------------------------------------------
+  0x093d84: ldc.i4.5
+  0x093d85: bgt.s -> 0x093d8d
+  0x093d89: ldloc.0
+  0x093d8c: add
+  0x093d8f: ldloc.s V_40
+  0x093d94: stloc.0
+  0x093d95: ldc.i4.1
+  0x093d96: stloc.0
+  0x093d97: ldc.i4.2
+  0x093d98: stloc.1
+  0x093d99: ldarg.0
+  0x093d9a: ldc.i4.1
+  0x093d9b: stfld 0x040005da
+  0x093da0: ldc.i4.3
+  0x093da1: stloc.1
+  0x093da2: call 0x0a000301
+  0x093da7: ldc.i4 16384
+  0x093dac: callvirt 0x0a000302
+  0x093db1: ldc.i4.4
+  0x093db2: stloc.1
+  0x093db3: call 0x0a000301
+  0x093db8: ldc.i4.0
+  0x093db9: callvirt 0x0a000303
+  0x093dbe: ldc.i4.5
+  0x093dbf: stloc.1
+  0x093dc0: ldarg.0
+  0x093dc1: callvirt 0x06000aca
+  0x093dc6: ldc.i4.0
+  0x093dc7: callvirt 0x0a000042
+  0x093dcc: ldc.i4.6
+  0x093dcd: stloc.1
+  0x093dce: ldarg.0
+  0x093dcf: callvirt 0x06000ad0
+  0x093dd4: ldstr '00:05'
+  0x093dd9: callvirt 0x0600132b
+  0x093dde: ldc.i4.7
+  0x093ddf: stloc.1
+  0x093de0: ldarg.0
+  0x093de1: callvirt 0x06000ad0
+  0x093de6: callvirt 0x0a00027b
+  0x093deb: ldc.i4.8
+  0x093dec: stloc.1
+  0x093ded: call 0x0a0003b2
+  0x093df6: br.s -> 0x093e0f
+  0x093df8: ble -> 0x093ea4
+  0x093dfd: ldc.i4.s 9
+  0x093dff: stloc.1
+  0x093e00: call 0x0a0003b3
+  0x093e05: callvirt 0x0a0003b4
+  0x093e0a: stloc.2
+  0x093e0b: ldloc.2
+  0x093e0c: callvirt 0x0a0001a6
+  0x093e11: brfalse.s -> 0x093e91
+  0x093e13: ldloc.2
+  0x093e14: callvirt 0x0a0001a7
+  0x093e1a: ldloc.0
+  0x093e1e: stloc.3
+  0x093e1f: ldc.i4.s 10
+  0x093e21: stloc.1
+  0x093e22: ldloc.3
+  0x093e23: callvirt 0x0a0001a8
+  0x093e28: call 0x06001078
+  0x093e2d: callvirt 0x06001087
+  0x093e32: callvirt 0x0a0001a8
+  0x093e37: ldc.i4.0
+  0x093e38: call 0x0a00005f
+  0x093e3d: ldc.i4.0
+  0x093e3e: bne.un.s -> 0x093e42
+  0x093e40: br.s -> 0x093e47
+  0x093e42: ldc.i4.s 14
+  0x093e44: stloc.1
+  0x093e45: br.s -> 0x093e0b
+  0x093e47: ldc.i4.s 11
+  0x093e49: stloc.1
+  0x093e4a: ldstr 'StartUp'
+  0x093e4f: stloc.s V_4
+  0x093e52: ldarg.2
+  0x093e53: ldstr 'ImageScreenLeft'
+  0x093e58: stloc.s V_5
+  0x093e5b: ldarg.3
+  0x093e5c: call 0x06001078
+  0x093e61: callvirt 0x06001087
+  0x093e66: call 0x0a000064
+  0x093e6b: callvirt 0x0a000065
+  0x093e70: stloc.s V_6
+  0x093e73: ldloc.0
+  0x093e74: call 0x0a00006b
+  0x093e79: stloc.s V_7
+  0x093e7c: ldloc.1
+  0x093e7d: call 0x0a00038f
+  0x093e82: stloc.s V_8
+  0x093e85: ldloc.2
+  0x093e87: ble.un.s -> 0x093e92
+  0x093e8a: ldarg.2
+  0x093e8b: call 0x06001369
+  0x093e91: ldloc.2
+  0x093e93: ldc.i4.1
+  0x093e97: brfalse.s -> 0x093ea4
+  0x093e99: ldloc.2
+  0x093e9b: ldc.i4.1
+  0x093e9f: callvirt 0x0a00000b
+  0x093ea4: ldc.i4.s 16
+  0x093ea6: stloc.1
+  0x093ea7: ldarg.0
+  0x093ea8: ldc.i4.1
+  0x093ea9: stfld 0x04000658
+  0x093eae: ldc.i4.s 17
+  0x093eb0: stloc.1
+  0x093eb1: ldarg.0
+  0x093eb2: ldc.i4.0
+  0x093eb3: stfld 0x04000616
+  0x093eb8: ldc.i4.s 18
+  0x093eba: stloc.1
+  0x093ebb: ldarg.0
+  0x093ebc: ldfld 0x04000617
+  0x093ec1: ldc.i4.0
+  0x093ec2: beq.s -> 0x093ee2
+  0x093ec4: ldc.i4.s 19
+  0x093ec6: stloc.1
+  0x093ec7: ldarg.0
+  0x093ec8: ldfld 0x04000617
+  0x093ecd: call 0x0600136c
+  0x093ed3: ldc.i4.s 20
+  0x093ed5: stloc.1
+  0x093ed6: ldarg.0
+  0x093ed7: ldfld 0x04000618
+  0x093edc: call 0x0600136e
+  0x093ee2: ldc.i4.s 22
+  0x093ee4: stloc.1
+  0x093ee5: ldarg.0
+  0x093ee6: callvirt 0x06000ad0
+  0x093eeb: ldstr '00:04'
+  0x093ef0: callvirt 0x0600132b
+  0x093ef5: ldc.i4.s 23
+  0x093ef7: stloc.1
+  0x093ef8: ldarg.0
+  0x093ef9: callvirt 0x06000ad0
+  0x093efe: callvirt 0x0a00027b
+  0x093f03: ldc.i4.s 24
+  0x093f05: stloc.1
+  0x093f06: ldc.i4.0
+  0x093f07: stloc.s V_9
+  0x093f09: br -> 0x094058
+  0x093f0e: ldc.i4.s 26
+  0x093f10: stloc.1
+  0x093f11: ldarg.0
+  0x093f12: ldfld 0x04000621
+  0x093f17: ldloc.s V_9
+  0x093f19: ldc.i4.s 123
+  0x093f1b: ldc.i4.0
+  0x093f1c: callvirt 0x06001129
+  0x093f21: ldc.i4.s 27
+  0x093f23: stloc.1
+  0x093f24: ldarg.0
+  0x093f25: ldfld 0x04000622
+  0x093f2a: ldloc.s V_9
+  0x093f2c: ldc.i4.s 123
+  0x093f2e: ldc.i4.0
+  0x093f2f: callvirt 0x06001129
+  0x093f34: ldc.i4.s 28
+  0x093f36: stloc.1
+  0x093f37: ldarg.0
+  0x093f38: ldfld 0x04000627
+  0x093f3d: callvirt 0x060000ff
+  0x093f42: brfalse.s -> 0x093f57
+  0x093f44: ldc.i4.s 29
+  0x093f46: stloc.1
+  0x093f47: ldarg.0
+  0x093f48: ldfld 0x04000627
+  0x093f4d: ldloc.s V_9
+  0x093f4f: ldc.i4.s 123
+  0x093f51: ldc.i4.0
+  0x093f52: callvirt 0x06000102
+  0x093f57: ldc.i4.s 31
+  0x093f59: stloc.1
+  0x093f5a: ldarg.0
+  0x093f5b: ldfld 0x04000620
+  0x093f60: ldloc.s V_9
+  0x093f62: ldc.i4.s 120
+  0x093f64: ldc.i4.0
+  0x093f65: callvirt 0x06001129
+  0x093f6a: ldc.i4.s 32
+  0x093f6c: stloc.1
+  0x093f6d: ldarg.0
+  0x093f6e: ldfld 0x04000621
+  0x093f73: ldloc.s V_9
+  0x093f75: ldc.i4.s 120
+  0x093f77: ldc.i4.0
+  0x093f78: callvirt 0x06001129
+  0x093f7d: ldc.i4.s 33
+  0x093f7f: stloc.1
+  0x093f80: ldarg.0
+  0x093f81: ldfld 0x04000622
+  0x093f86: ldloc.s V_9
+  0x093f88: ldc.i4.s 120
+  0x093f8a: ldc.i4.0
+  0x093f8b: callvirt 0x06001129
+  0x093f90: ldc.i4.s 34
+  0x093f92: stloc.1
+  0x093f93: ldarg.0
+  0x093f94: ldfld 0x04000627
+  0x093f99: callvirt 0x060000ff
+  0x093f9e: brfalse.s -> 0x093fb3
+  0x093fa0: ldc.i4.s 35
+  0x093fa2: stloc.1
+  0x093fa3: ldarg.0
+  0x093fa4: ldfld 0x04000627
+  0x093fa9: ldloc.s V_9
+  0x093fab: ldc.i4.s 120
+  0x093fad: ldc.i4.0
+  0x093fae: callvirt 0x06000102
+  0x093fb3: ldc.i4.s 37
+  0x093fb5: stloc.1
+  0x093fb6: ldarg.0
+  0x093fb7: ldfld 0x04000620
+  0x093fbc: ldloc.s V_9
+  0x093fbe: ldc.i4.s 121
+  0x093fc0: ldc.i4.0
+  0x093fc1: callvirt 0x06001129
+  0x093fc6: ldc.i4.s 38
+  0x093fc8: stloc.1
+  0x093fc9: ldarg.0
+  0x093fca: ldfld 0x04000621
+  0x093fcf: ldloc.s V_9
+  0x093fd1: ldc.i4.s 121
+  0x093fd3: ldc.i4.0
+  0x093fd4: callvirt 0x06001129
+  0x093fd9: ldc.i4.s 39
+  0x093fdb: stloc.1
+  0x093fdc: ldarg.0
+  0x093fdd: ldfld 0x04000622
+  0x093fe2: ldloc.s V_9
+  0x093fe4: ldc.i4.s 121
+  0x093fe6: ldc.i4.0
+  0x093fe7: callvirt 0x06001129
+  0x093fec: ldc.i4.s 40
+  0x093fee: stloc.1
+  0x093fef: ldarg.0
+  0x093ff0: ldfld 0x04000627
+  0x093ff5: callvirt 0x060000ff
+  0x093ffa: brfalse.s -> 0x09400f
+  0x093ffc: ldc.i4.s 41
+  0x093ffe: stloc.1
+  0x093fff: ldarg.0
+  0x094000: ldfld 0x04000627
+  0x094005: ldloc.s V_9
+  0x094007: ldc.i4.s 121
+  0x094009: ldc.i4.0
+  0x09400a: callvirt 0x06000102
+  0x09400f: ldc.i4.s 43
+  0x094011: stloc.1
+  0x094012: ldarg.0
+  0x094013: ldfld 0x04000620
+  0x094018: ldloc.s V_9
+  0x09401a: ldc.i4.s 119
+  0x09401c: ldc.i4.0
+  0x09401d: callvirt 0x06001129
+  0x094022: ldc.i4.s 44
+  0x094024: stloc.1
+  0x094025: ldarg.0
+  0x094026: ldfld 0x04000621
+  0x09402b: ldloc.s V_9
+  0x09402d: ldc.i4.s 119
+  0x09402f: ldc.i4.0
+  0x094030: callvirt 0x06001129
+  0x094035: ldc.i4.s 45
+  0x094037: stloc.1
+  0x094038: ldarg.0
+  0x094039: ldfld 0x04000622
+  0x09403e: ldloc.s V_9
+  0x094040: ldc.i4.s 119
+  0x094042: ldc.i4.0
+  0x094043: callvirt 0x06001129
+  0x094048: ldc.i4.s 46
+  0x09404a: stloc.1
+  0x09404b: ldloc.s V_9
+  0x09404d: ldc.i4.1
+  0x09404e: add
+  0x094050: stloc.s V_9
+  0x094052: ldloc.s V_9
+  0x094054: ldc.i4.s 15
+  0x094056: bgt.un.s -> 0x094070
+  0x094058: ldc.i4.s 25
+  0x09405a: stloc.1
+  0x09405b: ldarg.0
+  0x09405c: ldfld 0x04000620
+  0x094061: ldloc.s V_9
+  0x094063: ldc.i4.s 123
+  0x094065: ldc.i4.0
+  0x094066: callvirt 0x06001129
+  0x09406b: br -> 0x093f0e
+  0x094070: ldc.i4.s 47
+  0x094072: stloc.1
+  0x094073: ldarg.0
+  0x094074: callvirt 0x06000ad0
+  0x094079: ldstr '00:03'
+  0x09407e: callvirt 0x0600132b
+  0x094083: ldc.i4.s 48
+  0x094085: stloc.1
+  0x094086: ldarg.0
+  0x094087: callvirt 0x06000ad0
+  0x09408c: callvirt 0x0a00027b
+  0x094091: ldc.i4.s 49
+  0x094093: stloc.1
+  0x094094: ldarg.0
+  0x094095: ldfld 0x04000623
+  0x09409a: callvirt 0x060005cc
+  0x09409f: ldc.i4.s 50
+  0x0940a1: stloc.1
+  0x0940a2: ldarg.0
+  0x0940a3: ldfld 0x04000624
+  0x0940a8: callvirt 0x060005cc
+  0x0940ad: ldc.i4.s 51
+  0x0940af: stloc.1
+  0x0940b0: ldarg.0
+  0x0940b1: ldfld 0x04000625
+  0x0940b6: callvirt 0x060005cc
+  0x0940bb: ldc.i4.s 52
+  0x0940bd: stloc.1
+  0x0940be: ldarg.0
+  0x0940bf: callvirt 0x06000d6c
+  0x0940c4: ldc.i4.s 53
+  0x0940c6: stloc.1
+  0x0940c7: ldarg.0
+  0x0940c8: callvirt 0x06000ad0
+  0x0940cd: ldstr '00:02'
+  0x0940d2: callvirt 0x0600132b
+  0x0940d7: ldc.i4.s 54
+  0x0940d9: stloc.1
+  0x0940da: ldarg.0
+  0x0940db: callvirt 0x06000ad0
+  0x0940e0: callvirt 0x0a00027b
+  0x0940e5: ldc.i4.s 55
+  0x0940e7: stloc.1
+  0x0940e8: ldarg.0
+  0x0940e9: ldfld 0x04000620
+  0x0940ee: callvirt 0x06001123
+  0x0940f3: ldc.i4.s 56
+  0x0940f5: stloc.1
+  0x0940f6: ldarg.0
+  0x0940f7: ldfld 0x04000621
+  0x0940fc: callvirt 0x06001123
+  0x094101: ldc.i4.s 57
+  0x094103: stloc.1
+  0x094104: ldarg.0
+  0x094105: ldfld 0x04000622
+  0x09410a: callvirt 0x06001123
+  0x09410f: ldc.i4.s 58
+  0x094111: stloc.1
+  0x094112: ldarg.0
+  0x094113: callvirt 0x06000ad0
+  0x094118: ldstr '00:01'
+  0x09411d: callvirt 0x0600132b
+  0x094122: ldc.i4.s 59
+  0x094124: stloc.1
+  0x094125: ldarg.0
+  0x094126: callvirt 0x06000ad0
+  0x09412b: callvirt 0x0a00027b
+  0x094130: ldc.i4.s 60
+  0x094132: stloc.1
+  0x094133: call 0x06000635
+  0x094138: ldc.i4.s 61
+  0x09413a: stloc.1
+  0x09413b: ldarg.0
+  0x09413c: callvirt 0x06000d6a
+  0x094141: ldc.i4.s 62
+  0x094143: stloc.1
+  0x094148: stloc.0
+  0x094149: stloc.s V_10
+  0x09414b: ldc.i4.s 63
+  0x09414d: stloc.1
+  0x09414e: ldc.i4.0
+  0x09414f: ldarg.0
+  0x094150: ldfld 0x040006f3
+  0x094155: callvirt 0x0a00013c
+  0x09415a: ldc.i4.1
+  0x09415b: sub.ovf
+  0x09415d: stloc.s V_11
+  0x09415f: stloc.s V_9
+  0x094161: br.s -> 0x09418b
+  0x094163: ldc.i4.s 64
+  0x094165: stloc.1
+  0x094166: ldloc.s V_10
+  0x094168: ldstr '/'
+  0x09416d: ldarg.0
+  0x09416e: ldfld 0x040006f3
+  0x094173: ldloc.s V_9
+  0x094175: callvirt 0x0a00013d
+  0x09417a: call 0x0a000081
+  0x09417f: stloc.s V_10
+  0x094181: ldc.i4.s 65
+  0x094183: stloc.1
+  0x094184: ldloc.s V_9
+  0x094186: ldc.i4.1
+  0x094187: add
+  0x094189: stloc.s V_9
+  0x09418b: ldloc.s V_9
+  0x09418d: ldloc.s V_11
+  0x09418f: ble.un.s -> 0x094163
+  0x094191: ldc.i4.s 66
+  0x094193: stloc.1
+  0x094194: ldstr 'StartUp'
+  0x094199: stloc.s V_8
+  0x09419c: ldloc.2
+  0x09419d: ldstr 'DefaultFavBar'
+  0x0941a2: stloc.s V_5
+  0x0941a5: ldarg.3
+  0x0941a6: ldloc.s V_10
+  0x0941ac: stloc.0
+  0x0941ad: ldc.i4.0
+  0x0941ae: call 0x0a00005f
+  0x0941b3: ldc.i4.0
+  0x0941ba: stloc.0
+  0x0941bb: ldloc.s V_10
+  0x0941bd: ldc.i4.2
+  0x0941be: call 0x0a000139
+  0x0941c3: call 0x0a0000b9
+  0x0941c8: call 0x0a000132
+  0x0941cd: stloc.s V_4
+  0x0941d0: ldarg.2
+  0x0941d2: ble.un.s -> 0x0941dd
+  0x0941d5: ldarg.2
+  0x0941d6: call 0x06001369
+  0x0941dc: ldc.i4.s 67
+  0x0941de: stloc.1
+  0x0941e3: stloc.0
+  0x0941e4: stloc.s V_10
+  0x0941e6: ldc.i4.s 68
+  0x0941e8: stloc.1
+  0x0941e9: ldc.i4.0
+  0x0941ea: ldarg.0
+  0x0941eb: ldfld 0x040006f4
+  0x0941f0: callvirt 0x0a00013c
+  0x0941f5: ldc.i4.1
+  0x0941f6: sub.ovf
+  0x0941f8: stloc.s V_12
+  0x0941fa: stloc.s V_9
+  0x0941fc: br.s -> 0x094226
+  0x0941fe: ldc.i4.s 69
+  0x094200: stloc.1
+  0x094201: ldloc.s V_10
+  0x094203: ldstr '/'
+  0x094208: ldarg.0
+  0x094209: ldfld 0x040006f4
+  0x09420e: ldloc.s V_9
+  0x094210: callvirt 0x0a00013d
+  0x094215: call 0x0a000081
+  0x09421a: stloc.s V_10
+  0x09421c: ldc.i4.s 70
+  0x09421e: stloc.1
+  0x09421f: ldloc.s V_9
+  0x094221: ldc.i4.1
+  0x094222: add
+  0x094224: stloc.s V_9
+  0x094226: ldloc.s V_9
+  0x094228: ldloc.s V_12
+  0x09422a: ble.un.s -> 0x0941fe
+  0x09422c: ldc.i4.s 71
+  0x09422e: stloc.1
+  0x09422f: ldstr 'StartUp'
+  0x094234: stloc.s V_8
+  0x094237: ldloc.2
+  0x094238: ldstr 'DefaultFavBarL'
+  0x09423d: stloc.s V_5
+  0x094240: ldarg.3
+  0x094241: ldloc.s V_10
+  0x094247: stloc.0
+  0x094248: ldc.i4.0
+  0x094249: call 0x0a00005f
+  0x09424e: ldc.i4.0
+  0x094255: stloc.0
+  0x094256: ldloc.s V_10
+  0x094258: ldc.i4.2
+  0x094259: call 0x0a000139
+  0x09425e: call 0x0a0000b9
+  0x094263: call 0x0a000132
+  0x094268: stloc.s V_4
+  0x09426b: ldarg.2
+  0x09426d: ble.un.s -> 0x094278
+  0x094270: ldarg.2
+  0x094271: call 0x06001369
+  0x094277: ldc.i4.s 72
+  0x094279: stloc.1
+  0x09427a: call 0x06001075
+  0x09427f: callvirt 0x0a00007b
+  0x094284: ldarg.0
+  0x094285: ldfld 0x040006b7
+  0x09428a: ldstr 'temp.rtf'
+  0x09428f: call 0x0a000079
+  0x094294: callvirt 0x0a00030d
+  0x094299: brfalse.s -> 0x0942bd
+  0x09429b: ldc.i4.s 73
+  0x09429d: stloc.1
+  0x09429e: call 0x06001075
+  0x0942a3: callvirt 0x0a00007b
+  0x0942a8: ldarg.0
+  0x0942a9: ldfld 0x040006b7
+  0x0942ae: ldstr 'temp.rtf'
+  0x0942b3: call 0x0a000079
+  0x0942b8: callvirt 0x0a00007c
+  0x0942bd: ldc.i4.s 75
+  0x0942bf: stloc.1
+  0x0942c0: ldarg.0
+  0x0942c1: callvirt 0x06000ad0
+  0x0942c6: ldstr '00:00'
+  0x0942cb: callvirt 0x0600132b
+  0x0942d0: ldc.i4.s 76
+  0x0942d2: stloc.1
+  0x0942d3: ldarg.0
+  0x0942d4: callvirt 0x06000ad0
+  0x0942d9: callvirt 0x0a00027b
+  0x0942de: call 0x0a000117
+  0x0942e8: ldloc.s V_13
+  0x0942ea: ldc.i4.1
+  0x0942eb: add
+  0x0942ec: ldc.i4.0
+  0x0942ed: stloc.s V_13
+  0x094320: ldc.i4.5
+  0x094328: ldc.i4.0
+  0x09432c: ldc.i4.0
+  0x094358: brfalse.s -> 0x094356
+  0x094364: ldloc.2
+  0x094368: ldc.i4.2
+  0x09436c: br.s -> 0x094369
+  0x094370: br.s -> 0x09436d
+  0x094374: ble -> 0x52094374
+  0x0943a8: ldloc.3
+  0x0943ac: ldc.i4.6
+  0x0943b0: blt.un -> 0x580943b1
+  0x0943e4: ldarg.2
+  0x0943e8: stloc.2
+  0x0943ec: ldc.i4.m1
+  0x0943f0: ldc.i4.s -3
+  0x0943f4: blt.un.s -> 0x0943f3
+  0x09442d: bge.un.s -> 0x094436
+  0x09442f: stloc.s V_13
+  0x094431: ldloc.0
+  0x094432: SWITCH (2 cases): 0->0x09443f, 1->0x0942e8
+  0x094448: ldarg.1
+  0x094449: ldloc.0
+  0x09444a: ldc.i4.0
+  0x09444c: ldarg.1
+  0x09444d: and
+  0x09444e: ldloc.s V_13
+  0x094450: ldc.i4.0
+  0x094453: and
+  0x094455: ldloc.s V_116
+  0x09445b: call 0x0a000086
+  0x094462: ldc.i4 -2146828237
+  0x094467: call 0x0a000087
+  0x09446d: ldloc.s V_13
+  0x09446f: brfalse.s -> 0x094476
+  0x094471: call 0x0a000074
+  0x094476: ret
+  --------------------------------------------------
+  0x094478: bge.un -> 0x1094499
+  0x094485: ldloc.0
+  0x094489: ldloc.0
+  0x09448c: stloc.2
+  0x094491: ldloc.0
+  0x094494: stloc.s V_48
+  0x094496: ldarg.2
+  0x09449c: sub
+  0x09449f: ldloc.s V_22
+  0x0944a1: ldarg.0
+  0x0944a2: ldfld 0x040006b1
+  0x0944a7: ldfld 0x040000f8
+  0x0944ad: ldarg.1
+  0x0944b0: br.s -> 0x0944c9
+  0x0944b2: sub.ovf
+  0x0944b3: stloc.0
+  0x0944b4: stloc.1
+  0x0944b5: br.s -> 0x0944f9
+  0x0944b7: ldstr 'StartUp'
+  0x0944bc: stloc.2
+  0x0944be: ldarg.0
+  0x0944bf: ldstr 'DefaultRightSoundIDGroup'
+  0x0944c6: call 0x0a00038f
+  0x0944cb: call 0x0a000079
+  0x0944d0: stloc.3
+  0x0944d2: ldarg.1
+  0x0944d5: ldloc.0
+  0x0944d7: ldarg.2
+  0x0944d8: ldc.i4.s 16
+  0x0944db: ldarg.3
+  0x0944de: ldarg.0
+  0x0944df: ldfld 0x04000746
+  0x0944e4: ldloc.1
+  0x0944eb: ble.un.s -> 0x0944f6
+  0x0944ee: ldarg.2
+  0x0944ef: call 0x06001369
+  0x0944f5: ldloc.1
+  0x0944f6: ldc.i4.1
+  0x0944f7: add.ovf
+  0x0944f8: stloc.1
+  0x0944f9: ldloc.1
+  0x0944fa: ldloc.0
+  0x0944fb: ble.s -> 0x0944b7
+  0x0944fd: ret
+  --------------------------------------------------
+  0x094500: ldc.i4.8
+  0x094501: ldarg.0
+  0x094502: callvirt 0x06000d6d
+  0x094507: ret
+  --------------------------------------------------
+  0x094508: stloc.s V_48
+  0x09450a: ldarg.1
+  0x09450c: bgt.s -> 0x09450f
+  0x094510: mul
+  0x094513: ldloc.s V_40
+  0x094518: stloc.0
+  0x094519: stloc.0
+  0x09451a: br.s -> 0x094545
+  0x09451c: call 0x0a00030e
+  0x094523: call 0x0a000187
+  0x094528: call 0x0a0003b5
+  0x09452d: stloc.1
+  0x094530: call 0x0a0003b6
+  0x094535: call 0x0a000179
+  0x094541: ldloc.2
+  0x094542: bne.un -> 0x7b0b557b
+  0x094547: ldc.i4 2063859718
+  0x09454c: beq.s -> 0x094556
+  0x09454f: ldarg.2
+  0x094550: ldc.i4.0
+  0x094551: bgt.s -> 0x09451c
+  0x094553: br.s -> 0x094579
+  0x094555: ldstr ' 1 - '
+  0x09455a: ldarg.0
+  0x09455b: ldfld 0x04000620
+  0x094560: ldfld 0x0400082e
+  0x094565: call 0x0a00012e
+  0x09456a: ldstr ' midi messages not processed'
+  0x09456f: call 0x0a000081
+  0x094574: call 0x0600138b
+  0x094579: call 0x0a000187
+  0x09457e: stloc.0
+  0x09457f: br.s -> 0x0945aa
+  0x094581: call 0x0a00030e
+  0x094588: call 0x0a000187
+  0x09458d: call 0x0a0003b5
+  0x094592: stloc.2
+  0x094594: ldarg.0
+  0x094595: call 0x0a0003b6
+  0x09459a: call 0x0a000179
+  0x0945a6: ldloc.2
+  0x0945a7: bne.un -> 0x7b0b55e0
+  0x0945ad: ldloc.0
+  0x0945af: ldarg.2
+  0x0945b0: ldfld 0x0400082e
+  0x0945b5: ldc.i4.0
+  0x0945b6: bgt.s -> 0x094581
+  0x0945b8: br.s -> 0x0945de
+  0x0945ba: ldstr ' 2 - '
+  0x0945bf: ldarg.0
+  0x0945c0: ldfld 0x04000621
+  0x0945c5: ldfld 0x0400082e
+  0x0945ca: call 0x0a00012e
+  0x0945cf: ldstr ' midi messages not processed'
+  0x0945d4: call 0x0a000081
+  0x0945d9: call 0x0600138b
+  0x0945de: call 0x0a000187
+  0x0945e3: stloc.0
+  0x0945e4: br.s -> 0x09460f
+  0x0945e6: call 0x0a00030e
+  0x0945ed: call 0x0a000187
+  0x0945f2: call 0x0a0003b5
+  0x0945f7: stloc.2
+  0x0945f9: ldarg.0
+  0x0945fa: call 0x0a0003b6
+  0x0945ff: call 0x0a000179
+  0x09460b: ldloc.2
+  0x09460c: bne.un -> 0x7b0b5645
+  0x094612: ldloc.0
+  0x094614: ldarg.2
+  0x094615: ldfld 0x0400082e
+  0x09461a: ldc.i4.0
+  0x09461b: bgt.s -> 0x0945e6
+  0x09461d: br.s -> 0x094643
+  0x09461f: ldstr ' 3 - '
+  0x094624: ldarg.0
+  0x094625: ldfld 0x04000622
+  0x09462a: ldfld 0x0400082e
+  0x09462f: call 0x0a00012e
+  0x094634: ldstr ' midi messages not processed'
+  0x094639: call 0x0a000081
+  0x09463e: call 0x0600138b
+  0x094643: ret
+  --------------------------------------------------
+  0x094645: ldarg.0
+  0x094646: callvirt 0x0a00008e
+  0x09464b: ldc.i4.1
+  0x09464c: bne.un.s -> 0x094662
+  0x09464e: ldarg.0
+  0x09464f: ldarg.0
+  0x094650: ldfld 0x040006d1
+  0x094655: callvirt 0x0a00008f
+  0x09465a: ldc.i4.0
+  0x09465c: bge -> 0x2b0d466a
+  0x094661: ldc.i4.3
+  0x094662: ldarg.0
+  0x094663: ldarg.0
+  0x094664: callvirt 0x0a00008e
+  0x094669: stfld 0x040006d1
+  0x09466e: ldarg.0
+  0x09466f: ldc.i4.1
+  0x094670: callvirt 0x0a00008f
+  0x094675: ldc.i4.1
+  0x094677: bge -> 0x2a0d4685
+  0x09467c: ldarg.1
+  0x09467d: bgt.s -> 0x094684
+  0x094688: ldarg.0
+  0x094689: callvirt 0x06000978
+  0x09468e: callvirt 0x0a000119
+  0x094693: ldstr 'RESTART'
+  0x094698: ldc.i4.0
+  0x094699: call 0x0a00005f
+  0x09469e: ldc.i4.0
+  0x09469f: bne.un.s -> 0x0946e7
+  0x0946a1: ldarg.0
+  0x0946a2: ldfld 0x04000691
+  0x0946a7: ldstr 'Fill In'
+  0x0946ac: ldc.i4.0
+  0x0946ad: call 0x0a0000c4
+  0x0946b2: ldarg.0
+  0x0946b3: ldfld 0x04000691
+  0x0946b8: ldstr 'Main'
+  0x0946bd: ldc.i4.0
+  0x0946be: call 0x0a0000c4
+  0x0946c3: or
+  0x0946c4: ldc.i4.0
+  0x0946c6: ldarg.1
+  0x0946c7: brfalse.s -> 0x0946d0
+  0x0946c9: ldarg.0
+  0x0946ca: ldc.i4.1
+  0x0946cb: stfld 0x040006c0
+  0x0946d0: ldarg.0
+  0x0946d1: ldarg.0
+  0x0946d2: ldfld 0x04000691
+  0x0946e0: callvirt 0x06000d0a
+  0x0946e5: br.s -> 0x09471b
+  0x0946e7: ldarg.0
+  0x0946e8: ldfld 0x0400069b
+  0x0946ed: brfalse.s -> 0x0946f0
+  0x0946ef: ret
+  --------------------------------------------------
+  0x0946f0: ldarg.0
+  0x0946f1: ldstr 'Count In'
+  0x0946f6: stfld 0x04000694
+  0x0946fb: ldarg.0
+  0x0946fc: ldfld 0x04000686
+  0x094701: brtrue.s -> 0x09470c
+  0x094703: ldarg.0
+  0x094704: ldc.i4.1
+  0x094705: callvirt 0x06000cc9
+  0x09470a: br.s -> 0x09471b
+  0x09470c: ldarg.0
+  0x09470d: ldc.i4.s 10
+  0x09470f: ldc.i4.0
+  0x094710: ldc.i4.0
+  0x094715: stloc.0
+  0x094716: callvirt 0x06000c13
+  0x09471b: ret
+  --------------------------------------------------
+  0x09471d: ldarg.0
+  0x09471e: callvirt 0x0a00008e
+  0x094723: ldc.i4.2
+  0x094724: bne.un.s -> 0x09472f
+  0x094726: ldarg.0
+  0x094727: ldc.i4.0
+  0x094728: callvirt 0x0a00008f
+  0x09472d: br.s -> 0x09473f
+  0x09472f: ldarg.0
+  0x094730: callvirt 0x0a00008e
+  0x094735: ldc.i4.0
+  0x094736: bne.un.s -> 0x09473f
+  0x094738: ldarg.0
+  0x094739: ldc.i4.2
+  0x09473a: callvirt 0x0a00008f
+  0x09473f: ldarg.0
+  0x094740: callvirt 0x0a000090
+  0x094745: ret
+  --------------------------------------------------
+  0x094748: ldarg.1
+  0x094749: bgt.s -> 0x09474f
+  0x094754: ldarg.2
+  0x094755: callvirt 0x0a000091
+  0x09475a: ldc.i4 2097152
+  0x09475f: bne.un.s -> 0x094773
+  0x094761: ldarg.0
+  0x094762: callvirt 0x06000bf2
+  0x094767: call 0x0a000149
+  0x09476c: callvirt 0x0a0002a6
+  0x094771: br.s -> 0x0947c4
+  0x094773: ldarg.0
+  0x094774: callvirt 0x0a00008e
+  0x094779: ldc.i4.0
+  0x09477a: bne.un.s -> 0x0947c4
+  0x09477c: ldarg.2
+  0x09477d: callvirt 0x0a000091
+  0x094782: ldc.i4 1048576
+  0x094789: ldarg.2
+  0x09478a: callvirt 0x0a000092
+  0x09478f: ldc.i4.1
+  0x094792: and
+  0x094793: brfalse.s -> 0x0947c4
+  0x094795: ldarg.0
+  0x094796: call 0x0a000039
+  0x09479b: callvirt 0x0a00003a
+  0x0947a0: call 0x06001373
+  0x0947a6: ldarg.0
+  0x0947a7: callvirt 0x0a000088
+  0x0947ac: ldc.i4 161
+  0x0947b1: ldc.i4.2
+  0x0947b2: ldc.i4.0
+  0x0947b3: call 0x06001374
+  0x0947b9: ldarg.0
+  0x0947ba: call 0x0a00003c
+  0x0947bf: callvirt 0x0a00003a
+  0x0947c4: ldarg.0
+  0x0947c5: callvirt 0x06000de9
+  0x0947ca: ret
+  --------------------------------------------------
+  0x0947cc: ldarg.1
+  0x0947cd: bgt.s -> 0x0947d4
+  0x0947d8: ldarg.0
+  0x0947d9: ldarg.1
+  0x0947da: ldc.i4.1
+  0x0947db: ldc.i4.0
+  0x0947dc: ldc.i4.0
+  0x0947dd: callvirt 0x06000d73
+  0x0947e2: ldarg.0
+  0x0947e3: ldfld 0x040006f5
+  0x0947e8: ldarg.1
+  0x0947e9: ldarg.2
+  0x0947ea: callvirt 0x0a000110
+  0x0947f0: ldarg.2
+  0x0947f1: callvirt 0x0a000110
+  0x0947f6: brfalse.s -> 0x094811
+  0x0947f8: ldarg.2
+  0x0947f9: ldc.i4 253
+  0x0947fe: ldc.i4 175
+  0x094803: ldc.i4.s 101
+  0x094805: call 0x0a0000d2
+  0x09480a: callvirt 0x0a00003b
+  0x09480f: br.s -> 0x09482b
+  0x094811: ldarg.2
+  0x094812: ldc.i4 153
+  0x094817: ldc.i4 158
+  0x09481c: ldc.i4 162
+  0x094821: call 0x0a0000d2
+  0x094826: callvirt 0x0a00003b
+  0x09482b: ret
+  --------------------------------------------------
+  0x09482c: stloc.s V_48
+  0x09482e: ldarg.3
+  0x094837: ldloc.s V_2
+  0x094839: ldfld 0x040006f6
+  0x09483e: ldarg.1
+  0x09483f: ldarg.2
+  0x094840: callvirt 0x0a000110
+  0x094846: ldarg.2
+  0x094847: callvirt 0x0a000110
+  0x09484c: brfalse.s -> 0x09486b
+  0x09484e: ldarg.0
+  0x09484f: ldarg.1
+  0x094850: callvirt 0x06000cf3
+  0x094855: ldc.i4.s 10
+  0x094857: bge.s -> 0x094862
+  0x094859: ldarg.0
+  0x09485a: ldc.i4.1
+  0x09485b: stfld 0x040006cf
+  0x094860: br.s -> 0x0948d5
+  0x094862: ldarg.0
+  0x094863: ldc.i4.1
+  0x094864: stfld 0x040006d0
+  0x094869: br.s -> 0x0948d5
+  0x09486b: ldarg.0
+  0x09486c: ldarg.1
+  0x09486d: callvirt 0x06000cf3
+  0x094872: ldc.i4.s 10
+  0x094874: bge.s -> 0x0948a6
+  0x094876: ldarg.0
+  0x094877: ldc.i4.0
+  0x094878: stfld 0x040006cf
+  0x09487d: ldc.i4.0
+  0x09487e: stloc.0
+  0x09487f: br.s -> 0x09488b
+  0x094881: ldloc.0
+  0x094882: ldc.i4.1
+  0x094883: add
+  0x094885: stloc.0
+  0x094886: ldloc.0
+  0x094887: ldc.i4.s 9
+  0x094889: bgt.un.s -> 0x0948d5
+  0x09488b: ldarg.0
+  0x09488c: ldloc.0
+  0x09488d: callvirt 0x06000cf2
+  0x094892: stloc.1
+  0x094893: ldarg.0
+  0x094894: ldfld 0x040006f6
+  0x094899: ldloc.1
+  0x09489b: brfalse.s -> 0x094881
+  0x09489d: ldarg.0
+  0x09489e: ldc.i4.1
+  0x09489f: stfld 0x040006cf
+  0x0948a4: br.s -> 0x0948d5
+  0x0948a6: ldarg.0
+  0x0948a7: ldc.i4.0
+  0x0948a8: stfld 0x040006d0
+  0x0948ad: ldc.i4.s 10
+  0x0948af: stloc.0
+  0x0948b0: br.s -> 0x0948bc
+  0x0948b2: ldloc.0
+  0x0948b3: ldc.i4.1
+  0x0948b4: add
+  0x0948b6: stloc.0
+  0x0948b7: ldloc.0
+  0x0948b8: ldc.i4.s 15
+  0x0948ba: bgt.un.s -> 0x0948d5
+  0x0948bc: ldarg.0
+  0x0948bd: ldloc.0
+  0x0948be: callvirt 0x06000cf2
+  0x0948c3: stloc.1
+  0x0948c4: ldarg.0
+  0x0948c5: ldfld 0x040006f6
+  0x0948ca: ldloc.1
+  0x0948cc: brfalse.s -> 0x0948b2
+  0x0948ce: ldarg.0
+  0x0948cf: ldc.i4.1
+  0x0948d0: stfld 0x040006d0
+  0x0948d5: ldarg.0
+  0x0948d6: ldfld 0x040006d5
+  0x0948db: ldc.i4.1
+  0x0948dc: bne.un.s -> 0x09494f
+  0x0948de: ldarg.0
+  0x0948df: ldfld 0x040006cf
+  0x0948e4: brfalse.s -> 0x094916
+  0x0948e6: ldc.i4.0
+  0x0948e7: stloc.0
+  0x0948e8: br.s -> 0x094902
+  0x0948ea: ldloc.0
+  0x0948eb: ldc.i4.1
+  0x0948ec: add
+  0x0948ee: stloc.0
+  0x0948ef: ldloc.0
+  0x0948f0: ldc.i4.s 9
+  0x0948f2: ble.un.s -> 0x094902
+  0x0948f4: br.s -> 0x094916
+  0x0948f6: ldarg.0
+  0x0948f7: ldloc.1
+  0x0948f8: ldc.i4.1
+  0x0948f9: ldc.i4.1
+  0x0948fa: ldc.i4.0
+  0x0948fb: callvirt 0x06000d73
+  0x094900: br.s -> 0x0948ea
+  0x094902: ldarg.0
+  0x094903: ldloc.0
+  0x094904: callvirt 0x06000cf2
+  0x094909: stloc.1
+  0x09490a: ldarg.0
+  0x09490b: ldfld 0x040006f6
+  0x094910: ldloc.1
+  0x094912: brtrue.s -> 0x0948ea
+  0x094914: br.s -> 0x0948f6
+  0x094916: ldarg.0
+  0x094917: ldfld 0x040006d0
+  0x09491c: brfalse.s -> 0x09498e
+  0x09491e: ldc.i4.s 10
+  0x094920: stloc.0
+  0x094921: br.s -> 0x09493b
+  0x094923: ldloc.0
+  0x094924: ldc.i4.1
+  0x094925: add
+  0x094927: stloc.0
+  0x094928: ldloc.0
+  0x094929: ldc.i4.s 15
+  0x09492b: ble.un.s -> 0x09493b
+  0x09492d: br.s -> 0x09498e
+  0x09492f: ldarg.0
+  0x094930: ldloc.1
+  0x094931: ldc.i4.1
+  0x094932: ldc.i4.1
+  0x094933: ldc.i4.0
+  0x094934: callvirt 0x06000d73
+  0x094939: br.s -> 0x094923
+  0x09493b: ldarg.0
+  0x09493c: ldloc.0
+  0x09493d: callvirt 0x06000cf2
+  0x094942: stloc.1
+  0x094943: ldarg.0
+  0x094944: ldfld 0x040006f6
+  0x094949: ldloc.1
+  0x09494b: brtrue.s -> 0x094923
+  0x09494d: br.s -> 0x09492f
+  0x09494f: ldarg.0
+  0x094950: ldfld 0x040006d0
+  0x094955: ldarg.0
+  0x094956: ldfld 0x040006cf
+  0x09495b: or
+  0x09495c: brfalse.s -> 0x09498e
+  0x09495e: ldc.i4.0
+  0x09495f: stloc.0
+  0x094960: br.s -> 0x09497a
+  0x094962: ldloc.0
+  0x094963: ldc.i4.1
+  0x094964: add
+  0x094966: stloc.0
+  0x094967: ldloc.0
+  0x094968: ldc.i4.s 15
+  0x09496a: ble.un.s -> 0x09497a
+  0x09496c: br.s -> 0x09498e
+  0x09496e: ldarg.0
+  0x09496f: ldloc.1
+  0x094970: ldc.i4.1
+  0x094971: ldc.i4.1
+  0x094972: ldc.i4.0
+  0x094973: callvirt 0x06000d73
+  0x094978: br.s -> 0x094962
+  0x09497a: ldarg.0
+  0x09497b: ldloc.0
+  0x09497c: callvirt 0x06000cf2
+  0x094981: stloc.1
+  0x094982: ldarg.0
+  0x094983: ldfld 0x040006f6
+  0x094988: ldloc.1
+  0x09498a: brtrue.s -> 0x094962
+  0x09498c: br.s -> 0x09496e
+  0x09498e: ldarg.2
+  0x09498f: callvirt 0x0a000110
+  0x094994: brfalse.s -> 0x0949af
+  0x094996: ldarg.2
+  0x094997: ldc.i4.s 66
+  0x094999: ldc.i4 228
+  0x09499e: ldc.i4 142
+  0x0949a3: call 0x0a0000d2
+  0x0949a8: callvirt 0x0a00003b
+  0x0949ad: br.s -> 0x0949c9
+  0x0949af: ldarg.2
+  0x0949b0: ldc.i4 153
+  0x0949b5: ldc.i4 158
+  0x0949ba: ldc.i4 162
+  0x0949bf: call 0x0a0000d2
+  0x0949c4: callvirt 0x0a00003b
+  0x0949c9: ret
+  --------------------------------------------------
+  0x0949cc: stloc.s V_48
+  0x0949ce: ldloc.0
+  0x0949d4: div
+  0x0949d7: ldloc.s V_22
+  0x0949d9: stloc.0
+  0x0949da: br.s -> 0x094a06
+  0x0949dc: ldarg.s A_4
+  0x0949de: brfalse.s -> 0x094a46
+  0x0949e0: ldarg.0
+  0x0949e1: ldfld 0x040006df
+  0x0949e6: ldarg.1
+  0x0949e8: call 0x061b0000
+  0x0949ed: callvirt 0x0a00035b
+  0x0949f2: stloc.1
+  0x0949f5: ldfld 0x040006fd
+  0x0949fa: ldarg.0
+  0x0949fb: ldfld 0x04000679
+  0x094a00: blt.un.s -> 0x094a1c
+  0x094a02: ldloc.0
+  0x094a03: ldc.i4.1
+  0x094a04: add.ovf
+  0x094a05: stloc.0
+  0x094a06: ldloc.0
+  0x094a07: ldarg.0
+  0x094a08: ldfld 0x040006df
+  0x094a0d: ldarg.1
+  0x094a12: ldc.i4.5
+  0x094a13: callvirt 0x0a00035c
+  0x094a18: blt.s -> 0x0949dc
+  0x094a1a: br.s -> 0x094a73
+  0x094a1c: ldarg.0
+  0x094a1d: ldarg.1
+  0x094a1e: ldarg.0
+  0x094a1f: ldfld 0x040006df
+  0x094a24: ldarg.1
+  0x094a26: call 0x061b0000
+  0x094a2b: callvirt 0x0a00035b
+  0x094a30: stloc.2
+  0x094a32: ldarg.0
+  0x094a33: ldfld 0x040006fd
+  0x094a38: ldarg.3
+  0x094a39: ldc.i4.0
+  0x094a3a: ldc.i4 255
+  0x094a3f: callvirt 0x06000c60
+  0x094a44: br.s -> 0x0949d8
+  0x094a46: ldarg.0
+  0x094a47: ldarg.1
+  0x094a48: ldarg.0
+  0x094a49: ldfld 0x040006df
+  0x094a4e: ldarg.1
+  0x094a50: call 0x061b0000
+  0x094a55: callvirt 0x0a00035b
+  0x094a5a: stloc.2
+  0x094a5c: ldarg.0
+  0x094a5d: ldfld 0x040006fd
+  0x094a62: ldarg.3
+  0x094a63: ldc.i4.0
+  0x094a64: ldc.i4 255
+  0x094a69: callvirt 0x06000c60
+  0x094a6e: br -> 0x0949d8
+  0x094a73: ldarg.2
+  0x094a74: brfalse.s -> 0x094a7e
+  0x094a76: ldarg.0
+  0x094a77: ldarg.1
+  0x094a78: ldc.i4.0
+  0x094a79: callvirt 0x06000c6e
+  0x094a7e: ret
+  --------------------------------------------------
+  0x094a80: stloc.s V_48
+  0x094a82: ldloc.0
+  0x094a88: div
+  0x094a8b: ldloc.s V_22
+  0x094a8d: stloc.0
+  0x094a8e: br.s -> 0x094aba
+  0x094a90: ldarg.s A_4
+  0x094a92: brfalse.s -> 0x094afa
+  0x094a94: ldarg.0
+  0x094a95: ldfld 0x040006df
+  0x094a9a: ldarg.1
+  0x094a9c: call 0x061b0000
+  0x094aa1: callvirt 0x0a00035b
+  0x094aa6: stloc.1
+  0x094aa9: ldfld 0x040006fd
+  0x094aae: ldarg.0
+  0x094aaf: ldfld 0x04000679
+  0x094ab4: blt.un.s -> 0x094ad0
+  0x094ab6: ldloc.0
+  0x094ab7: ldc.i4.1
+  0x094ab8: add.ovf
+  0x094ab9: stloc.0
+  0x094aba: ldloc.0
+  0x094abb: ldarg.0
+  0x094abc: ldfld 0x040006df
+  0x094ac1: ldarg.1
+  0x094ac6: ldc.i4.5
+  0x094ac7: callvirt 0x0a00035c
+  0x094acc: blt.s -> 0x094a90
+  0x094ace: br.s -> 0x094b27
+  0x094ad0: ldarg.0
+  0x094ad1: ldarg.1
+  0x094ad2: ldarg.0
+  0x094ad3: ldfld 0x040006df
+  0x094ad8: ldarg.1
+  0x094ada: call 0x061b0000
+  0x094adf: callvirt 0x0a00035b
+  0x094ae4: stloc.2
+  0x094ae6: ldarg.0
+  0x094ae7: ldfld 0x040006fd
+  0x094aec: ldarg.3
+  0x094aed: ldc.i4.0
+  0x094aee: ldc.i4 255
+  0x094af3: callvirt 0x06000c60
+  0x094af8: br.s -> 0x094a8c
+  0x094afa: ldarg.0
+  0x094afb: ldarg.1
+  0x094afc: ldarg.0
+  0x094afd: ldfld 0x040006df
+  0x094b02: ldarg.1
+  0x094b04: call 0x061b0000
+  0x094b09: callvirt 0x0a00035b
+  0x094b0e: stloc.2
+  0x094b10: ldarg.0
+  0x094b11: ldfld 0x040006fd
+  0x094b16: ldarg.3
+  0x094b17: ldc.i4.0
+  0x094b18: ldc.i4 255
+  0x094b1d: callvirt 0x06000c60
+  0x094b22: br -> 0x094a8c
+  0x094b27: ldarg.2
+  0x094b28: brfalse.s -> 0x094b32
+  0x094b2a: ldarg.0
+  0x094b2b: ldarg.1
+  0x094b2c: ldc.i4.0
+  0x094b2d: callvirt 0x06000c6e
+  0x094b32: ret
+  --------------------------------------------------
+  0x094b35: ldarg.0
+  0x094b36: ldarg.0
+  0x094b37: ldc.i4.0
+  0x094b38: callvirt 0x06000cf2
+  0x094b3d: ldarg.0
+  0x094b3e: callvirt 0x06000a3c
+  0x094b43: callvirt 0x06000d71
+  0x094b48: ret
+  --------------------------------------------------
+  0x094b4d: ldarg.0
+  0x094b4e: ldarg.0
+  0x094b4f: ldc.i4.1
+  0x094b50: callvirt 0x06000cf2
+  0x094b55: ldarg.0
+  0x094b56: callvirt 0x06000a38
+  0x094b5b: callvirt 0x06000d71
+  0x094b60: ret
+  --------------------------------------------------
+  0x094b65: ldarg.0
+  0x094b66: ldarg.0
+  0x094b67: ldc.i4.2
+  0x094b68: callvirt 0x06000cf2
+  0x094b6d: ldarg.0
+  0x094b6e: callvirt 0x06000a34
+  0x094b73: callvirt 0x06000d71
+  0x094b78: ret
+  --------------------------------------------------
+  0x094b7d: ldarg.0
+  0x094b7e: ldarg.0
+  0x094b7f: ldc.i4.3
+  0x094b80: callvirt 0x06000cf2
+  0x094b85: ldarg.0
+  0x094b86: callvirt 0x06000a30
+  0x094b8b: callvirt 0x06000d71
+  0x094b90: ret
+  --------------------------------------------------
+  0x094b95: ldarg.0
+  0x094b96: ldarg.0
+  0x094b97: ldc.i4.4
+  0x094b98: callvirt 0x06000cf2
+  0x094b9d: ldarg.0
+  0x094b9e: callvirt 0x06000a2c
+  0x094ba3: callvirt 0x06000d71
+  0x094ba8: ret
+  --------------------------------------------------
+  0x094bad: ldarg.0
+  0x094bae: ldarg.0
+  0x094baf: ldc.i4.5
+  0x094bb0: callvirt 0x06000cf2
+  0x094bb5: ldarg.0
+  0x094bb6: callvirt 0x06000a28
+  0x094bbb: callvirt 0x06000d71
+  0x094bc0: ret
+  --------------------------------------------------
+  0x094bc5: ldarg.0
+  0x094bc6: ldarg.0
+  0x094bc7: ldc.i4.6
+  0x094bc8: callvirt 0x06000cf2
+  0x094bcd: ldarg.0
+  0x094bce: callvirt 0x06000a24
+  0x094bd3: callvirt 0x06000d71
+  0x094bd8: ret
+  --------------------------------------------------
+  0x094bdd: ldarg.0
+  0x094bde: ldarg.0
+  0x094bdf: ldc.i4.7
+  0x094be0: callvirt 0x06000cf2
+  0x094be5: ldarg.0
+  0x094be6: callvirt 0x06000a20
+  0x094beb: callvirt 0x06000d71
+  0x094bf0: ret
+  --------------------------------------------------
+  0x094bf5: ldarg.0
+  0x094bf6: ldarg.0
+  0x094bf7: ldc.i4.8
+  0x094bf8: callvirt 0x06000cf2
+  0x094bfd: ldarg.0
+  0x094bfe: callvirt 0x06000a1c
+  0x094c03: callvirt 0x06000d71
+  0x094c08: ret
+  --------------------------------------------------
+  0x094c0d: ldarg.0
+  0x094c0e: ldarg.0
+  0x094c0f: ldc.i4.s 9
+  0x094c11: callvirt 0x06000cf2
+  0x094c16: ldarg.0
+  0x094c17: callvirt 0x06000a18
+  0x094c1c: callvirt 0x06000d71
+  0x094c21: ret
+  --------------------------------------------------
+  0x094c25: ldarg.0
+  0x094c26: ldarg.0
+  0x094c27: ldc.i4.s 10
+  0x094c29: callvirt 0x06000cf2
+  0x094c2e: ldarg.0
+  0x094c2f: callvirt 0x06000a14
+  0x094c34: callvirt 0x06000d71
+  0x094c39: ret
+  --------------------------------------------------
+  0x094c3d: ldarg.0
+  0x094c3e: ldarg.0
+  0x094c3f: ldc.i4.s 11
+  0x094c41: callvirt 0x06000cf2
+  0x094c46: ldarg.0
+  0x094c47: callvirt 0x06000a10
+  0x094c4c: callvirt 0x06000d71
+  0x094c51: ret
+  --------------------------------------------------
+  0x094c55: ldarg.0
+  0x094c56: ldarg.0
+  0x094c57: ldc.i4.s 12
+  0x094c59: callvirt 0x06000cf2
+  0x094c5e: ldarg.0
+  0x094c5f: callvirt 0x06000a0c
+  0x094c64: callvirt 0x06000d71
+  0x094c69: ret
+  --------------------------------------------------
+  0x094c6d: ldarg.0
+  0x094c6e: ldarg.0
+  0x094c6f: ldc.i4.s 13
+  0x094c71: callvirt 0x06000cf2
+  0x094c76: ldarg.0
+  0x094c77: callvirt 0x06000a08
+  0x094c7c: callvirt 0x06000d71
+  0x094c81: ret
+  --------------------------------------------------
+  0x094c85: ldarg.0
+  0x094c86: ldarg.0
+  0x094c87: ldc.i4.s 14
+  0x094c89: callvirt 0x06000cf2
+  0x094c8e: ldarg.0
+  0x094c8f: callvirt 0x06000a04
+  0x094c94: callvirt 0x06000d71
+  0x094c99: ret
+  --------------------------------------------------
+  0x094c9d: ldarg.0
+  0x094c9e: ldarg.0
+  0x094c9f: ldc.i4.s 15
+  0x094ca1: callvirt 0x06000cf2
+  0x094ca6: ldarg.0
+  0x094ca7: callvirt 0x06000a00
+  0x094cac: callvirt 0x06000d71
+  0x094cb1: ret
+  --------------------------------------------------
+  0x094cb5: ldarg.0
+  0x094cb6: ldarg.0
+  0x094cb7: callvirt 0x06000a5e
+  0x094cbc: callvirt 0x0600074b
+  0x094cc1: callvirt 0x06000d86
+  0x094cc6: ret
+  --------------------------------------------------
+  0x094cc8: ble -> 0x50864fcf
+  0x094ccd: ldloc.0
+  0x094ccf: ldarg.2
+  0x094cd0: ldarg.0
+  0x094cd1: ldc.i4.1
+  0x094cd2: stfld 0x04000659
+  0x094cd7: ret
+  --------------------------------------------------
+  0x094cd8: ble -> 0x51864fdf
+  0x094cdd: ldloc.0
+  0x094cdf: ldarg.2
+  0x094ce0: ldarg.0
+  0x094ce1: ldc.i4.1
+  0x094ce2: stfld 0x0400065a
+  0x094ce7: ret
+  --------------------------------------------------
+  0x094ce8: ble -> 0x52864fef
+  0x094ced: ldloc.0
+  0x094cef: ldarg.2
+  0x094cf0: ldarg.0
+  0x094cf1: ldc.i4.1
+  0x094cf2: stfld 0x0400065b
+  0x094cf7: ret
+  --------------------------------------------------
+  0x094cf8: stloc.s V_48
+  0x094cfa: ldarg.2
+  0x094d03: ldloc.s V_2
+  0x094d05: ldfld 0x040006d5
+  0x094d0a: ldc.i4.1
+  0x094d0b: bne.un -> 0x094efa
+  0x094d10: ldarg.0
+  0x094d11: ldfld 0x0400064c
+  0x094d16: ldc.i4.1
+  0x094d17: bne.un.s -> 0x094d22
+  0x094d19: ldarg.0
+  0x094d1a: callvirt 0x06000c09
+  0x094d1f: stloc.0
+  0x094d20: br.s -> 0x094d44
+  0x094d22: ldarg.0
+  0x094d23: ldfld 0x0400064c
+  0x094d28: ldc.i4.2
+  0x094d29: bne.un.s -> 0x094d34
+  0x094d2b: ldarg.0
+  0x094d2c: callvirt 0x06000c08
+  0x094d31: stloc.0
+  0x094d32: br.s -> 0x094d44
+  0x094d34: ldarg.0
+  0x094d35: ldfld 0x0400064c
+  0x094d3a: ldc.i4.4
+  0x094d3b: bne.un.s -> 0x094d44
+  0x094d3d: ldarg.0
+  0x094d3e: callvirt 0x06000c0a
+  0x094d43: stloc.0
+  0x094d44: ldarg.0
+  0x094d45: ldfld 0x0400064c
+  0x094d4a: ldc.i4.1
+  0x094d4b: beq -> 0x094e7e
+  0x094d50: ldarg.0
+  0x094d51: ldfld 0x0400064c
+  0x094d56: ldc.i4.4
+  0x094d57: bne.un.s -> 0x094d5e
+  0x094d59: br -> 0x094e7e
+  0x094d5e: ldarg.0
+  0x094d5f: ldfld 0x0400064c
+  0x094d64: ldc.i4.2
+  0x094d65: bne.un -> 0x094efa
+  0x094d6a: ldarg.1
+  0x094d6b: ldc.i4.2
+  0x094d6c: sub
+  0x094d6d: SWITCH (10 cases): 0->0x094d9f, 1->0x094d9f, 2->0x094e67, 3->0x094e67, 4->0x094e67, 5->0x094e67, 6->0x094e67, 7->0x094e67, 8->0x094e67, 9->0x094e67
+  0x094d9a: br -> 0x094efa
+  0x094da1: ldloc.0
+  0x094da3: ldarg.2
+  0x094da4: ldc.i4.s 17
+  0x094da7: ldarg.3
+  0x094daa: ldarg.0
+  0x094dab: ldfld 0x04000748
+  0x094db0: ldc.i4 253
+  0x094db5: bne.un -> 0x094efa
+  0x094dba: ldc.i4.0
+  0x094dbb: stloc.s V_4
+  0x094dbd: ldarg.0
+  0x094dbe: ldfld 0x04000695
+  0x094dc3: ldstr 'Main A'
+  0x094dc8: ldc.i4.0
+  0x094dc9: call 0x0a00005f
+  0x094dce: ldc.i4.0
+  0x094dcf: bne.un.s -> 0x094dd4
+  0x094dd1: ldc.i4.0
+  0x094dd2: stloc.s V_4
+  0x094dd4: ldarg.0
+  0x094dd5: ldfld 0x04000695
+  0x094dda: ldstr 'Main B'
+  0x094ddf: ldc.i4.0
+  0x094de0: call 0x0a00005f
+  0x094de5: ldc.i4.0
+  0x094de6: bne.un.s -> 0x094deb
+  0x094de8: ldc.i4.1
+  0x094de9: stloc.s V_4
+  0x094deb: ldarg.0
+  0x094dec: ldfld 0x04000695
+  0x094df1: ldstr 'Main C'
+  0x094df6: ldc.i4.0
+  0x094df7: call 0x0a00005f
+  0x094dfc: ldc.i4.0
+  0x094dfd: bne.un.s -> 0x094e02
+  0x094dff: ldc.i4.2
+  0x094e00: stloc.s V_4
+  0x094e02: ldarg.0
+  0x094e03: ldfld 0x04000695
+  0x094e08: ldstr 'Main D'
+  0x094e0d: ldc.i4.0
+  0x094e0e: call 0x0a00005f
+  0x094e13: ldc.i4.0
+  0x094e16: ldarg.0
+  0x094e17: ldfld 0x04000695
+  0x094e1c: ldstr 'Main RIFF'
+  0x094e21: ldc.i4.0
+  0x094e22: call 0x0a00005f
+  0x094e27: ldc.i4.0
+  0x094e2a: or
+  0x094e2b: brfalse.s -> 0x094e30
+  0x094e2d: ldc.i4.3
+  0x094e2e: stloc.s V_4
+  0x094e30: ldarg.1
+  0x094e31: ldc.i4.2
+  0x094e32: bne.un.s -> 0x094e47
+  0x094e34: ldarg.0
+  0x094e35: callvirt 0x06000c08
+  0x094e3a: ldfld 0x040000ae
+  0x094e3f: ldloc.s V_4
+  0x094e41: ldc.i4.2
+  0x094e43: ldc.i4.8
+  0x094e44: add.ovf
+  0x094e45: ldarg.2
+  0x094e47: ldarg.1
+  0x094e48: ldc.i4.3
+  0x094e49: bne.un -> 0x094efa
+  0x094e4e: ldarg.0
+  0x094e4f: callvirt 0x06000c08
+  0x094e54: ldfld 0x040000ae
+  0x094e59: ldloc.s V_4
+  0x094e5b: ldc.i4.2
+  0x094e5d: ldc.i4.s 9
+  0x094e5f: add.ovf
+  0x094e60: ldarg.2
+  0x094e62: br -> 0x094efa
+  0x094e67: ldarg.0
+  0x094e68: callvirt 0x06000c08
+  0x094e6d: ldfld 0x040000ae
+  0x094e72: ldarg.0
+  0x094e73: ldc.i4.2
+  0x094e74: ldarg.1
+  0x094e75: callvirt 0x06000c0c
+  0x094e7a: ldarg.2
+  0x094e7c: br.s -> 0x094efa
+  0x094e7e: ldarg.0
+  0x094e7f: ldarg.1
+  0x094e80: callvirt 0x06000c5d
+  0x094e85: brfalse.s -> 0x094efa
+  0x094e87: ldarg.0
+  0x094e88: ldfld 0x0400069b
+  0x094e8d: ldarg.0
+  0x094e8e: ldfld 0x04000691
+  0x094e93: ldarg.0
+  0x094e94: ldfld 0x04000694
+  0x094e99: call 0x0a0000b9
+  0x094e9e: call 0x0a000132
+  0x094ea3: stloc.1
+  0x094ea4: ldarg.0
+  0x094ea5: ldloc.1
+  0x094ea6: callvirt 0x06000d68
+  0x094eab: stloc.2
+  0x094eac: ldloc.2
+  0x094ead: ldc.i4 100000
+  0x094eb2: beq.s -> 0x094efa
+  0x094eb4: ldarg.0
+  0x094eb5: ldarg.1
+  0x094eb6: callvirt 0x06000cf3
+  0x094ebb: stloc.3
+  0x094ebc: ldloc.0
+  0x094ebd: ldfld styleSectionsList
+  0x094ec2: ldloc.2
+  0x094ec3: callvirt 0x0a0000bd
+  0x094ec8: ldfld 0x0400037f
+  0x094ecd: ldloc.3
+  0x094ecf: ldc.i4 255
+  0x094ed4: bne.un.s -> 0x094ee6
+  0x094ed6: ldloc.0
+  0x094ed7: ldfld 0x04000363
+  0x094edc: ldfld 0x0400037f
+  0x094ee1: ldloc.3
+  0x094ee2: ldarg.2
+  0x094ee4: br.s -> 0x094efa
+  0x094ee6: ldloc.0
+  0x094ee7: ldfld styleSectionsList
+  0x094eec: ldloc.2
+  0x094eed: callvirt 0x0a0000bd
+  0x094ef2: ldfld 0x0400037f
+  0x094ef7: ldloc.3
+  0x094ef8: ldarg.2
+  0x094efa: ret
+  --------------------------------------------------
+  0x094efc: stloc.s V_48
+  0x094efe: ldarg.2
+  0x094f00: mul
+  0x094f01: ldarg.2
+  0x094f04: rem
+  0x094f07: ldloc.s V_2
+  0x094f09: ldfld 0x040006d5
+  0x094f0e: ldc.i4.1
+  0x094f0f: bne.un -> 0x095361
+  0x094f14: ldarg.0
+  0x094f15: ldfld 0x0400064c
+  0x094f1a: ldc.i4.1
+  0x094f1b: bne.un.s -> 0x094f26
+  0x094f1d: ldarg.0
+  0x094f1e: callvirt 0x06000c09
+  0x094f23: stloc.0
+  0x094f24: br.s -> 0x094f48
+  0x094f26: ldarg.0
+  0x094f27: ldfld 0x0400064c
+  0x094f2c: ldc.i4.2
+  0x094f2d: bne.un.s -> 0x094f38
+  0x094f2f: ldarg.0
+  0x094f30: callvirt 0x06000c08
+  0x094f35: stloc.0
+  0x094f36: br.s -> 0x094f48
+  0x094f38: ldarg.0
+  0x094f39: ldfld 0x0400064c
+  0x094f3e: ldc.i4.4
+  0x094f3f: bne.un.s -> 0x094f48
+  0x094f41: ldarg.0
+  0x094f42: callvirt 0x06000c0a
+  0x094f47: stloc.0
+  0x094f48: ldarg.0
+  0x094f49: ldarg.1
+  0x094f4a: callvirt 0x06000c5d
+  0x094f4f: brfalse -> 0x095361
+  0x094f54: ldarg.0
+  0x094f55: ldfld 0x0400064c
+  0x094f5a: ldc.i4.1
+  0x094f5b: beq -> 0x094fff
+  0x094f60: ldarg.0
+  0x094f61: ldfld 0x0400064c
+  0x094f66: ldc.i4.4
+  0x094f67: bne.un.s -> 0x094f6e
+  0x094f69: br -> 0x094fff
+  0x094f6e: ldarg.0
+  0x094f6f: ldfld 0x0400064c
+  0x094f74: ldc.i4.2
+  0x094f75: bne.un -> 0x095361
+  0x094f7a: ldarg.3
+  0x094f7b: ldc.i4.3
+  0x094f7c: sub
+  0x094f7d: SWITCH (4 cases): 0->0x094f97, 1->0x094fb1, 2->0x094fcb, 3->0x094fe5
+  0x094f92: br -> 0x095361
+  0x094f97: ldarg.0
+  0x094f98: callvirt 0x06000c08
+  0x094f9d: ldfld 0x040000af
+  0x094fa2: ldarg.0
+  0x094fa3: ldc.i4.2
+  0x094fa4: ldarg.1
+  0x094fa5: callvirt 0x06000c0c
+  0x094faa: ldarg.2
+  0x094fac: br -> 0x095361
+  0x094fb1: ldarg.0
+  0x094fb2: callvirt 0x06000c08
+  0x094fb7: ldfld 0x040000b0
+  0x094fbc: ldarg.0
+  0x094fbd: ldc.i4.2
+  0x094fbe: ldarg.1
+  0x094fbf: callvirt 0x06000c0c
+  0x094fc4: ldarg.2
+  0x094fc6: br -> 0x095361
+  0x094fcb: ldarg.0
+  0x094fcc: callvirt 0x06000c08
+  0x094fd1: ldfld 0x040000b3
+  0x094fd6: ldarg.0
+  0x094fd7: ldc.i4.2
+  0x094fd8: ldarg.1
+  0x094fd9: callvirt 0x06000c0c
+  0x094fde: ldarg.2
+  0x094fe0: br -> 0x095361
+  0x094fe5: ldarg.0
+  0x094fe6: callvirt 0x06000c08
+  0x094feb: ldfld 0x040000b1
+  0x094ff0: ldarg.0
+  0x094ff1: ldc.i4.2
+  0x094ff2: ldarg.1
+  0x094ff3: callvirt 0x06000c0c
+  0x094ff8: ldarg.2
+  0x094ffa: br -> 0x095361
+  0x094fff: ldarg.0
+  0x095000: ldfld 0x0400069b
+  0x095005: ldarg.0
+  0x095006: ldfld 0x04000691
+  0x09500b: ldarg.0
+  0x09500c: ldfld 0x04000694
+  0x095011: call 0x0a0000b9
+  0x095016: call 0x0a000132
+  0x09501b: stloc.1
+  0x09501c: ldarg.0
+  0x09501d: ldloc.1
+  0x09501e: callvirt 0x06000d68
+  0x095023: stloc.2
+  0x095024: ldloc.2
+  0x095025: ldc.i4 100000
+  0x09502a: beq -> 0x095361
+  0x09502f: ldarg.0
+  0x095030: ldarg.1
+  0x095031: callvirt 0x06000cf3
+  0x095036: stloc.3
+  0x095037: ldarg.3
+  0x095038: ldc.i4.1
+  0x095039: sub
+  0x09503a: SWITCH (11 cases): 0->0x095070, 1->0x0950b6, 2->0x0950fc, 3->0x095142, 4->0x095188, 5->0x0951ce, 6->0x095214, 7->0x09525a, 8->0x0952a0, 9->0x0952e3, 10->0x095323
+  0x09506b: br -> 0x095361
+  0x095070: ldloc.0
+  0x095071: ldfld styleSectionsList
+  0x095076: ldloc.2
+  0x095077: callvirt 0x0a0000bd
+  0x09507c: ldfld 0x04000389
+  0x095081: ldloc.3
+  0x095083: ldc.i4 255
+  0x095088: bne.un.s -> 0x09509d
+  0x09508a: ldloc.0
+  0x09508b: ldfld 0x04000363
+  0x095090: ldfld 0x04000389
+  0x095095: ldloc.3
+  0x095096: ldarg.2
+  0x095098: br -> 0x095361
+  0x09509d: ldloc.0
+  0x09509e: ldfld styleSectionsList
+  0x0950a3: ldloc.2
+  0x0950a4: callvirt 0x0a0000bd
+  0x0950a9: ldfld 0x04000389
+  0x0950ae: ldloc.3
+  0x0950af: ldarg.2
+  0x0950b1: br -> 0x095361
+  0x0950b6: ldloc.0
+  0x0950b7: ldfld styleSectionsList
+  0x0950bc: ldloc.2
+  0x0950bd: callvirt 0x0a0000bd
+  0x0950c2: ldfld 0x04000386
+  0x0950c7: ldloc.3
+  0x0950c9: ldc.i4 255
+  0x0950ce: bne.un.s -> 0x0950e3
+  0x0950d0: ldloc.0
+  0x0950d1: ldfld 0x04000363
+  0x0950d6: ldfld 0x04000386
+  0x0950db: ldloc.3
+  0x0950dc: ldarg.2
+  0x0950de: br -> 0x095361
+  0x0950e3: ldloc.0
+  0x0950e4: ldfld styleSectionsList
+  0x0950e9: ldloc.2
+  0x0950ea: callvirt 0x0a0000bd
+  0x0950ef: ldfld 0x04000386
+  0x0950f4: ldloc.3
+  0x0950f5: ldarg.2
+  0x0950f7: br -> 0x095361
+  0x0950fc: ldloc.0
+  0x0950fd: ldfld styleSectionsList
+  0x095102: ldloc.2
+  0x095103: callvirt 0x0a0000bd
+  0x095108: ldfld 0x04000380
+  0x09510d: ldloc.3
+  0x09510f: ldc.i4 255
+  0x095114: bne.un.s -> 0x095129
+  0x095116: ldloc.0
+  0x095117: ldfld 0x04000363
+  0x09511c: ldfld 0x04000380
+  0x095121: ldloc.3
+  0x095122: ldarg.2
+  0x095124: br -> 0x095361
+  0x095129: ldloc.0
+  0x09512a: ldfld styleSectionsList
+  0x09512f: ldloc.2
+  0x095130: callvirt 0x0a0000bd
+  0x095135: ldfld 0x04000380
+  0x09513a: ldloc.3
+  0x09513b: ldarg.2
+  0x09513d: br -> 0x095361
+  0x095142: ldloc.0
+  0x095143: ldfld styleSectionsList
+  0x095148: ldloc.2
+  0x095149: callvirt 0x0a0000bd
+  0x09514e: ldfld 0x04000381
+  0x095153: ldloc.3
+  0x095155: ldc.i4 255
+  0x09515a: bne.un.s -> 0x09516f
+  0x09515c: ldloc.0
+  0x09515d: ldfld 0x04000363
+  0x095162: ldfld 0x04000381
+  0x095167: ldloc.3
+  0x095168: ldarg.2
+  0x09516a: br -> 0x095361
+  0x09516f: ldloc.0
+  0x095170: ldfld styleSectionsList
+  0x095175: ldloc.2
+  0x095176: callvirt 0x0a0000bd
+  0x09517b: ldfld 0x04000381
+  0x095180: ldloc.3
+  0x095181: ldarg.2
+  0x095183: br -> 0x095361
+  0x095188: ldloc.0
+  0x095189: ldfld styleSectionsList
+  0x09518e: ldloc.2
+  0x09518f: callvirt 0x0a0000bd
+  0x095194: ldfld 0x04000382
+  0x095199: ldloc.3
+  0x09519b: ldc.i4 255
+  0x0951a0: bne.un.s -> 0x0951b5
+  0x0951a2: ldloc.0
+  0x0951a3: ldfld 0x04000363
+  0x0951a8: ldfld 0x04000382
+  0x0951ad: ldloc.3
+  0x0951ae: ldarg.2
+  0x0951b0: br -> 0x095361
+  0x0951b5: ldloc.0
+  0x0951b6: ldfld styleSectionsList
+  0x0951bb: ldloc.2
+  0x0951bc: callvirt 0x0a0000bd
+  0x0951c1: ldfld 0x04000382
+  0x0951c6: ldloc.3
+  0x0951c7: ldarg.2
+  0x0951c9: br -> 0x095361
+  0x0951ce: ldloc.0
+  0x0951cf: ldfld styleSectionsList
+  0x0951d4: ldloc.2
+  0x0951d5: callvirt 0x0a0000bd
+  0x0951da: ldfld 0x04000385
+  0x0951df: ldloc.3
+  0x0951e1: ldc.i4 255
+  0x0951e6: bne.un.s -> 0x0951fb
+  0x0951e8: ldloc.0
+  0x0951e9: ldfld 0x04000363
+  0x0951ee: ldfld 0x04000385
+  0x0951f3: ldloc.3
+  0x0951f4: ldarg.2
+  0x0951f6: br -> 0x095361
+  0x0951fb: ldloc.0
+  0x0951fc: ldfld styleSectionsList
+  0x095201: ldloc.2
+  0x095202: callvirt 0x0a0000bd
+  0x095207: ldfld 0x04000385
+  0x09520c: ldloc.3
+  0x09520d: ldarg.2
+  0x09520f: br -> 0x095361
+  0x095214: ldloc.0
+  0x095215: ldfld styleSectionsList
+  0x09521a: ldloc.2
+  0x09521b: callvirt 0x0a0000bd
+  0x095220: ldfld 0x0400038b
+  0x095225: ldloc.3
+  0x095227: ldc.i4 255
+  0x09522c: bne.un.s -> 0x095241
+  0x09522e: ldloc.0
+  0x09522f: ldfld 0x04000363
+  0x095234: ldfld 0x0400038b
+  0x095239: ldloc.3
+  0x09523a: ldarg.2
+  0x09523c: br -> 0x095361
+  0x095241: ldloc.0
+  0x095242: ldfld styleSectionsList
+  0x095247: ldloc.2
+  0x095248: callvirt 0x0a0000bd
+  0x09524d: ldfld 0x0400038b
+  0x095252: ldloc.3
+  0x095253: ldarg.2
+  0x095255: br -> 0x095361
+  0x09525a: ldloc.0
+  0x09525b: ldfld styleSectionsList
+  0x095260: ldloc.2
+  0x095261: callvirt 0x0a0000bd
+  0x095266: ldfld 0x0400038a
+  0x09526b: ldloc.3
+  0x09526d: ldc.i4 255
+  0x095272: bne.un.s -> 0x095287
+  0x095274: ldloc.0
+  0x095275: ldfld 0x04000363
+  0x09527a: ldfld 0x0400038a
+  0x09527f: ldloc.3
+  0x095280: ldarg.2
+  0x095282: br -> 0x095361
+  0x095287: ldloc.0
+  0x095288: ldfld styleSectionsList
+  0x09528d: ldloc.2
+  0x09528e: callvirt 0x0a0000bd
+  0x095293: ldfld 0x0400038a
+  0x095298: ldloc.3
+  0x095299: ldarg.2
+  0x09529b: br -> 0x095361
+  0x0952a0: ldloc.0
+  0x0952a1: ldfld styleSectionsList
+  0x0952a6: ldloc.2
+  0x0952a7: callvirt 0x0a0000bd
+  0x0952ac: ldfld 0x04000387
+  0x0952b1: ldloc.3
+  0x0952b3: ldc.i4 255
+  0x0952b8: bne.un.s -> 0x0952cd
+  0x0952ba: ldloc.0
+  0x0952bb: ldfld 0x04000363
+  0x0952c0: ldfld 0x04000387
+  0x0952c5: ldloc.3
+  0x0952c6: ldarg.2
+  0x0952c8: br -> 0x095361
+  0x0952cd: ldloc.0
+  0x0952ce: ldfld styleSectionsList
+  0x0952d3: ldloc.2
+  0x0952d4: callvirt 0x0a0000bd
+  0x0952d9: ldfld 0x04000387
+  0x0952de: ldloc.3
+  0x0952df: ldarg.2
+  0x0952e1: br.s -> 0x095361
+  0x0952e3: ldloc.0
+  0x0952e4: ldfld styleSectionsList
+  0x0952e9: ldloc.2
+  0x0952ea: callvirt 0x0a0000bd
+  0x0952ef: ldfld 0x04000383
+  0x0952f4: ldloc.3
+  0x0952f6: ldc.i4 255
+  0x0952fb: bne.un.s -> 0x09530d
+  0x0952fd: ldloc.0
+  0x0952fe: ldfld 0x04000363
+  0x095303: ldfld 0x04000383
+  0x095308: ldloc.3
+  0x095309: ldarg.2
+  0x09530b: br.s -> 0x095361
+  0x09530d: ldloc.0
+  0x09530e: ldfld styleSectionsList
+  0x095313: ldloc.2
+  0x095314: callvirt 0x0a0000bd
+  0x095319: ldfld 0x04000383
+  0x09531e: ldloc.3
+  0x09531f: ldarg.2
+  0x095321: br.s -> 0x095361
+  0x095323: ldloc.0
+  0x095324: ldfld styleSectionsList
+  0x095329: ldloc.2
+  0x09532a: callvirt 0x0a0000bd
+  0x09532f: ldfld 0x04000388
+  0x095334: ldloc.3
+  0x095336: ldc.i4 255
+  0x09533b: bne.un.s -> 0x09534d
+  0x09533d: ldloc.0
+  0x09533e: ldfld 0x04000363
+  0x095343: ldfld 0x04000388
+  0x095348: ldloc.3
+  0x095349: ldarg.2
+  0x09534b: br.s -> 0x095361
+  0x09534d: ldloc.0
+  0x09534e: ldfld styleSectionsList
+  0x095353: ldloc.2
+  0x095354: callvirt 0x0a0000bd
+  0x095359: ldfld 0x04000388
+  0x09535e: ldloc.3
+  0x09535f: ldarg.2
+  0x095361: ret
+  --------------------------------------------------
+  0x095364: stloc.s V_48
+  0x095366: ldarg.3
+  0x095368: ldc.i4.6
+  0x095369: ldarg.3
+  0x09536f: ldloc.s V_2
+  0x095371: ldfld 0x040006d5
+  0x095376: ldc.i4.1
+  0x095377: bne.un -> 0x09588b
+  0x09537c: ldarg.0
+  0x09537d: ldfld 0x0400064c
+  0x095382: ldc.i4.1
+  0x095383: bne.un.s -> 0x09538e
+  0x095385: ldarg.0
+  0x095386: callvirt 0x06000c09
+  0x09538b: stloc.0
+  0x09538c: br.s -> 0x0953b0
+  0x09538e: ldarg.0
+  0x09538f: ldfld 0x0400064c
+  0x095394: ldc.i4.2
+  0x095395: bne.un.s -> 0x0953a0
+  0x095397: ldarg.0
+  0x095398: callvirt 0x06000c08
+  0x09539d: stloc.0
+  0x09539e: br.s -> 0x0953b0
+  0x0953a0: ldarg.0
+  0x0953a1: ldfld 0x0400064c
+  0x0953a6: ldc.i4.4
+  0x0953a7: bne.un.s -> 0x0953b0
+  0x0953a9: ldarg.0
+  0x0953aa: callvirt 0x06000c0a
+  0x0953af: stloc.0
+  0x0953b0: ldarg.0
+  0x0953b1: ldfld 0x0400064c
+  0x0953b6: ldc.i4.1
+  0x0953b7: beq -> 0x095647
+  0x0953bc: ldarg.0
+  0x0953bd: ldfld 0x0400064c
+  0x0953c2: ldc.i4.4
+  0x0953c3: bne.un.s -> 0x0953ca
+  0x0953c5: br -> 0x095647
+  0x0953ca: ldarg.0
+  0x0953cb: ldfld 0x0400064c
+  0x0953d0: ldc.i4.2
+  0x0953d1: bne.un -> 0x09588b
+  0x0953d6: ldarg.1
+  0x0953d7: ldc.i4.2
+  0x0953d8: sub
+  0x0953d9: SWITCH (10 cases): 0->0x09540b, 1->0x09540b, 2->0x0955a4, 3->0x0955a4, 4->0x0955a4, 5->0x0955a4, 6->0x0955a4, 7->0x0955a4, 8->0x0955a4, 9->0x0955a4
+  0x095406: br -> 0x09588b
+  0x09540d: ldloc.0
+  0x09540f: ldarg.2
+  0x095410: ldc.i4.s 17
+  0x095413: ldarg.3
+  0x095416: ldarg.0
+  0x095417: ldfld 0x04000748
+  0x09541c: ldc.i4 253
+  0x095421: bne.un -> 0x09588b
+  0x095426: ldc.i4.0
+  0x095427: stloc.s V_4
+  0x095429: ldarg.0
+  0x09542a: ldfld 0x04000695
+  0x09542f: ldstr 'Main A'
+  0x095434: ldc.i4.0
+  0x095435: call 0x0a00005f
+  0x09543a: ldc.i4.0
+  0x09543b: bne.un.s -> 0x095440
+  0x09543d: ldc.i4.0
+  0x09543e: stloc.s V_4
+  0x095440: ldarg.0
+  0x095441: ldfld 0x04000695
+  0x095446: ldstr 'Main B'
+  0x09544b: ldc.i4.0
+  0x09544c: call 0x0a00005f
+  0x095451: ldc.i4.0
+  0x095452: bne.un.s -> 0x095457
+  0x095454: ldc.i4.1
+  0x095455: stloc.s V_4
+  0x095457: ldarg.0
+  0x095458: ldfld 0x04000695
+  0x09545d: ldstr 'Main C'
+  0x095462: ldc.i4.0
+  0x095463: call 0x0a00005f
+  0x095468: ldc.i4.0
+  0x095469: bne.un.s -> 0x09546e
+  0x09546b: ldc.i4.2
+  0x09546c: stloc.s V_4
+  0x09546e: ldarg.0
+  0x09546f: ldfld 0x04000695
+  0x095474: ldstr 'Main D'
+  0x095479: ldc.i4.0
+  0x09547a: call 0x0a00005f
+  0x09547f: ldc.i4.0
+  0x095482: ldarg.0
+  0x095483: ldfld 0x04000695
+  0x095488: ldstr 'Main RIFF'
+  0x09548d: ldc.i4.0
+  0x09548e: call 0x0a00005f
+  0x095493: ldc.i4.0
+  0x095496: or
+  0x095497: brfalse.s -> 0x09549c
+  0x095499: ldc.i4.3
+  0x09549a: stloc.s V_4
+  0x09549c: ldarg.1
+  0x09549d: ldc.i4.2
+  0x09549e: bne.un.s -> 0x09551c
+  0x0954a0: ldarg.0
+  0x0954a1: callvirt 0x06000c08
+  0x0954a6: ldfld 0x040000a8
+  0x0954ab: ldloc.s V_4
+  0x0954ad: ldc.i4.2
+  0x0954af: ldc.i4.s 80
+  0x0954b1: add.ovf
+  0x0954b2: ldarg.2
+  0x0954b4: ldarg.0
+  0x0954b5: callvirt 0x06000c08
+  0x0954ba: ldfld 0x040000a9
+  0x0954bf: ldloc.s V_4
+  0x0954c1: ldc.i4.2
+  0x0954c3: ldc.i4.s 80
+  0x0954c5: add.ovf
+  0x0954c6: ldarg.3
+  0x0954c8: ldarg.0
+  0x0954c9: callvirt 0x06000c08
+  0x0954ce: ldfld 0x040000aa
+  0x0954d3: ldloc.s V_4
+  0x0954d5: ldc.i4.2
+  0x0954d7: ldc.i4.s 80
+  0x0954d9: add.ovf
+  0x0954da: ldarg.s A_4
+  0x0954dd: ldarg.0
+  0x0954de: callvirt 0x06000c08
+  0x0954e3: ldfld 0x040000ab
+  0x0954e8: ldloc.s V_4
+  0x0954ea: ldc.i4.2
+  0x0954ec: ldc.i4.s 80
+  0x0954ee: add.ovf
+  0x0954ef: ldarg.s A_5
+  0x0954f2: ldarg.0
+  0x0954f3: callvirt 0x06000c08
+  0x0954f8: ldfld 0x040000ac
+  0x0954fd: ldloc.s V_4
+  0x0954ff: ldc.i4.2
+  0x095501: ldc.i4.s 80
+  0x095503: add.ovf
+  0x095504: ldarg.s A_6
+  0x095507: ldarg.0
+  0x095508: callvirt 0x06000c08
+  0x09550d: ldfld 0x040000ad
+  0x095512: ldloc.s V_4
+  0x095514: ldc.i4.2
+  0x095516: ldc.i4.s 80
+  0x095518: add.ovf
+  0x095519: ldarg.s A_7
+  0x09551c: ldarg.1
+  0x09551d: ldc.i4.3
+  0x09551e: bne.un -> 0x09588b
+  0x095523: ldarg.0
+  0x095524: callvirt 0x06000c08
+  0x095529: ldfld 0x040000a8
+  0x09552e: ldloc.s V_4
+  0x095530: ldc.i4.2
+  0x095532: ldc.i4.s 81
+  0x095534: add.ovf
+  0x095535: ldarg.2
+  0x095537: ldarg.0
+  0x095538: callvirt 0x06000c08
+  0x09553d: ldfld 0x040000a9
+  0x095542: ldloc.s V_4
+  0x095544: ldc.i4.2
+  0x095546: ldc.i4.s 81
+  0x095548: add.ovf
+  0x095549: ldarg.3
+  0x09554b: ldarg.0
+  0x09554c: callvirt 0x06000c08
+  0x095551: ldfld 0x040000aa
+  0x095556: ldloc.s V_4
+  0x095558: ldc.i4.2
+  0x09555a: ldc.i4.s 81
+  0x09555c: add.ovf
+  0x09555d: ldarg.s A_4
+  0x095560: ldarg.0
+  0x095561: callvirt 0x06000c08
+  0x095566: ldfld 0x040000ab
+  0x09556b: ldloc.s V_4
+  0x09556d: ldc.i4.2
+  0x09556f: ldc.i4.s 81
+  0x095571: add.ovf
+  0x095572: ldarg.s A_5
+  0x095575: ldarg.0
+  0x095576: callvirt 0x06000c08
+  0x09557b: ldfld 0x040000ac
+  0x095580: ldloc.s V_4
+  0x095582: ldc.i4.2
+  0x095584: ldc.i4.s 81
+  0x095586: add.ovf
+  0x095587: ldarg.s A_6
+  0x09558a: ldarg.0
+  0x09558b: callvirt 0x06000c08
+  0x095590: ldfld 0x040000ad
+  0x095595: ldloc.s V_4
+  0x095597: ldc.i4.2
+  0x095599: ldc.i4.s 81
+  0x09559b: add.ovf
+  0x09559c: ldarg.s A_7
+  0x09559f: br -> 0x09588b
+  0x0955a4: ldarg.0
+  0x0955a5: ldarg.0
+  0x0955a6: ldfld 0x0400069b
+  0x0955ab: ldarg.0
+  0x0955ac: ldfld 0x04000691
+  0x0955b1: ldarg.0
+  0x0955b2: ldfld 0x04000694
+  0x0955b7: call 0x0a0000b9
+  0x0955bc: call 0x0a000132
+  0x0955c1: callvirt 0x06000d68
+  0x0955c6: stloc.s V_5
+  0x0955c8: ldloc.s V_5
+  0x0955ca: ldc.i4 100000
+  0x0955cf: beq -> 0x09588b
+  0x0955d4: ldloc.s V_5
+  0x0955d6: ldc.i4.8
+  0x0955d8: ldarg.0
+  0x0955d9: ldc.i4.2
+  0x0955da: ldarg.1
+  0x0955db: callvirt 0x06000c0c
+  0x0955e0: add.ovf
+  0x0955e2: stloc.s V_6
+  0x0955e4: ldarg.0
+  0x0955e5: callvirt 0x06000c08
+  0x0955ea: ldfld 0x040000a8
+  0x0955ef: ldloc.s V_6
+  0x0955f1: ldarg.2
+  0x0955f3: ldarg.0
+  0x0955f4: callvirt 0x06000c08
+  0x0955f9: ldfld 0x040000a9
+  0x0955fe: ldloc.s V_6
+  0x095600: ldarg.3
+  0x095602: ldarg.0
+  0x095603: callvirt 0x06000c08
+  0x095608: ldfld 0x040000aa
+  0x09560d: ldloc.s V_6
+  0x09560f: ldarg.s A_4
+  0x095612: ldarg.0
+  0x095613: callvirt 0x06000c08
+  0x095618: ldfld 0x040000ab
+  0x09561d: ldloc.s V_6
+  0x09561f: ldarg.s A_5
+  0x095622: ldarg.0
+  0x095623: callvirt 0x06000c08
+  0x095628: ldfld 0x040000ac
+  0x09562d: ldloc.s V_6
+  0x09562f: ldarg.s A_6
+  0x095632: ldarg.0
+  0x095633: callvirt 0x06000c08
+  0x095638: ldfld 0x040000ad
+  0x09563d: ldloc.s V_6
+  0x09563f: ldarg.s A_7
+  0x095642: br -> 0x09588b
+  0x095647: ldarg.0
+  0x095648: ldarg.1
+  0x095649: callvirt 0x06000c5d
+  0x09564e: brfalse -> 0x09588b
+  0x095653: ldarg.0
+  0x095654: ldfld 0x0400069b
+  0x095659: ldarg.0
+  0x09565a: ldfld 0x04000691
+  0x09565f: ldarg.0
+  0x095660: ldfld 0x04000694
+  0x095665: call 0x0a0000b9
+  0x09566a: call 0x0a000132
+  0x09566f: stloc.1
+  0x095670: ldarg.0
+  0x095671: ldloc.1
+  0x095672: callvirt 0x06000d68
+  0x095677: stloc.2
+  0x095678: ldloc.2
+  0x095679: ldc.i4 100000
+  0x09567e: beq -> 0x09588b
+  0x095683: ldarg.0
+  0x095684: ldarg.1
+  0x095685: callvirt 0x06000cf3
+  0x09568a: stloc.3
+  0x09568b: ldloc.0
+  0x09568c: ldfld styleSectionsList
+  0x095691: ldloc.2
+  0x095692: callvirt 0x0a0000bd
+  0x095697: ldfld 0x04000377
+  0x09569c: ldloc.3
+  0x09569e: ldc.i4 255
+  0x0956a3: bne.un.s -> 0x0956b5
+  0x0956a5: ldloc.0
+  0x0956a6: ldfld 0x04000363
+  0x0956ab: ldfld 0x04000377
+  0x0956b0: ldloc.3
+  0x0956b1: ldarg.2
+  0x0956b3: br.s -> 0x0956c9
+  0x0956b5: ldloc.0
+  0x0956b6: ldfld styleSectionsList
+  0x0956bb: ldloc.2
+  0x0956bc: callvirt 0x0a0000bd
+  0x0956c1: ldfld 0x04000377
+  0x0956c6: ldloc.3
+  0x0956c7: ldarg.2
+  0x0956c9: ldloc.0
+  0x0956ca: ldfld styleSectionsList
+  0x0956cf: ldloc.2
+  0x0956d0: callvirt 0x0a0000bd
+  0x0956d5: ldfld 0x04000378
+  0x0956da: ldloc.3
+  0x0956dc: ldc.i4 255
+  0x0956e1: bne.un.s -> 0x0956f3
+  0x0956e3: ldloc.0
+  0x0956e4: ldfld 0x04000363
+  0x0956e9: ldfld 0x04000378
+  0x0956ee: ldloc.3
+  0x0956ef: ldarg.3
+  0x0956f1: br.s -> 0x095707
+  0x0956f3: ldloc.0
+  0x0956f4: ldfld styleSectionsList
+  0x0956f9: ldloc.2
+  0x0956fa: callvirt 0x0a0000bd
+  0x0956ff: ldfld 0x04000378
+  0x095704: ldloc.3
+  0x095705: ldarg.3
+  0x095707: ldloc.0
+  0x095708: ldfld styleSectionsList
+  0x09570d: ldloc.2
+  0x09570e: callvirt 0x0a0000bd
+  0x095713: ldfld 0x04000379
+  0x095718: ldloc.3
+  0x09571a: ldc.i4 255
+  0x09571f: bne.un.s -> 0x095732
+  0x095721: ldloc.0
+  0x095722: ldfld 0x04000363
+  0x095727: ldfld 0x04000379
+  0x09572c: ldloc.3
+  0x09572d: ldarg.s A_4
+  0x095730: br.s -> 0x095747
+  0x095732: ldloc.0
+  0x095733: ldfld styleSectionsList
+  0x095738: ldloc.2
+  0x095739: callvirt 0x0a0000bd
+  0x09573e: ldfld 0x04000379
+  0x095743: ldloc.3
+  0x095744: ldarg.s A_4
+  0x095747: ldloc.0
+  0x095748: ldfld styleSectionsList
+  0x09574d: ldloc.2
+  0x09574e: callvirt 0x0a0000bd
+  0x095753: ldfld 0x0400037c
+  0x095758: ldloc.3
+  0x09575a: ldc.i4 255
+  0x09575f: bne.un.s -> 0x095788
+  0x095761: ldloc.0
+  0x095762: ldfld 0x04000363
+  0x095767: ldfld 0x0400037c
+  0x09576c: ldloc.3
+  0x09576d: ldarg.s A_5
+  0x09576f: ldc.i4.1
+  0x095771: sub
+  0x095775: ldc.i4.0
+  0x095777: sub
+  0x09577b: call 0x0a0000b9
+  0x095780: call 0x0a000123
+  0x095786: br.s -> 0x0957b3
+  0x095788: ldloc.0
+  0x095789: ldfld styleSectionsList
+  0x09578e: ldloc.2
+  0x09578f: callvirt 0x0a0000bd
+  0x095794: ldfld 0x0400037c
+  0x095799: ldloc.3
+  0x09579a: ldarg.s A_5
+  0x09579c: ldc.i4.1
+  0x09579e: sub
+  0x0957a2: ldc.i4.0
+  0x0957a4: sub
+  0x0957a8: call 0x0a0000b9
+  0x0957ad: call 0x0a000123
+  0x0957b3: ldloc.0
+  0x0957b4: ldfld styleSectionsList
+  0x0957b9: ldloc.2
+  0x0957ba: callvirt 0x0a0000bd
+  0x0957bf: ldfld 0x0400037d
+  0x0957c4: ldloc.3
+  0x0957c6: ldc.i4 255
+  0x0957cb: bne.un.s -> 0x0957f4
+  0x0957cd: ldloc.0
+  0x0957ce: ldfld 0x04000363
+  0x0957d3: ldfld 0x0400037d
+  0x0957d8: ldloc.3
+  0x0957d9: ldarg.s A_6
+  0x0957db: ldc.i4.1
+  0x0957dd: sub
+  0x0957e1: ldc.i4.0
+  0x0957e3: sub
+  0x0957e7: call 0x0a0000b9
+  0x0957ec: call 0x0a000123
+  0x0957f2: br.s -> 0x09581f
+  0x0957f4: ldloc.0
+  0x0957f5: ldfld styleSectionsList
+  0x0957fa: ldloc.2
+  0x0957fb: callvirt 0x0a0000bd
+  0x095800: ldfld 0x0400037d
+  0x095805: ldloc.3
+  0x095806: ldarg.s A_6
+  0x095808: ldc.i4.1
+  0x09580a: sub
+  0x09580e: ldc.i4.0
+  0x095810: sub
+  0x095814: call 0x0a0000b9
+  0x095819: call 0x0a000123
+  0x09581f: ldloc.0
+  0x095820: ldfld styleSectionsList
+  0x095825: ldloc.2
+  0x095826: callvirt 0x0a0000bd
+  0x09582b: ldfld 0x0400037e
+  0x095830: ldloc.3
+  0x095832: ldc.i4 255
+  0x095837: bne.un.s -> 0x095860
+  0x095839: ldloc.0
+  0x09583a: ldfld 0x04000363
+  0x09583f: ldfld 0x0400037e
+  0x095844: ldloc.3
+  0x095845: ldarg.s A_7
+  0x095847: ldc.i4.1
+  0x095849: sub
+  0x09584d: ldc.i4.0
+  0x09584f: sub
+  0x095853: call 0x0a0000b9
+  0x095858: call 0x0a000123
+  0x09585e: br.s -> 0x09588b
+  0x095860: ldloc.0
+  0x095861: ldfld styleSectionsList
+  0x095866: ldloc.2
+  0x095867: callvirt 0x0a0000bd
+  0x09586c: ldfld 0x0400037e
+  0x095871: ldloc.3
+  0x095872: ldarg.s A_7
+  0x095874: ldc.i4.1
+  0x095876: sub
+  0x09587a: ldc.i4.0
+  0x09587c: sub
+  0x095880: call 0x0a0000b9
+  0x095885: call 0x0a000123
+  0x09588b: ret
+  --------------------------------------------------
+  0x09588c: stloc.s V_48
+  0x09588e: ldloc.2
+  0x095890: blt.un.s -> 0x095892
+  0x095894: stloc.2
+  0x095897: ldloc.s V_2
+  0x095899: ldc.i4.0
+  0x09589a: callvirt 0x06000cf2
+  0x09589f: stloc.0
+  0x0958a0: ldarg.0
+  0x0958a1: ldloc.0
+  0x0958a2: ldarg.0
+  0x0958a3: callvirt 0x06000a62
+  0x0958a8: callvirt 0x0600074b
+  0x0958ad: ldarg.0
+  0x0958ae: ldloc.0
+  0x0958af: callvirt 0x06000c59
+  0x0958b4: ldarg.0
+  0x0958b5: ldloc.0
+  0x0958b6: callvirt 0x06000c5b
+  0x0958bb: ldarg.0
+  0x0958bc: ldloc.0
+  0x0958bd: callvirt 0x06000c5a
+  0x0958c2: ldarg.0
+  0x0958c3: ldc.i4.0
+  0x0958c4: callvirt 0x06000d9c
+  0x0958c9: callvirt 0x06000c66
+  0x0958ce: ret
+  --------------------------------------------------
+  0x0958d0: stloc.s V_48
+  0x0958d2: ldloc.2
+  0x0958d4: blt.un.s -> 0x0958d6
+  0x0958d8: stloc.2
+  0x0958db: ldloc.s V_2
+  0x0958dd: ldc.i4.1
+  0x0958de: callvirt 0x06000cf2
+  0x0958e3: stloc.0
+  0x0958e4: ldarg.0
+  0x0958e5: ldloc.0
+  0x0958e6: ldarg.0
+  0x0958e7: callvirt 0x06000a66
+  0x0958ec: callvirt 0x0600074b
+  0x0958f1: ldarg.0
+  0x0958f2: ldloc.0
+  0x0958f3: callvirt 0x06000c59
+  0x0958f8: ldarg.0
+  0x0958f9: ldloc.0
+  0x0958fa: callvirt 0x06000c5b
+  0x0958ff: ldarg.0
+  0x095900: ldloc.0
+  0x095901: callvirt 0x06000c5a
+  0x095906: ldarg.0
+  0x095907: ldc.i4.1
+  0x095908: callvirt 0x06000d9c
+  0x09590d: callvirt 0x06000c66
+  0x095912: ret
+  --------------------------------------------------
+  0x095914: stloc.s V_48
+  0x095916: ldloc.2
+  0x095918: blt.un.s -> 0x09591a
+  0x09591c: stloc.2
+  0x09591f: ldloc.s V_2
+  0x095921: ldc.i4.2
+  0x095922: callvirt 0x06000cf2
+  0x095927: stloc.0
+  0x095928: ldarg.0
+  0x095929: ldloc.0
+  0x09592a: ldarg.0
+  0x09592b: callvirt 0x06000a6a
+  0x095930: callvirt 0x0600074b
+  0x095935: ldarg.0
+  0x095936: ldloc.0
+  0x095937: callvirt 0x06000c59
+  0x09593c: ldarg.0
+  0x09593d: ldloc.0
+  0x09593e: callvirt 0x06000c5b
+  0x095943: ldarg.0
+  0x095944: ldloc.0
+  0x095945: callvirt 0x06000c5a
+  0x09594a: ldarg.0
+  0x09594b: ldc.i4.2
+  0x09594c: callvirt 0x06000d9c
+  0x095951: callvirt 0x06000c66
+  0x095956: ret
+  --------------------------------------------------
+  0x095958: stloc.s V_48
+  0x09595a: ldloc.2
+  0x09595c: blt.un.s -> 0x09595e
+  0x095960: stloc.2
+  0x095963: ldloc.s V_2
+  0x095965: ldc.i4.3
+  0x095966: callvirt 0x06000cf2
+  0x09596b: stloc.0
+  0x09596c: ldarg.0
+  0x09596d: ldloc.0
+  0x09596e: ldarg.0
+  0x09596f: callvirt 0x06000a6e
+  0x095974: callvirt 0x0600074b
+  0x095979: ldarg.0
+  0x09597a: ldloc.0
+  0x09597b: callvirt 0x06000c59
+  0x095980: ldarg.0
+  0x095981: ldloc.0
+  0x095982: callvirt 0x06000c5b
+  0x095987: ldarg.0
+  0x095988: ldloc.0
+  0x095989: callvirt 0x06000c5a
+  0x09598e: ldarg.0
+  0x09598f: ldc.i4.3
+  0x095990: callvirt 0x06000d9c
+  0x095995: callvirt 0x06000c66
+  0x09599a: ret
+  --------------------------------------------------
+  0x09599c: stloc.s V_48
+  0x09599e: ldloc.2
+  0x0959a0: blt.un.s -> 0x0959a2
+  0x0959a4: stloc.2
+  0x0959a7: ldloc.s V_2
+  0x0959a9: ldc.i4.4
+  0x0959aa: callvirt 0x06000cf2
+  0x0959af: stloc.0
+  0x0959b0: ldarg.0
+  0x0959b1: ldloc.0
+  0x0959b2: ldarg.0
+  0x0959b3: callvirt 0x06000a72
+  0x0959b8: callvirt 0x0600074b
+  0x0959bd: ldarg.0
+  0x0959be: ldloc.0
+  0x0959bf: callvirt 0x06000c59
+  0x0959c4: ldarg.0
+  0x0959c5: ldloc.0
+  0x0959c6: callvirt 0x06000c5b
+  0x0959cb: ldarg.0
+  0x0959cc: ldloc.0
+  0x0959cd: callvirt 0x06000c5a
+  0x0959d2: ldarg.0
+  0x0959d3: ldc.i4.4
+  0x0959d4: callvirt 0x06000d9c
+  0x0959d9: callvirt 0x06000c66
+  0x0959de: ret
+  --------------------------------------------------
+  0x0959e0: stloc.s V_48
+  0x0959e2: ldloc.2
+  0x0959e4: blt.un.s -> 0x0959e6
+  0x0959e8: stloc.2
+  0x0959eb: ldloc.s V_2
+  0x0959ed: ldc.i4.5
+  0x0959ee: callvirt 0x06000cf2
+  0x0959f3: stloc.0
+  0x0959f4: ldarg.0
+  0x0959f5: ldloc.0
+  0x0959f6: ldarg.0
+  0x0959f7: callvirt 0x06000a76
+  0x0959fc: callvirt 0x0600074b
+  0x095a01: ldarg.0
+  0x095a02: ldloc.0
+  0x095a03: callvirt 0x06000c59
+  0x095a08: ldarg.0
+  0x095a09: ldloc.0
+  0x095a0a: callvirt 0x06000c5b
+  0x095a0f: ldarg.0
+  0x095a10: ldloc.0
+  0x095a11: callvirt 0x06000c5a
+  0x095a16: ldarg.0
+  0x095a17: ldc.i4.5
+  0x095a18: callvirt 0x06000d9c
+  0x095a1d: callvirt 0x06000c66
+  0x095a22: ret
+  --------------------------------------------------
+  0x095a24: stloc.s V_48
+  0x095a26: ldloc.2
+  0x095a28: blt.un.s -> 0x095a2a
+  0x095a2c: stloc.2
+  0x095a2f: ldloc.s V_2
+  0x095a31: ldc.i4.6
+  0x095a32: callvirt 0x06000cf2
+  0x095a37: stloc.0
+  0x095a38: ldarg.0
+  0x095a39: ldloc.0
+  0x095a3a: ldarg.0
+  0x095a3b: callvirt 0x06000a7a
+  0x095a40: callvirt 0x0600074b
+  0x095a45: ldarg.0
+  0x095a46: ldloc.0
+  0x095a47: callvirt 0x06000c59
+  0x095a4c: ldarg.0
+  0x095a4d: ldloc.0
+  0x095a4e: callvirt 0x06000c5b
+  0x095a53: ldarg.0
+  0x095a54: ldloc.0
+  0x095a55: callvirt 0x06000c5a
+  0x095a5a: ldarg.0
+  0x095a5b: ldc.i4.6
+  0x095a5c: callvirt 0x06000d9c
+  0x095a61: callvirt 0x06000c66
+  0x095a66: ret
+  --------------------------------------------------
+  0x095a68: stloc.s V_48
+  0x095a6a: ldloc.2
+  0x095a6c: blt.un.s -> 0x095a6e
+  0x095a70: stloc.2
+  0x095a73: ldloc.s V_2
+  0x095a75: ldc.i4.7
+  0x095a76: callvirt 0x06000cf2
+  0x095a7b: stloc.0
+  0x095a7c: ldarg.0
+  0x095a7d: ldloc.0
+  0x095a7e: ldarg.0
+  0x095a7f: callvirt 0x06000a7e
+  0x095a84: callvirt 0x0600074b
+  0x095a89: ldarg.0
+  0x095a8a: ldloc.0
+  0x095a8b: callvirt 0x06000c59
+  0x095a90: ldarg.0
+  0x095a91: ldloc.0
+  0x095a92: callvirt 0x06000c5b
+  0x095a97: ldarg.0
+  0x095a98: ldloc.0
+  0x095a99: callvirt 0x06000c5a
+  0x095a9e: ldarg.0
+  0x095a9f: ldc.i4.7
+  0x095aa0: callvirt 0x06000d9c
+  0x095aa5: callvirt 0x06000c66
+  0x095aaa: ret
+  --------------------------------------------------
+  0x095aac: stloc.s V_48
+  0x095aae: ldloc.2
+  0x095ab0: blt.un.s -> 0x095ab2
+  0x095ab4: stloc.2
+  0x095ab7: ldloc.s V_2
+  0x095ab9: ldc.i4.8
+  0x095aba: callvirt 0x06000cf2
+  0x095abf: stloc.0
+  0x095ac0: ldarg.0
+  0x095ac1: ldloc.0
+  0x095ac2: ldarg.0
+  0x095ac3: callvirt 0x06000a82
+  0x095ac8: callvirt 0x0600074b
+  0x095acd: ldarg.0
+  0x095ace: ldloc.0
+  0x095acf: callvirt 0x06000c59
+  0x095ad4: ldarg.0
+  0x095ad5: ldloc.0
+  0x095ad6: callvirt 0x06000c5b
+  0x095adb: ldarg.0
+  0x095adc: ldloc.0
+  0x095add: callvirt 0x06000c5a
+  0x095ae2: ldarg.0
+  0x095ae3: ldc.i4.8
+  0x095ae4: callvirt 0x06000d9c
+  0x095ae9: callvirt 0x06000c66
+  0x095aee: ret
+  --------------------------------------------------
+  0x095af0: stloc.s V_48
+  0x095af2: ldloc.2
+  0x095af4: brfalse -> 0xc095af9
+  0x095afb: ldloc.s V_2
+  0x095afd: ldc.i4.s 9
+  0x095aff: callvirt 0x06000cf2
+  0x095b04: stloc.0
+  0x095b05: ldarg.0
+  0x095b06: ldloc.0
+  0x095b07: ldarg.0
+  0x095b08: callvirt 0x06000abc
+  0x095b0d: callvirt 0x0600074b
+  0x095b12: ldarg.0
+  0x095b13: ldloc.0
+  0x095b14: callvirt 0x06000c59
+  0x095b19: ldarg.0
+  0x095b1a: ldloc.0
+  0x095b1b: callvirt 0x06000c5b
+  0x095b20: ldarg.0
+  0x095b21: ldloc.0
+  0x095b22: callvirt 0x06000c5a
+  0x095b27: ldarg.0
+  0x095b28: ldc.i4.s 9
+  0x095b2a: callvirt 0x06000d9c
+  0x095b2f: callvirt 0x06000c66
+  0x095b34: ret
+  --------------------------------------------------
+  0x095b38: stloc.s V_48
+  0x095b3a: ldloc.2
+  0x095b3c: brfalse -> 0xc095b41
+  0x095b43: ldloc.s V_2
+  0x095b45: ldc.i4.s 10
+  0x095b47: callvirt 0x06000cf2
+  0x095b4c: stloc.0
+  0x095b4d: ldarg.0
+  0x095b4e: ldloc.0
+  0x095b4f: ldarg.0
+  0x095b50: callvirt 0x06000a88
+  0x095b55: callvirt 0x0600074b
+  0x095b5a: ldarg.0
+  0x095b5b: ldloc.0
+  0x095b5c: callvirt 0x06000c59
+  0x095b61: ldarg.0
+  0x095b62: ldloc.0
+  0x095b63: callvirt 0x06000c5b
+  0x095b68: ldarg.0
+  0x095b69: ldloc.0
+  0x095b6a: callvirt 0x06000c5a
+  0x095b6f: ldarg.0
+  0x095b70: ldc.i4.s 10
+  0x095b72: callvirt 0x06000d9c
+  0x095b77: callvirt 0x06000c66
+  0x095b7c: ret
+  --------------------------------------------------
+  0x095b80: stloc.s V_48
+  0x095b82: ldloc.2
+  0x095b84: brfalse -> 0xc095b89
+  0x095b8b: ldloc.s V_2
+  0x095b8d: ldc.i4.s 11
+  0x095b8f: callvirt 0x06000cf2
+  0x095b94: stloc.0
+  0x095b95: ldarg.0
+  0x095b96: ldloc.0
+  0x095b97: ldarg.0
+  0x095b98: callvirt 0x06000a8c
+  0x095b9d: callvirt 0x0600074b
+  0x095ba2: ldarg.0
+  0x095ba3: ldloc.0
+  0x095ba4: callvirt 0x06000c59
+  0x095ba9: ldarg.0
+  0x095baa: ldloc.0
+  0x095bab: callvirt 0x06000c5b
+  0x095bb0: ldarg.0
+  0x095bb1: ldloc.0
+  0x095bb2: callvirt 0x06000c5a
+  0x095bb7: ldarg.0
+  0x095bb8: ldc.i4.s 11
+  0x095bba: callvirt 0x06000d9c
+  0x095bbf: callvirt 0x06000c66
+  0x095bc4: ret
+  --------------------------------------------------
+  0x095bc8: stloc.s V_48
+  0x095bca: ldloc.2
+  0x095bcc: brfalse -> 0xc095bd1
+  0x095bd3: ldloc.s V_2
+  0x095bd5: ldc.i4.s 12
+  0x095bd7: callvirt 0x06000cf2
+  0x095bdc: stloc.0
+  0x095bdd: ldarg.0
+  0x095bde: ldloc.0
+  0x095bdf: ldarg.0
+  0x095be0: callvirt 0x06000a90
+  0x095be5: callvirt 0x0600074b
+  0x095bea: ldarg.0
+  0x095beb: ldloc.0
+  0x095bec: callvirt 0x06000c59
+  0x095bf1: ldarg.0
+  0x095bf2: ldloc.0
+  0x095bf3: callvirt 0x06000c5b
+  0x095bf8: ldarg.0
+  0x095bf9: ldloc.0
+  0x095bfa: callvirt 0x06000c5a
+  0x095bff: ldarg.0
+  0x095c00: ldc.i4.s 12
+  0x095c02: callvirt 0x06000d9c
+  0x095c07: callvirt 0x06000c66
+  0x095c0c: ret
+  --------------------------------------------------
+  0x095c10: stloc.s V_48
+  0x095c12: ldloc.2
+  0x095c14: brfalse -> 0xc095c19
+  0x095c1b: ldloc.s V_2
+  0x095c1d: ldc.i4.s 13
+  0x095c1f: callvirt 0x06000cf2
+  0x095c24: stloc.0
+  0x095c25: ldarg.0
+  0x095c26: ldloc.0
+  0x095c27: ldarg.0
+  0x095c28: callvirt 0x06000a94
+  0x095c2d: callvirt 0x0600074b
+  0x095c32: ldarg.0
+  0x095c33: ldloc.0
+  0x095c34: callvirt 0x06000c59
+  0x095c39: ldarg.0
+  0x095c3a: ldloc.0
+  0x095c3b: callvirt 0x06000c5b
+  0x095c40: ldarg.0
+  0x095c41: ldloc.0
+  0x095c42: callvirt 0x06000c5a
+  0x095c47: ldarg.0
+  0x095c48: ldc.i4.s 13
+  0x095c4a: callvirt 0x06000d9c
+  0x095c4f: callvirt 0x06000c66
+  0x095c54: ret
+  --------------------------------------------------
+  0x095c58: stloc.s V_48
+  0x095c5a: ldloc.2
+  0x095c5c: brfalse -> 0xc095c61
+  0x095c63: ldloc.s V_2
+  0x095c65: ldc.i4.s 14
+  0x095c67: callvirt 0x06000cf2
+  0x095c6c: stloc.0
+  0x095c6d: ldarg.0
+  0x095c6e: ldloc.0
+  0x095c6f: ldarg.0
+  0x095c70: callvirt 0x06000a98
+  0x095c75: callvirt 0x0600074b
+  0x095c7a: ldarg.0
+  0x095c7b: ldloc.0
+  0x095c7c: callvirt 0x06000c59
+  0x095c81: ldarg.0
+  0x095c82: ldloc.0
+  0x095c83: callvirt 0x06000c5b
+  0x095c88: ldarg.0
+  0x095c89: ldloc.0
+  0x095c8a: callvirt 0x06000c5a
+  0x095c8f: ldarg.0
+  0x095c90: ldc.i4.s 14
+  0x095c92: callvirt 0x06000d9c
+  0x095c97: callvirt 0x06000c66
+  0x095c9c: ret
+  --------------------------------------------------
+  0x095ca0: stloc.s V_48
+  0x095ca2: ldloc.2
+  0x095ca4: brfalse -> 0xc095ca9
+  0x095cab: ldloc.s V_2
+  0x095cad: ldc.i4.s 15
+  0x095caf: callvirt 0x06000cf2
+  0x095cb4: stloc.0
+  0x095cb5: ldarg.0
+  0x095cb6: ldloc.0
+  0x095cb7: ldarg.0
+  0x095cb8: callvirt 0x06000a9c
+  0x095cbd: callvirt 0x0600074b
+  0x095cc2: ldarg.0
+  0x095cc3: ldloc.0
+  0x095cc4: callvirt 0x06000c59
+  0x095cc9: ldarg.0
+  0x095cca: ldloc.0
+  0x095ccb: callvirt 0x06000c5b
+  0x095cd0: ldarg.0
+  0x095cd1: ldloc.0
+  0x095cd2: callvirt 0x06000c5a
+  0x095cd7: ldarg.0
+  0x095cd8: ldc.i4.s 15
+  0x095cda: callvirt 0x06000d9c
+  0x095cdf: callvirt 0x06000c66
+  0x095ce4: ret
+  --------------------------------------------------
+  0x095ce9: ldarg.1
+  0x095cea: ldc.i4.2
+  0x095ced: ldarg.0
+  0x095cee: ldfld 0x0400067e
+  0x095cf3: and
+  0x095cf4: brfalse.s -> 0x095cf8
+  0x095cf6: ldc.i4.0
+  0x095cf7: ret
+  --------------------------------------------------
+  0x095cf8: ldarg.1
+  0x095cf9: ldc.i4.s 10
+  0x095cfb: bge.s -> 0x095cff
+  0x095cfd: ldc.i4.1
+  0x095cfe: ret
+  --------------------------------------------------
+  0x095cff: ldc.i4.0
+  0x095d00: ret
+  --------------------------------------------------
+  0x095d05: ldarg.0
+  0x095d06: ldarg.0
+  0x095d07: callvirt 0x060009fa
+  0x095d0c: callvirt 0x0600074b
+  0x095d11: ldc.i4.0
+  0x095d12: callvirt 0x06000c68
+  0x095d17: ret
+  --------------------------------------------------
+  0x095d18: stloc.s V_48
+  0x095d1a: ldarg.3
+  0x095d20: and
+  0x095d23: ldloc.s V_24
+  0x095d25: ldarg.2
+  0x095d27: stloc.0
+  0x095d2c: call 0x0a0003b7
+  0x095d32: ldarg.0
+  0x095d33: ldloc.0
+  0x095d34: ldloc.0
+  0x095d35: call 0x0a000024
+  0x095d3a: ldloc.2
+  0x095d3b: call 0x0a0003b8
+  0x095d42: ldarg.0
+  0x095d44: stloc.0
+  0x095d45: stloc.3
+  0x095d46: ldloc.3
+  0x095d47: ldloc.1
+  0x095d4b: bge.un.s -> 0x095d90
+  0x095d51: bgt.un -> 0x0d16c5
+  0x095d56: stloc.0
+  0x095d5b: call 0x0a0003ba
+  0x095d60: ldloc.0
+  0x095d61: sub.ovf
+  0x095d62: call 0x0a000339
+  0x095d67: ldloc.3
+  0x095d68: ldloc.1
+  0x095d6d: ble.un -> 0x-4bf6a26c
+  0x095d72: bgt.un -> 0x0d16e6
+  0x095d77: stloc.0
+  0x095d7c: call 0x0a0003bb
+  0x095d81: ldloc.0
+  0x095d82: sub.ovf
+  0x095d83: call 0x0a00033a
+  0x095d88: ldloc.3
+  0x095d89: ldloc.1
+  0x095d93: bgt.un -> 0x0d1707
+  0x095d98: stloc.0
+  0x095d9d: call 0x0a00006b
+  0x095da2: call 0x0a000339
+  0x095da7: ldloc.3
+  0x095da8: ldloc.1
+  0x095dad: bgt.un -> 0x-4bf6a22c
+  0x095db2: bgt.un -> 0x0d1726
+  0x095db7: stloc.0
+  0x095db8: ldloc.3
+  0x095db9: callvirt 0x0a00024e
+  0x095dbe: ldloc.3
+  0x095dbf: ret
+  --------------------------------------------------
+  0x095dc0: stloc.s V_48
+  0x095dc2: ldarg.3
+  0x095dc8: or
+  0x095dcb: ldloc.s V_15
+  0x095dd0: call 0x0a0000f9
+  0x095dd5: ldc.i4.1
+  0x095dd6: add.ovf
+  0x095dd7: call 0x0a000339
+  0x095de0: call 0x0a0000fa
+  0x095de5: ldc.i4.1
+  0x095de6: add.ovf
+  0x095de7: call 0x0a00033a
+  0x095df0: call 0x0a00005c
+  0x095df5: ldc.i4.3
+  0x095df6: sub.ovf
+  0x095df7: call 0x0a00029d
+  0x095e00: call 0x0a00005e
+  0x095e05: ldc.i4.3
+  0x095e06: sub.ovf
+  0x095e07: call 0x0a00033b
+  0x095e10: call 0x0a0003b7
+  0x095e19: call 0x0a00005e
+  0x095e20: call 0x0a00005e
+  0x095e25: call 0x0a000024
+  0x095e2a: ldloc.1
+  0x095e2b: call 0x0a0003b8
+  0x095e32: ldarg.0
+  0x095e34: stloc.0
+  0x095e35: stloc.2
+  0x095e36: ldloc.2
+  0x095e37: ldloc.0
+  0x095e3c: bgt.un -> 0x34095e63
+  0x095e41: ble.un -> 0x0d17b5
+  0x095e46: stloc.0
+  0x095e4b: call 0x0a0003ba
+  0x095e52: call 0x0a00005e
+  0x095e57: sub.ovf
+  0x095e58: call 0x0a000339
+  0x095e5d: ldloc.2
+  0x095e5e: ldloc.0
+  0x095e63: ble.un -> 0x34095e8a
+  0x095e68: ble.un -> 0x0d17dc
+  0x095e6d: stloc.0
+  0x095e6e: ldloc.2
+  0x095e6f: callvirt 0x0a00024e
+  0x095e74: ldloc.2
+  0x095e75: ret
+  --------------------------------------------------
+  0x095e79: ldarg.2
+  0x095e7a: callvirt 0x0a000091
+  0x095e7f: ldc.i4 1048576
+  0x095e84: bne.un.s -> 0x095eb3
+  0x095e86: ldarg.2
+  0x095e87: callvirt 0x0a000099
+  0x095e8d: ldarg.0
+  0x095e8e: callvirt 0x06000974
+  0x095e93: callvirt 0x0a00006c
+  0x095ea1: bne.un -> 0x2119301
+  0x095ea6: callvirt 0x06000e7f
+  0x095eab: br.s -> 0x095eb3
+  0x095ead: ldarg.0
+  0x095eae: callvirt 0x06000e80
+  0x095eb3: ret
+  --------------------------------------------------
+  0x095eb4: stloc.s V_48
+  0x095eb6: ldloc.2
+  0x095eb9: ldarg.1
+  0x095ebf: ldloc.s V_2
+  0x095ec3: ldc.i4.6
+  0x095ec4: ldc.i4.6
+  0x095ec5: ldarg.0
+  0x095ec6: callvirt 0x06000974
+  0x095ecb: callvirt 0x0a00005d
+  0x095ed0: stloc.1
+  0x095ed3: call 0x0a00005c
+  0x095ed8: ldc.i4.s 12
+  0x095eda: sub.ovf
+  0x095edb: ldarg.0
+  0x095edc: callvirt 0x06000974
+  0x095ee1: callvirt 0x0a00005d
+  0x095ee6: stloc.2
+  0x095ee8: ldarg.0
+  0x095ee9: call 0x0a00005e
+  0x095eee: ldc.i4.s 12
+  0x095ef0: sub.ovf
+  0x095ef1: call 0x0a0000ef
+  0x095ef6: ldloc.0
+  0x095ef7: ldarg.0
+  0x095ef8: callvirt 0x06000974
+  0x095efd: callvirt 0x0a00005d
+  0x095f02: stloc.3
+  0x095f04: ldarg.1
+  0x095f05: call 0x0a00005c
+  0x095f13: bne.un -> 0x728773
+  0x095f19: stloc.0
+  0x095f1b: callvirt 0x06000d9e
+  0x095f20: stloc.s V_4
+  0x095f22: call 0x0a00001f
+  0x095f27: ldarg.0
+  0x095f28: callvirt 0x06000974
+  0x095f2d: callvirt 0x0a000118
+  0x095f3b: bne.un -> 0x-7833565
+  0x095f42: stloc.0
+  0x095f43: stloc.s V_5
+  0x095f45: ldarg.0
+  0x095f46: callvirt 0x06000974
+  0x095f4b: callvirt 0x0a00005d
+  0x095f50: ldc.i4 255
+  0x095f55: ldc.i4.s 74
+  0x095f57: ldc.i4.5
+  0x095f58: call 0x0a0000d2
+  0x095f5d: ldc.i4 255
+  0x095f62: ldc.i4 255
+  0x095f67: ldc.i4 255
+  0x095f6c: call 0x0a0000d2
+  0x095f71: ldc.i4.2
+  0x095f76: stloc.0
+  0x095f77: stloc.s V_6
+  0x095f79: ldarg.2
+  0x095f7a: callvirt 0x0a0000f3
+  0x095f7f: ldc.i4.2
+  0x095f80: callvirt 0x0a0000f5
+  0x095f85: ldarg.2
+  0x095f86: callvirt 0x0a0000f3
+  0x095f8b: ldc.i4.5
+  0x095f8c: callvirt 0x0a0000f4
+  0x095f91: ldarg.2
+  0x095f92: callvirt 0x0a0000f3
+  0x095f97: ldloc.s V_5
+  0x095f99: ldloc.s V_4
+  0x095f9b: callvirt 0x0a0003bc
+  0x095fa0: ldarg.0
+  0x095fa2: ldarg.0
+  0x095fa3: ldc.i4.0
+  0x095fa4: ldc.i4.0
+  0x095fa5: ldarg.0
+  0x095fa6: callvirt 0x06000974
+  0x095fab: callvirt 0x0a00005d
+  0x095fb0: stloc.3
+  0x095fb2: ldarg.1
+  0x095fb3: call 0x0a00005c
+  0x095fb8: ldc.i4.1
+  0x095fb9: sub.ovf
+  0x095fba: ldarg.0
+  0x095fbb: callvirt 0x06000974
+  0x095fc0: callvirt 0x0a00005d
+  0x095fc5: stloc.0
+  0x095fc8: call 0x0a00005e
+  0x095fcd: ldc.i4.1
+  0x095fce: sub.ovf
+  0x095fcf: call 0x0a0000ef
+  0x095fd4: ldloc.2
+  0x095fd5: ldarg.0
+  0x095fd6: callvirt 0x06000974
+  0x095fdb: callvirt 0x0a00005d
+  0x095fe0: stloc.1
+  0x095fe3: call 0x0a00005c
+  0x095ff1: bne.un -> 0x728851
+  0x095ff7: stloc.0
+  0x095ff9: callvirt 0x06000d9e
+  0x095ffe: stloc.s V_7
+```
+
+## 3. Loader Binario de Chunks Korg Pa (`0x0B04A2..0x0B6500`)
+```
+  0x0b04a2: stfld nttSff2Code
+  0x0b04a9: call 0x0a000160
+  0x0b04ae: brtrue -> 0x0b040a
+  0x0b04b4: ldarg.s A_18
+  0x0b04b8: ldc.i4.0
+  0x0b04b9: ldloc.0
+  0x0b04bc: ldc.i4.5
+  0x0b04bd: callvirt 0x0a00000b
+  0x0b04c3: ret
+  --------------------------------------------------
+  0x0b04c8: ldarg.0
+  0x0b04ca: ldarg.3
+  0x0b04cf: ldarg.s A_0
+  0x0b04d4: stloc.s V_48
+  0x0b04d6: ldarg.1
+  0x0b04df: ldloc.s V_3
+  0x0b04e2: ldarg.2
+  0x0b04e5: stloc.0
+  0x0b04e6: ldarg.2
+  0x0b04e7: ldarg.2
+  0x0b04e9: ldc.i4.1
+  0x0b04ea: add.ovf
+  0x0b04ec: ldloc.0
+  0x0b04ed: stloc.1
+  0x0b04ee: ldloc.1
+  0x0b04ef: ldc.i4 128
+  0x0b04f4: and
+  0x0b04f5: ldc.i4.0
+  0x0b04f6: beq.s -> 0x0b0525
+  0x0b04f8: ldloc.1
+  0x0b04f9: ldc.i4.s 127
+  0x0b04fb: and
+  0x0b04fc: stloc.1
+  0x0b04fd: ldloc.1
+  0x0b04fe: ldc.i4 128
+  0x0b0504: stloc.1
+  0x0b0505: ldarg.1
+  0x0b0507: ldarg.2
+  0x0b050a: stloc.0
+  0x0b050b: ldarg.2
+  0x0b050c: ldarg.2
+  0x0b050e: ldc.i4.1
+  0x0b050f: add.ovf
+  0x0b0511: ldloc.0
+  0x0b0512: ldc.i4.s 127
+  0x0b0514: and
+  0x0b0516: stloc.0
+  0x0b0517: ldloc.1
+  0x0b0518: ldloc.0
+  0x0b0519: add.ovf
+  0x0b051a: stloc.1
+  0x0b051b: ldloc.0
+  0x0b051c: ldc.i4 128
+  0x0b0521: and
+  0x0b0522: ldc.i4.0
+  0x0b0523: bne.un.s -> 0x0b04fd
+  0x0b0525: ldloc.1
+  0x0b0526: stloc.2
+  0x0b0527: ldloc.2
+  0x0b0528: ret
+  --------------------------------------------------
+  0x0b052f: ldarg.2
+  0x0b0531: stloc.0
+  0x0b0534: ldloc.1
+  0x0b0536: ldarg.2
+  0x0b0539: ldarg.2
+  0x0b053b: stloc.0
+  0x0b053e: ldloc.1
+  0x0b0540: ldarg.2
+  0x0b0543: ldarg.2
+  0x0b0545: stloc.0
+  0x0b0548: ldloc.1
+  0x0b054a: ldarg.2
+  0x0b054d: ldarg.2
+  0x0b054f: stloc.0
+  0x0b0552: ldloc.1
+  0x0b0554: ldarg.2
+  0x0b0557: ldarg.2
+  0x0b0559: stloc.0
+  0x0b055c: ldloc.1
+  0x0b055e: ldarg.2
+  0x0b055f: ret
+  --------------------------------------------------
+  0x0b0560: beq.s -> 0x0b05e0
+  0x0b0563: ldloc.1
+  0x0b0565: ldarg.2
+  0x0b0566: callvirt 0x0a00047c
+  0x0b056b: ret
+  --------------------------------------------------
+  0x0b056c: beq.s -> 0x0b05ec
+  0x0b056f: ldloc.1
+  0x0b0571: ldarg.2
+  0x0b0572: callvirt 0x0a00047d
+  0x0b0577: ret
+  --------------------------------------------------
+  0x0b0578: beq.s -> 0x0b05f8
+  0x0b057b: ldloc.1
+  0x0b057d: ldarg.2
+  0x0b057e: callvirt 0x0a00047e
+  0x0b0583: ret
+  --------------------------------------------------
+  0x0b0584: beq.s -> 0x0b0604
+  0x0b0587: ldloc.1
+  0x0b0589: ldarg.2
+  0x0b058a: callvirt 0x0a00047f
+  0x0b058f: ret
+  --------------------------------------------------
+  0x0b0590: beq.s -> 0x0b0610
+  0x0b0593: ldloc.1
+  0x0b0595: ldarg.2
+  0x0b0596: callvirt 0x0a000480
+  0x0b059b: ret
+  --------------------------------------------------
+  0x0b059c: ldc.i4.8
+  0x0b059d: ldarg.0
+  0x0b059e: call 0x0a000001
+  0x0b05a3: ret
+  --------------------------------------------------
+  0x0b05a7: ldarg.2
+  0x0b05a9: stloc.0
+  0x0b05ab: blt -> 0x2d2605b0
+  0x0b05b0: stloc.0
+  0x0b05b2: ldc.i4.2
+  0x0b05b5: br.s -> 0x0b0537
+  0x0b05b8: ldarg.2
+  0x0b05ba: stloc.0
+  0x0b05bd: ldarg.2
+  0x0b05bf: stloc.0
+  0x0b05c0: ret
+  --------------------------------------------------
+  0x0b05c4: ldc.i4.8
+  0x0b05c5: ldarg.0
+  0x0b05c6: call 0x0a000001
+  0x0b05cb: ret
+  --------------------------------------------------
+  0x0b05cd: ldarg.0
+  0x0b05ce: ldarg.0
+  0x0b05cf: ldfld 0x040007f9
+  0x0b05d5: ldc.i4.3
+  0x0b05d8: br.s -> 0x0b0657
+  0x0b05db: ldloc.1
+  0x0b05dd: ldarg.2
+  0x0b05de: ldarg.0
+  0x0b05df: ldfld 0x040007f9
+  0x0b05e4: ret
+  --------------------------------------------------
+  0x0b05e9: ldarg.0
+  0x0b05ea: ldarg.0
+  0x0b05eb: ldfld 0x040007fa
+  0x0b05f1: ldc.i4.4
+  0x0b05f4: br.s -> 0x0b0673
+  0x0b05f7: ldloc.1
+  0x0b05f9: ldarg.2
+  0x0b05fa: ldarg.0
+  0x0b05fb: ldfld 0x040007fa
+  0x0b0600: ret
+  --------------------------------------------------
+  0x0b0605: ldarg.0
+  0x0b0606: ldarg.0
+  0x0b0607: ldfld 0x040007fb
+  0x0b060d: ldc.i4.5
+  0x0b0610: br.s -> 0x0b068f
+  0x0b0613: ldloc.1
+  0x0b0615: ldarg.2
+  0x0b0616: ldarg.0
+  0x0b0617: ldfld 0x040007fb
+  0x0b061c: ret
+  --------------------------------------------------
+  0x0b0621: ldarg.0
+  0x0b0622: ldarg.0
+  0x0b0623: ldfld 0x040007fc
+  0x0b0629: ldc.i4.6
+  0x0b062c: br.s -> 0x0b06ab
+  0x0b062f: ldloc.1
+  0x0b0631: ldarg.2
+  0x0b0632: ldarg.0
+  0x0b0633: ldfld 0x040007fc
+  0x0b0638: ret
+  --------------------------------------------------
+  0x0b063d: ldarg.0
+  0x0b063e: ldarg.0
+  0x0b063f: ldfld 0x040007fd
+  0x0b0645: ldc.i4.7
+  0x0b0648: br.s -> 0x0b06c7
+  0x0b064b: ldloc.1
+  0x0b064d: ldarg.2
+  0x0b064e: ldarg.0
+  0x0b064f: ldfld 0x040007fd
+  0x0b0654: ret
+  --------------------------------------------------
+  0x0b0659: ldarg.0
+  0x0b065a: ldarg.0
+  0x0b065b: ldfld 0x040007fe
+  0x0b0661: ldc.i4.8
+  0x0b0664: br.s -> 0x0b06e3
+  0x0b0667: ldloc.1
+  0x0b0669: ldarg.2
+  0x0b066a: ldarg.0
+  0x0b066b: ldfld 0x040007fe
+  0x0b0670: ret
+  --------------------------------------------------
+  0x0b0675: ldarg.0
+  0x0b0676: ldarg.0
+  0x0b0677: ldfld 0x040007ff
+  0x0b067d: ldc.i4.s 0
+  0x0b0680: br.s -> 0x0b06ff
+  0x0b0683: ldloc.1
+  0x0b0685: ldarg.2
+  0x0b0686: ldarg.0
+  0x0b0687: ldfld 0x040007ff
+  0x0b068c: ret
+  --------------------------------------------------
+  0x0b0691: ldarg.0
+  0x0b0692: ldarg.0
+  0x0b0693: ldfld 0x04000800
+  0x0b0699: ldc.i4 2099970048
+  0x0b069f: ldloc.2
+  0x0b06a1: ldarg.2
+  0x0b06a2: ldarg.0
+  0x0b06a3: ldfld 0x04000800
+  0x0b06a8: ret
+  --------------------------------------------------
+  0x0b06ad: ldarg.0
+  0x0b06ae: ldarg.0
+  0x0b06af: ldfld 0x04000801
+  0x0b06b8: br.s -> 0x0b0737
+  0x0b06bb: ldloc.2
+  0x0b06bd: ldarg.2
+  0x0b06be: ldarg.0
+  0x0b06bf: ldfld 0x04000801
+  0x0b06c4: ret
+  --------------------------------------------------
+  0x0b06c9: ldarg.0
+  0x0b06ca: ldarg.0
+  0x0b06cb: ldfld 0x04000802
+  0x0b06d4: br.s -> 0x0b0753
+  0x0b06d6: ldarg.0
+  0x0b06d7: ldloc.2
+  0x0b06d9: ldarg.2
+  0x0b06da: ldarg.0
+  0x0b06db: ldfld 0x04000802
+  0x0b06e0: ret
+  --------------------------------------------------
+  0x0b06e5: ldarg.0
+  0x0b06e6: ldarg.0
+  0x0b06e7: ldfld 0x04000803
+  0x0b06f0: br.s -> 0x0b076f
+  0x0b06f2: ldarg.1
+  0x0b06f3: ldloc.2
+  0x0b06f5: ldarg.2
+  0x0b06f6: ldarg.0
+  0x0b06f7: ldfld 0x04000803
+  0x0b06fc: ret
+  --------------------------------------------------
+  0x0b0701: ldarg.0
+  0x0b0702: ldarg.0
+  0x0b0703: ldfld 0x04000804
+  0x0b070c: br.s -> 0x0b078b
+  0x0b070e: ldarg.2
+  0x0b070f: ldloc.2
+  0x0b0711: ldarg.2
+  0x0b0712: ldarg.0
+  0x0b0713: ldfld 0x04000804
+  0x0b0718: ret
+  --------------------------------------------------
+  0x0b071d: ldarg.0
+  0x0b071e: ldarg.0
+  0x0b071f: ldfld 0x04000805
+  0x0b0728: br.s -> 0x0b07a7
+  0x0b072a: ldarg.3
+  0x0b072b: ldloc.2
+  0x0b072d: ldarg.2
+  0x0b072e: ldarg.0
+  0x0b072f: ldfld 0x04000805
+  0x0b0734: ret
+  --------------------------------------------------
+  0x0b0739: ldarg.0
+  0x0b073a: ldarg.0
+  0x0b073b: ldfld 0x04000806
+  0x0b0744: br.s -> 0x0b07c3
+  0x0b0746: ldloc.0
+  0x0b0747: ldloc.2
+  0x0b0749: ldarg.2
+  0x0b074a: ldarg.0
+  0x0b074b: ldfld 0x04000806
+  0x0b0750: ret
+  --------------------------------------------------
+  0x0b0755: ldarg.0
+  0x0b0756: ldarg.0
+  0x0b0757: ldfld 0x04000807
+  0x0b0760: br.s -> 0x0b07df
+  0x0b0762: ldloc.1
+  0x0b0763: ldloc.2
+  0x0b0765: ldarg.2
+  0x0b0766: ldarg.0
+  0x0b0767: ldfld 0x04000807
+  0x0b076c: ret
+  --------------------------------------------------
+  0x0b0771: ldarg.0
+  0x0b0772: ldarg.0
+  0x0b0773: ldfld 0x04000808
+  0x0b077c: br.s -> 0x0b07fb
+  0x0b077e: ldloc.2
+  0x0b077f: ldloc.2
+  0x0b0781: ldarg.2
+  0x0b0782: ldarg.0
+  0x0b0783: ldfld 0x04000808
+  0x0b0788: ret
+  --------------------------------------------------
+  0x0b078d: ldarg.0
+  0x0b078e: ldarg.0
+  0x0b078f: ldfld 0x04000809
+  0x0b0798: br.s -> 0x0b0817
+  0x0b079a: ldloc.3
+  0x0b079b: ldloc.2
+  0x0b079d: ldarg.2
+  0x0b079e: ldarg.0
+  0x0b079f: ldfld 0x04000809
+  0x0b07a4: ret
+  --------------------------------------------------
+  0x0b07a9: ldarg.0
+  0x0b07aa: ldarg.0
+  0x0b07ab: ldfld 0x0400080a
+  0x0b07b1: ret
+  --------------------------------------------------
+  0x0b07b4: br.s -> 0x0b0833
+  0x0b07b6: stloc.0
+  0x0b07b7: ldloc.2
+  0x0b07b9: ldarg.2
+  0x0b07ba: ldarg.0
+  0x0b07bb: ldfld 0x0400080a
+  0x0b07c0: ret
+  --------------------------------------------------
+  0x0b07c5: ldarg.0
+  0x0b07c6: ldarg.0
+  0x0b07c7: ldfld 0x0400080b
+  0x0b07cd: br.s -> 0x0b07cf
+  0x0b07d0: br.s -> 0x0b084f
+  0x0b07d2: stloc.1
+  0x0b07d3: ldloc.2
+  0x0b07d5: ldarg.2
+  0x0b07d6: ldarg.0
+  0x0b07d7: ldfld 0x0400080b
+  0x0b07dc: ret
+  --------------------------------------------------
+  0x0b07e1: ldarg.1
+  0x0b07e2: ldarg.0
+  0x0b07e3: ldfld 0x040007f9
+  0x0b07e8: bne.un.s -> 0x0b07eb
+  0x0b07ea: ret
+  --------------------------------------------------
+  0x0b07eb: ldarg.1
+  0x0b07ec: brfalse.s -> 0x0b07f9
+  0x0b07ee: ldstr 'Property can only be set to Nothing'
+  0x0b07f5: ldarg.2
+  0x0b07f7: stloc.0
+  0x0b07f9: ldarg.0
+  0x0b07fa: ldarg.0
+  0x0b07fd: ldloc.1
+  0x0b07ff: ldarg.2
+  0x0b0801: brfalse.s -> 0x0b0803
+  0x0b0804: br.s -> 0x0b0830
+  0x0b0809: ldarg.1
+  0x0b080a: ldarg.0
+  0x0b080b: ldfld 0x040007fa
+  0x0b0810: bne.un.s -> 0x0b0813
+  0x0b0812: ret
+  --------------------------------------------------
+  0x0b0813: ldarg.1
+  0x0b0814: brfalse.s -> 0x0b0821
+  0x0b0816: ldstr 'Property can only be set to Nothing'
+  0x0b081d: ldarg.2
+  0x0b081f: stloc.0
+  0x0b0821: ldarg.0
+  0x0b0822: ldarg.0
+  0x0b0825: ldloc.1
+  0x0b0827: ldarg.2
+  0x0b0829: brtrue.s -> 0x0b082b
+  0x0b082c: br.s -> 0x0b0858
+  0x0b0831: ldarg.1
+  0x0b0832: ldarg.0
+  0x0b0833: ldfld 0x040007fb
+  0x0b0838: bne.un.s -> 0x0b083b
+  0x0b083a: ret
+  --------------------------------------------------
+  0x0b083b: ldarg.1
+  0x0b083c: brfalse.s -> 0x0b0849
+  0x0b083e: ldstr 'Property can only be set to Nothing'
+  0x0b0845: ldarg.2
+  0x0b0847: stloc.0
+  0x0b0849: ldarg.0
+  0x0b084a: ldarg.0
+  0x0b084d: ldloc.1
+  0x0b084f: ldarg.2
+  0x0b0851: beq.s -> 0x0b0853
+  0x0b0854: br.s -> 0x0b0880
+  0x0b0859: ldarg.1
+  0x0b085a: ldarg.0
+  0x0b085b: ldfld 0x040007fc
+  0x0b0860: bne.un.s -> 0x0b0863
+  0x0b0862: ret
+  --------------------------------------------------
+  0x0b0863: ldarg.1
+  0x0b0864: brfalse.s -> 0x0b0871
+  0x0b0866: ldstr 'Property can only be set to Nothing'
+  0x0b086d: ldarg.2
+  0x0b086f: stloc.0
+  0x0b0871: ldarg.0
+  0x0b0872: ldarg.0
+  0x0b0875: ldloc.1
+  0x0b0877: ldarg.2
+  0x0b0879: bge.s -> 0x0b087b
+  0x0b087c: br.s -> 0x0b08a8
+  0x0b0881: ldarg.1
+  0x0b0882: ldarg.0
+  0x0b0883: ldfld 0x040007fd
+  0x0b0888: bne.un.s -> 0x0b088b
+  0x0b088a: ret
+  --------------------------------------------------
+  0x0b088b: ldarg.1
+  0x0b088c: brfalse.s -> 0x0b0899
+  0x0b088e: ldstr 'Property can only be set to Nothing'
+  0x0b0895: ldarg.2
+  0x0b0897: stloc.0
+  0x0b0899: ldarg.0
+  0x0b089a: ldarg.0
+  0x0b089d: ldloc.1
+  0x0b089f: ldarg.2
+  0x0b08a1: bgt.s -> 0x0b08a3
+  0x0b08a4: br.s -> 0x0b08d0
+  0x0b08a9: ldarg.1
+  0x0b08aa: ldarg.0
+  0x0b08ab: ldfld 0x040007fe
+  0x0b08b0: bne.un.s -> 0x0b08b3
+  0x0b08b2: ret
+  --------------------------------------------------
+  0x0b08b3: ldarg.1
+  0x0b08b4: brfalse.s -> 0x0b08c1
+  0x0b08b6: ldstr 'Property can only be set to Nothing'
+  0x0b08bd: ldarg.2
+  0x0b08bf: stloc.0
+  0x0b08c1: ldarg.0
+  0x0b08c2: ldarg.0
+  0x0b08c5: ldloc.1
+  0x0b08c7: ldarg.2
+  0x0b08c9: ble.s -> 0x0b08cb
+  0x0b08cc: br.s -> 0x0b08f8
+  0x0b08d1: ldarg.1
+  0x0b08d2: ldarg.0
+  0x0b08d3: ldfld 0x040007ff
+  0x0b08d8: bne.un.s -> 0x0b08db
+  0x0b08da: ret
+  --------------------------------------------------
+  0x0b08db: ldarg.1
+  0x0b08dc: brfalse.s -> 0x0b08e9
+  0x0b08de: ldstr 'Property can only be set to Nothing'
+  0x0b08e5: ldarg.2
+  0x0b08e7: stloc.0
+  0x0b08e9: ldarg.0
+  0x0b08ea: ldarg.0
+  0x0b08ed: ldloc.1
+  0x0b08ef: ldarg.2
+  0x0b08f1: blt.s -> 0x0b08f3
+  0x0b08f4: br.s -> 0x0b0920
+  0x0b08f9: ldarg.1
+  0x0b08fa: ldarg.0
+  0x0b08fb: ldfld 0x04000800
+  0x0b0900: bne.un.s -> 0x0b0903
+  0x0b0902: ret
+  --------------------------------------------------
+  0x0b0903: ldarg.1
+  0x0b0904: brfalse.s -> 0x0b0911
+  0x0b0906: ldstr 'Property can only be set to Nothing'
+  0x0b090d: ldarg.2
+  0x0b090f: stloc.0
+  0x0b0911: ldarg.0
+  0x0b0912: ldarg.0
+  0x0b0915: ldloc.2
+  0x0b0917: ldarg.2
+  0x0b0919: bne.un.s -> 0x0b091b
+  0x0b091c: br.s -> 0x0b0948
+  0x0b0921: ldarg.1
+  0x0b0922: ldarg.0
+  0x0b0923: ldfld 0x04000801
+  0x0b0928: bne.un.s -> 0x0b092b
+  0x0b092a: ret
+  --------------------------------------------------
+  0x0b092b: ldarg.1
+  0x0b092c: brfalse.s -> 0x0b0939
+  0x0b092e: ldstr 'Property can only be set to Nothing'
+  0x0b0935: ldarg.2
+  0x0b0937: stloc.0
+  0x0b0939: ldarg.0
+  0x0b093a: ldarg.0
+  0x0b093d: ldloc.2
+  0x0b093f: ldarg.2
+  0x0b0941: bge.un.s -> 0x0b0943
+  0x0b0944: br.s -> 0x0b0970
+  0x0b0949: ldarg.1
+  0x0b094a: ldarg.0
+  0x0b094b: ldfld 0x04000802
+  0x0b0950: bne.un.s -> 0x0b0953
+  0x0b0952: ret
+  --------------------------------------------------
+  0x0b0953: ldarg.1
+  0x0b0954: brfalse.s -> 0x0b0961
+  0x0b0956: ldstr 'Property can only be set to Nothing'
+  0x0b095d: ldarg.2
+  0x0b095f: stloc.0
+  0x0b0961: ldarg.0
+  0x0b0962: ldarg.0
+  0x0b0964: ldarg.0
+  0x0b0965: ldloc.2
+  0x0b0967: ldarg.2
+  0x0b0969: bgt.un.s -> 0x0b096b
+  0x0b096c: br.s -> 0x0b0998
+  0x0b0971: ldarg.1
+  0x0b0972: ldarg.0
+  0x0b0973: ldfld 0x04000803
+  0x0b0978: bne.un.s -> 0x0b097b
+  0x0b097a: ret
+  --------------------------------------------------
+  0x0b097b: ldarg.1
+  0x0b097c: brfalse.s -> 0x0b0989
+  0x0b097e: ldstr 'Property can only be set to Nothing'
+  0x0b0985: ldarg.2
+  0x0b0987: stloc.0
+  0x0b0989: ldarg.0
+  0x0b098a: ldarg.0
+  0x0b098c: ldarg.1
+  0x0b098d: ldloc.2
+  0x0b098f: ldarg.2
+  0x0b0991: ble.un.s -> 0x0b0993
+  0x0b0994: br.s -> 0x0b09c0
+  0x0b0999: ldarg.1
+  0x0b099a: ldarg.0
+  0x0b099b: ldfld 0x04000804
+  0x0b09a0: bne.un.s -> 0x0b09a3
+  0x0b09a2: ret
+  --------------------------------------------------
+  0x0b09a3: ldarg.1
+  0x0b09a4: brfalse.s -> 0x0b09b1
+  0x0b09a6: ldstr 'Property can only be set to Nothing'
+  0x0b09ad: ldarg.2
+  0x0b09af: stloc.0
+  0x0b09b1: ldarg.0
+  0x0b09b2: ldarg.0
+  0x0b09b4: ldarg.2
+  0x0b09b5: ldloc.2
+  0x0b09b7: ldarg.2
+  0x0b09b9: blt.un.s -> 0x0b09bb
+  0x0b09bc: br.s -> 0x0b09e8
+  0x0b09c1: ldarg.1
+  0x0b09c2: ldarg.0
+  0x0b09c3: ldfld 0x04000805
+  0x0b09c8: bne.un.s -> 0x0b09cb
+  0x0b09ca: ret
+  --------------------------------------------------
+  0x0b09cb: ldarg.1
+  0x0b09cc: brfalse.s -> 0x0b09d9
+  0x0b09ce: ldstr 'Property can only be set to Nothing'
+  0x0b09d5: ldarg.2
+  0x0b09d7: stloc.0
+  0x0b09d9: ldarg.0
+  0x0b09da: ldarg.0
+  0x0b09dc: ldarg.3
+  0x0b09dd: ldloc.2
+  0x0b09df: ldarg.2
+  0x0b09e1: br -> 0x2a3609e6
+  0x0b09e9: ldarg.1
+  0x0b09ea: ldarg.0
+  0x0b09eb: ldfld 0x04000806
+  0x0b09f0: bne.un.s -> 0x0b09f3
+  0x0b09f2: ret
+  --------------------------------------------------
+  0x0b09f3: ldarg.1
+  0x0b09f4: brfalse.s -> 0x0b0a01
+  0x0b09f6: ldstr 'Property can only be set to Nothing'
+  0x0b09fd: ldarg.2
+  0x0b09ff: stloc.0
+  0x0b0a01: ldarg.0
+  0x0b0a02: ldarg.0
+  0x0b0a04: ldloc.0
+  0x0b0a05: ldloc.2
+  0x0b0a07: ldarg.2
+  0x0b0a09: brfalse -> 0x2a360a0e
+  0x0b0a11: ldarg.1
+  0x0b0a12: ldarg.0
+  0x0b0a13: ldfld 0x04000807
+  0x0b0a18: bne.un.s -> 0x0b0a1b
+  0x0b0a1a: ret
+  --------------------------------------------------
+  0x0b0a1b: ldarg.1
+  0x0b0a1c: brfalse.s -> 0x0b0a29
+  0x0b0a1e: ldstr 'Property can only be set to Nothing'
+  0x0b0a25: ldarg.2
+  0x0b0a27: stloc.0
+  0x0b0a29: ldarg.0
+  0x0b0a2a: ldarg.0
+  0x0b0a2c: ldloc.1
+  0x0b0a2d: ldloc.2
+  0x0b0a2f: ldarg.2
+  0x0b0a31: brtrue -> 0x2a360a36
+  0x0b0a39: ldarg.1
+  0x0b0a3a: ldarg.0
+  0x0b0a3b: ldfld 0x04000808
+  0x0b0a40: bne.un.s -> 0x0b0a43
+  0x0b0a42: ret
+  --------------------------------------------------
+  0x0b0a43: ldarg.1
+  0x0b0a44: brfalse.s -> 0x0b0a51
+  0x0b0a46: ldstr 'Property can only be set to Nothing'
+  0x0b0a4d: ldarg.2
+  0x0b0a4f: stloc.0
+  0x0b0a51: ldarg.0
+  0x0b0a52: ldarg.0
+  0x0b0a54: ldloc.2
+  0x0b0a55: ldloc.2
+  0x0b0a57: ldarg.2
+  0x0b0a59: beq -> 0x2a360a5e
+  0x0b0a61: ldarg.1
+  0x0b0a62: ldarg.0
+  0x0b0a63: ldfld 0x04000809
+  0x0b0a68: bne.un.s -> 0x0b0a6b
+  0x0b0a6a: ret
+  --------------------------------------------------
+  0x0b0a6b: ldarg.1
+  0x0b0a6c: brfalse.s -> 0x0b0a79
+  0x0b0a6e: ldstr 'Property can only be set to Nothing'
+  0x0b0a75: ldarg.2
+  0x0b0a77: stloc.0
+  0x0b0a79: ldarg.0
+  0x0b0a7a: ldarg.0
+  0x0b0a7c: ldloc.3
+  0x0b0a7d: ldloc.2
+  0x0b0a7f: ldarg.2
+  0x0b0a81: bge -> 0x2a360a86
+  0x0b0a89: ldarg.1
+  0x0b0a8a: ldarg.0
+  0x0b0a8b: ldfld 0x0400080a
+  0x0b0a90: bne.un.s -> 0x0b0a93
+  0x0b0a92: ret
+  --------------------------------------------------
+  0x0b0a93: ldarg.1
+  0x0b0a94: brfalse.s -> 0x0b0aa1
+  0x0b0a96: ldstr 'Property can only be set to Nothing'
+  0x0b0a9d: ldarg.2
+  0x0b0a9f: stloc.0
+  0x0b0aa1: ldarg.0
+  0x0b0aa2: ldarg.0
+  0x0b0aa4: stloc.0
+  0x0b0aa5: ldloc.2
+  0x0b0aa7: ldarg.2
+  0x0b0aa9: bgt -> 0x2a360aae
+  0x0b0ab1: ldarg.1
+  0x0b0ab2: ldarg.0
+  0x0b0ab3: ldfld 0x0400080b
+  0x0b0ab8: bne.un.s -> 0x0b0abb
+  0x0b0aba: ret
+  --------------------------------------------------
+  0x0b0abb: ldarg.1
+  0x0b0abc: brfalse.s -> 0x0b0ac9
+  0x0b0abe: ldstr 'Property can only be set to Nothing'
+  0x0b0ac5: ldarg.2
+  0x0b0ac7: stloc.0
+  0x0b0ac9: ldarg.0
+  0x0b0aca: ldarg.0
+  0x0b0acc: stloc.1
+  0x0b0acd: ldloc.2
+  0x0b0acf: ldarg.2
+  0x0b0ad1: ble -> 0x2a360ad6
+  0x0b0ad8: ldc.i4.5
+  0x0b0ad9: bgt.s -> 0x0b0adf
+  0x0b0ae3: ldloc.s V_2
+  0x0b0ae6: bne.un -> 0x2c260aeb
+  0x0b0aeb: ldloc.s V_15
+  0x0b0aef: ldc.i4.0
+  0x0b0af0: bne.un -> 0x6f260af5
+  0x0b0af6: ldarg.2
+  0x0b0af8: stloc.0
+  0x0b0af9: brtrue.s -> 0x0b0afd
+  0x0b0afb: ldarg.0
+  0x0b0afc: ret
+  --------------------------------------------------
+  0x0b0afe: stloc.2
+  0x0b0aff: ldloc.2
+  0x0b0b01: ldarg.2
+  0x0b0b02: brfalse.s -> 0x0b0b30
+  0x0b0b05: stloc.2
+  0x0b0b06: ldloc.2
+  0x0b0b08: ldarg.2
+  0x0b0b0a: bne.un -> 0x28260b0f
+  0x0b0b12: stloc.0
+  0x0b0b13: callvirt 0x0a000486
+  0x0b0b18: brfalse.s -> 0x0b0b3a
+  0x0b0b1a: ldstr 'WinForms_RecursiveFormCreate'
+  0x0b0b1f: ldc.i4.0
+  0x0b0b25: call 0x0a000487
+  0x0b0b2c: ldarg.2
+  0x0b0b2e: stloc.0
+  0x0b0b32: ldarg.0
+  0x0b0b34: stloc.0
+  0x0b0b36: stloc.2
+  0x0b0b37: ldloc.2
+  0x0b0b39: ldarg.2
+  0x0b0b3b: stloc.2
+  0x0b0b3c: ldloc.2
+  0x0b0b3e: ldarg.2
+  0x0b0b40: bne.un -> 0x28260b45
+  0x0b0b48: stloc.0
+  0x0b0b4a: callvirt 0x0a000315
+  0x0b0b50: blt -> 0xa360b55
+  0x0b0b58: br.s -> 0x0b0b5b
+  0x0b0b5d: brtrue.s -> 0x0b0b63
+  0x0b0b60: ldc.i4.0
+  0x0b0b61: br.s -> 0x0b0b79
+  0x0b0b64: stloc.1
+  0x0b0b65: call 0x0a000086
+  0x0b0b6a: ldloc.1
+  0x0b0b6b: callvirt 0x0a000489
+  0x0b0b73: ldc.i4.0
+  0x0b0b76: ldc.i4.0
+  0x0b0b78: ldarg.1
+  0x0b0b7a: ldloc.s V_38
+  0x0b0b7c: ldstr 'WinForms_SeeInnerException'
+  0x0b0b81: ldc.i4.1
+  0x0b0b87: stloc.2
+  0x0b0b88: ldloc.2
+  0x0b0b89: ldc.i4.0
+  0x0b0b8a: ldloc.1
+  0x0b0b8b: callvirt 0x0a000489
+  0x0b0b90: callvirt 0x0a0001fa
+  0x0b0b9a: ldloc.2
+  0x0b0b9b: call 0x0a000487
+  0x0b0ba0: stloc.3
+  0x0b0ba1: ldloc.3
+  0x0b0ba2: ldloc.1
+  0x0b0ba3: callvirt 0x0a000489
+  0x0b0baa: ldarg.2
+  0x0b0bac: stloc.0
+  0x0b0baf: stloc.2
+  0x0b0bb0: ldloc.2
+  0x0b0bb2: ldarg.2
+  0x0b0bb4: bne.un -> 0x28260bb9
+  0x0b0bbc: stloc.0
+  0x0b0bbd: callvirt 0x0a00048b
+  0x0b0bc3: ldloc.0
+  0x0b0bc4: ret
+  --------------------------------------------------
+  0x0b0bc9: ldc.i4.6
+  0x0b0bd0: ldloc.2
+  0x0b0bd3: bne.un.s -> 0x0b0c48
+  0x0b0bd8: ldarg.0
+  0x0b0bdc: and
+  0x0b0bdf: ldc.i4.m1
+  0x0b0be4: stloc.s V_48
+  0x0b0be6: ldarg.0
+  0x0b0be8: ldc.i4.6
+  0x0b0bef: ldloc.s V_3
+  0x0b0bf2: ldc.i4.0
+  0x0b0bf3: bne.un -> 0x6f260bf8
+  0x0b0bf9: ldarg.2
+  0x0b0bfb: stloc.0
+  0x0b0bfc: ldarg.1
+  0x0b0c00: ldc.i4.m1
+  0x0b0c01: bne.un -> 0x6260c06
+  0x0b0c07: bne.un -> 0x2a260c0c
+  0x0b0c0c: ble.un.s -> 0x0b0c10
+  0x0b0c0e: ldarg.1
+  0x0b0c0f: call 0x0a000107
+  0x0b0c14: call 0x0a00048d
+  0x0b0c19: ret
+  --------------------------------------------------
+  0x0b0c1c: ldc.i4.8
+  0x0b0c1d: ldarg.0
+  0x0b0c1e: call 0x0a00048e
+  0x0b0c23: ret
+  --------------------------------------------------
+  0x0b0c24: beq.s -> 0x0b0bf6
+  0x0b0c26: bge -> 0x280d0c2c
+  0x0b0c2e: stloc.0
+  0x0b0c2f: ret
+  --------------------------------------------------
+  0x0b0c30: ldc.i4.8
+  0x0b0c31: ldarg.0
+  0x0b0c32: call 0x0a000274
+  0x0b0c37: ret
+  --------------------------------------------------
+  0x0b0c38: ldc.i4.8
+  0x0b0c39: ldarg.0
+  0x0b0c3a: call 0x0a000001
+  0x0b0c3f: ret
+  --------------------------------------------------
+  0x0b0c40: ble.un.s -> 0x0b0c44
+  0x0b0c42: ldarg.1
+  0x0b0c43: call 0x0a000107
+  0x0b0c48: call 0x0a00048d
+  0x0b0c4d: ret
+  --------------------------------------------------
+  0x0b0c50: ldc.i4.8
+  0x0b0c51: ldarg.0
+  0x0b0c52: call 0x0a00048e
+  0x0b0c57: ret
+  --------------------------------------------------
+  0x0b0c58: beq.s -> 0x0b0c2a
+  0x0b0c5a: bgt -> 0x280d0c60
+  0x0b0c62: stloc.0
+  0x0b0c63: ret
+  --------------------------------------------------
+  0x0b0c64: ldc.i4.8
+  0x0b0c65: ldarg.0
+  0x0b0c66: call 0x0a000274
+  0x0b0c6b: ret
+  --------------------------------------------------
+  0x0b0c6c: bgt.un -> 0x4b9873
+  0x0b0c72: ldc.i4.5
+  0x0b0c73: brtrue.s -> 0x0b0c7b
+  0x0b0c76: blt -> 0x2a360c7b
+  0x0b0c7b: ldarg.0
+  0x0b0c7c: ret
+  --------------------------------------------------
+  0x0b0c80: stloc.s V_48
+  0x0b0c82: ldarg.0
+  0x0b0c8b: ldloc.s V_3
+  0x0b0c90: ldc.i4.m1
+  0x0b0c91: bne.un -> 0x6260c96
+  0x0b0c97: bne.un -> 0x2a260c9c
+  0x0b0c9c: ble.un.s -> 0x0b0ca0
+  0x0b0c9e: call 0x0a000490
+  0x0b0ca3: ldarg.0
+  0x0b0ca4: callvirt 0x060010b8
+  0x0b0ca9: ret
+  --------------------------------------------------
+  0x0b0cac: stloc.1
+  0x0b0cad: bgt.s -> 0x0b0cb1
+  0x0b0cb8: ldarg.1
+  0x0b0cb9: brfalse.s -> 0x0b0cce
+  0x0b0cbb: ldarg.0
+  0x0b0cbc: ldfld 0x0400080d
+  0x0b0cc1: brfalse.s -> 0x0b0cce
+  0x0b0cc3: ldarg.0
+  0x0b0cc4: ldfld 0x0400080d
+  0x0b0cc9: callvirt 0x0a00000b
+  0x0b0ccf: ldloc.2
+  0x0b0cd0: ldarg.0
+  0x0b0cd1: ldarg.1
+  0x0b0cd2: call 0x0a000491
+  0x0b0cd8: ret
+  --------------------------------------------------
+  0x0b0ce0: ldarg.0
+  0x0b0ce4: ldc.i4.2
+  0x0b0ce5: ldc.i4.2
+  0x0b0ce7: ldloc.2
+  0x0b0cec: blt.s -> 0x0b0cf0
+  0x0b0cef: ldarg.s A_0
+  0x0b0cf2: stloc.0
+  0x0b0cf3: stfld 0x0400080d
+  0x0b0cf8: ret
+  --------------------------------------------------
+  0x0b0cfc: ldc.i4.5
+  0x0b0cfd: bgt.s -> 0x0b0d02
+  0x0b0d04: stloc.0
+  0x0b0d07: ldloc.s V_40
+  0x0b0d0c: stloc.0
+  0x0b0d0d: ldc.i4.1
+  0x0b0d0e: stloc.0
+  0x0b0d0f: ldc.i4.2
+  0x0b0d10: stloc.1
+  0x0b0d11: ldarg.1
+  0x0b0d12: callvirt 0x0a0000f3
+  0x0b0d17: ldc.i4.7
+  0x0b0d18: callvirt 0x0a0000f6
+  0x0b0d1d: ldc.i4.3
+  0x0b0d1e: stloc.1
+  0x0b0d1f: ldarg.0
+  0x0b0d20: ldarg.1
+  0x0b0d21: call 0x0a000492
+  0x0b0d27: rem
+  0x0b0d28: ldloc.2
+  0x0b0d29: ldc.i4.1
+  0x0b0d2a: add
+  0x0b0d2b: ldc.i4.0
+  0x0b0d2c: stloc.2
+  0x0b0d2d: SWITCH (5 cases): 0->0x0b0d46, 1->0x0b0d08, 2->0x0b0d0f, 3->0x0b0d1d, 4->0x0b0d26
+  0x0b0d47: blt.s -> 0x0b0d50
+  0x0b0d49: stloc.2
+  0x0b0d4a: ldloc.0
+  0x0b0d4b: SWITCH (2 cases): 0->0x0b0d58, 1->0x0b0d28
+  0x0b0d59: ldc.i4 17781
+  0x0b0d61: ldarg.1
+  0x0b0d62: ldloc.0
+  0x0b0d63: ldc.i4.0
+  0x0b0d65: ldarg.1
+  0x0b0d66: and
+  0x0b0d67: ldloc.2
+  0x0b0d68: ldc.i4.0
+  0x0b0d6b: and
+  0x0b0d6d: ldloc.s V_116
+  0x0b0d73: call 0x0a000086
+  0x0b0d7a: ldc.i4 -2146828237
+  0x0b0d7f: call 0x0a000087
+  0x0b0d85: ldloc.2
+  0x0b0d86: brfalse.s -> 0x0b0d8d
+  0x0b0d88: call 0x0a000074
+  0x0b0d8d: ret
+  --------------------------------------------------
+  0x0b0d9b: stloc.2
+  0x0b0da1: ldarg.0
+  0x0b0da2: call 0x0a000003
+  0x0b0da7: ldarg.0
+  0x0b0da8: ldarg.0
+  0x0b0dab: ldloc.1
+  0x0b0daf: ldloc.0
+  0x0b0db1: ldloc.0
+  0x0b0db4: stloc.0
+  0x0b0db5: call 0x0a000007
+  0x0b0dba: ldarg.0
+  0x0b0dbd: ldloc.0
+  0x0b0dbf: ldloc.0
+  0x0b0dc0: stfld 0x0400081d
+  0x0b0dc5: ldarg.0
+  0x0b0dc6: callvirt 0x060010c6
+  0x0b0dcb: ret
+  --------------------------------------------------
+  0x0b0dcc: stloc.1
+  0x0b0dcd: bgt.s -> 0x0b0dd1
+  0x0b0dd8: ldarg.1
+  0x0b0dd9: brfalse.s -> 0x0b0dee
+  0x0b0ddb: ldarg.0
+  0x0b0ddc: ldfld 0x0400080e
+  0x0b0de1: brfalse.s -> 0x0b0dee
+  0x0b0de3: ldarg.0
+  0x0b0de4: ldfld 0x0400080e
+  0x0b0de9: callvirt 0x0a00000b
+  0x0b0def: ldloc.2
+  0x0b0df0: ldarg.0
+  0x0b0df1: ldarg.1
+  0x0b0df2: call 0x0a00000c
+  0x0b0df8: ret
+  --------------------------------------------------
+  0x0b0e00: ldarg.0
+  0x0b0e04: ldc.i4.2
+  0x0b0e05: ldc.i4.2
+  0x0b0e07: ldloc.2
+  0x0b0e0c: stloc.s V_48
+  0x0b0e0e: ldloc.0
+  0x0b0e10: ldc.i4.m1
+  0x0b0e11: ldloc.3
+  0x0b0e17: ldloc.s V_2
+  0x0b0e1a: ble.un.s -> 0x0b0e20
+  0x0b0e1d: stloc.0
+  0x0b0e1e: callvirt 0x060010c8
+  0x0b0e23: ldarg.0
+  0x0b0e28: stloc.0
+  0x0b0e29: callvirt 0x060010ca
+  0x0b0e2e: ldarg.0
+  0x0b0e31: ldarg.2
+  0x0b0e33: stloc.0
+  0x0b0e34: callvirt 0x060010cc
+  0x0b0e39: ldarg.0
+  0x0b0e3e: stloc.0
+  0x0b0e3f: callvirt 0x060010ce
+  0x0b0e44: ldarg.0
+  0x0b0e49: stloc.0
+  0x0b0e4a: callvirt 0x060010d0
+  0x0b0e4f: ldarg.0
+  0x0b0e54: stloc.0
+  0x0b0e55: callvirt 0x060010d2
+  0x0b0e5a: ldarg.0
+  0x0b0e5f: stloc.0
+  0x0b0e60: callvirt 0x060010d4
+  0x0b0e65: ldarg.0
+  0x0b0e6a: stloc.0
+  0x0b0e6b: callvirt 0x060010d6
+  0x0b0e70: ldarg.0
+  0x0b0e75: stloc.0
+  0x0b0e76: callvirt 0x060010d8
+  0x0b0e7b: ldarg.0
+  0x0b0e80: stloc.0
+  0x0b0e81: callvirt 0x060010da
+  0x0b0e86: ldarg.0
+  0x0b0e8b: stloc.0
+  0x0b0e8c: callvirt 0x060010dc
+  0x0b0e91: ldarg.0
+  0x0b0e96: stloc.0
+  0x0b0e97: callvirt 0x060010de
+  0x0b0e9c: ldarg.0
+  0x0b0e9e: ldc.i4.m1
+  0x0b0ea1: stloc.0
+  0x0b0ea2: callvirt 0x060010e0
+  0x0b0ea7: ldarg.0
+  0x0b0ea8: callvirt 0x060010c7
+  0x0b0ead: callvirt 0x0a000017
+  0x0b0eb2: ldarg.0
+  0x0b0eb3: callvirt 0x0a000016
+  0x0b0eb8: ldarg.0
+  0x0b0eb9: callvirt 0x060010c7
+  0x0b0ebe: ldc.i4.0
+  0x0b0ebf: callvirt 0x0a000437
+  0x0b0ec4: ldarg.0
+  0x0b0ec5: callvirt 0x060010c7
+  0x0b0eca: ldc.i4.s 15
+  0x0b0ecc: callvirt 0x0a000018
+  0x0b0ed1: ldarg.0
+  0x0b0ed2: callvirt 0x060010c7
+  0x0b0ed7: ldc.i4.2
+  0x0b0ed8: callvirt 0x0a000447
+  0x0b0edd: ldarg.0
+  0x0b0ede: callvirt 0x060010c7
+  0x0b0ee5: ldc.i4.s 12
+  0x0b0ee7: ldc.i4.s 39
+  0x0b0ee9: call 0x0a000021
+  0x0b0eee: ldloc.0
+  0x0b0eef: callvirt 0x0a000022
+  0x0b0ef4: ldarg.0
+  0x0b0ef5: callvirt 0x060010c7
+  0x0b0efa: ldstr 'DataGridView1'
+  0x0b0eff: callvirt 0x0a000023
+  0x0b0f04: ldarg.0
+  0x0b0f05: callvirt 0x060010c7
+  0x0b0f0c: ldc.i4 990
+  0x0b0f11: ldc.i4 509
+  0x0b0f16: call 0x0a000024
+  0x0b0f1b: ldloc.1
+  0x0b0f1c: callvirt 0x0a000025
+  0x0b0f21: ldarg.0
+  0x0b0f22: callvirt 0x060010c7
+  0x0b0f27: ldc.i4.0
+  0x0b0f28: callvirt 0x0a000026
+  0x0b0f2d: ldarg.0
+  0x0b0f2e: callvirt 0x060010c9
+  0x0b0f33: ldc.i4.2
+  0x0b0f34: callvirt 0x0a0000d7
+  0x0b0f39: ldarg.0
+  0x0b0f3a: callvirt 0x060010c9
+  0x0b0f3f: ldc.i4.0
+  0x0b0f40: callvirt 0x0a0000d8
+  0x0b0f45: ldarg.0
+  0x0b0f46: callvirt 0x060010c9
+  0x0b0f4b: ldstr 'Verdana'
+  0x0b0f53: ldarg.2
+  0x0b0f54: bge.un -> 0x73212870
+  0x0b0f59: ldc.i4.7
+  0x0b0f5c: stloc.0
+  0x0b0f5d: callvirt 0x0a00003d
+  0x0b0f62: ldarg.0
+  0x0b0f63: callvirt 0x060010c9
+  0x0b0f68: ldc.i4.1
+  0x0b0f69: callvirt 0x0a0000d5
+  0x0b0f6e: ldarg.0
+  0x0b0f6f: callvirt 0x060010c9
+  0x0b0f74: callvirt 0x0a0000df
+  0x0b0f79: ldc.i4.s 17
+  0x0b0f7c: ldarg.3
+  0x0b0f80: stloc.2
+  0x0b0f81: ldloc.2
+  0x0b0f82: ldc.i4.0
+  0x0b0f83: ldstr 'ALL'
+  0x0b0f89: ldloc.2
+  0x0b0f8a: ldc.i4.1
+  0x0b0f8b: ldstr '1'
+  0x0b0f91: ldloc.2
+  0x0b0f92: ldc.i4.2
+  0x0b0f93: ldstr '2'
+  0x0b0f99: ldloc.2
+  0x0b0f9a: ldc.i4.3
+  0x0b0f9b: ldstr '3'
+  0x0b0fa1: ldloc.2
+  0x0b0fa2: ldc.i4.4
+  0x0b0fa3: ldstr '4'
+  0x0b0fa9: ldloc.2
+  0x0b0faa: ldc.i4.5
+  0x0b0fab: ldstr '5'
+  0x0b0fb1: ldloc.2
+  0x0b0fb2: ldc.i4.6
+  0x0b0fb3: ldstr '6'
+  0x0b0fb9: ldloc.2
+  0x0b0fba: ldc.i4.7
+  0x0b0fbb: ldstr '7'
+  0x0b0fc1: ldloc.2
+  0x0b0fc2: ldc.i4.8
+  0x0b0fc3: ldstr '8'
+  0x0b0fc9: ldloc.2
+  0x0b0fca: ldc.i4.s 9
+  0x0b0fcc: ldstr '9'
+  0x0b0fd2: ldloc.2
+  0x0b0fd3: ldc.i4.s 10
+  0x0b0fd5: ldstr '10'
+  0x0b0fdb: ldloc.2
+  0x0b0fdc: ldc.i4.s 11
+  0x0b0fde: ldstr '11'
+  0x0b0fe4: ldloc.2
+  0x0b0fe5: ldc.i4.s 12
+  0x0b0fe7: ldstr '12'
+  0x0b0fed: ldloc.2
+  0x0b0fee: ldc.i4.s 13
+  0x0b0ff0: ldstr '13'
+  0x0b0ff6: ldloc.2
+  0x0b0ff7: ldc.i4.s 14
+  0x0b0ff9: ldstr '14'
+  0x0b0fff: ldloc.2
+  0x0b1000: ldc.i4.s 15
+  0x0b1002: ldstr '15'
+  0x0b1008: ldloc.2
+  0x0b1009: ldc.i4.s 16
+  0x0b100b: ldstr '16'
+  0x0b1011: ldloc.2
+  0x0b1012: callvirt 0x0a0000e0
+  0x0b1017: ldarg.0
+  0x0b1018: callvirt 0x060010c9
+  0x0b101f: ldc.i4 777
+  0x0b1024: ldc.i4.s 9
+  0x0b1026: call 0x0a000021
+  0x0b102b: ldloc.0
+  0x0b102c: callvirt 0x0a000022
+  0x0b1031: ldarg.0
+  0x0b1032: callvirt 0x060010c9
+  0x0b1037: ldstr 'ComboBox1'
+  0x0b103c: callvirt 0x0a000023
+  0x0b1041: ldarg.0
+  0x0b1042: callvirt 0x060010c9
+  0x0b1049: ldc.i4.s 56
+  0x0b104b: ldc.i4.s 21
+  0x0b104d: call 0x0a000024
+  0x0b1052: ldloc.1
+  0x0b1053: callvirt 0x0a000025
+  0x0b1058: ldarg.0
+  0x0b1059: callvirt 0x060010c9
+  0x0b105e: ldc.i4.1
+  0x0b105f: callvirt 0x0a000026
+  0x0b1064: ldarg.0
+  0x0b1065: callvirt 0x060010cb
+  0x0b106c: ldc.i4.s 12
+  0x0b106e: ldc.i4 550
+  0x0b1073: call 0x0a000021
+  0x0b1078: ldloc.0
+  0x0b1079: callvirt 0x0a000022
+  0x0b107e: ldarg.0
+  0x0b107f: callvirt 0x060010cb
+  0x0b1084: ldstr 'ProgressBar1'
+  0x0b1089: callvirt 0x0a000023
+  0x0b108e: ldarg.0
+  0x0b108f: callvirt 0x060010cb
+  0x0b1096: ldc.i4 990
+  0x0b109b: ldc.i4.s 10
+  0x0b109d: call 0x0a000024
+  0x0b10a2: ldloc.1
+  0x0b10a3: callvirt 0x0a000025
+  0x0b10a8: ldarg.0
+  0x0b10a9: callvirt 0x060010cb
+  0x0b10ae: ldc.i4.2
+  0x0b10af: callvirt 0x0a000026
+  0x0b10b4: ldarg.0
+  0x0b10b5: callvirt 0x060010cb
+  0x0b10ba: ldc.i4.0
+  0x0b10bb: callvirt 0x0a000062
+  0x0b10c0: ldarg.0
+  0x0b10c1: callvirt 0x060010cd
+  0x0b10c6: ldc.i4.1
+  0x0b10c7: callvirt 0x0a0000db
+  0x0b10cc: ldarg.0
+  0x0b10cd: callvirt 0x060010cd
+  0x0b10d2: ldc.i4.1
+  0x0b10d3: callvirt 0x0a00010e
+  0x0b10d8: ldarg.0
+  0x0b10d9: callvirt 0x060010cd
+  0x0b10de: ldc.i4.1
+  0x0b10df: callvirt 0x0a00012b
+  0x0b10e4: ldarg.0
+  0x0b10e5: callvirt 0x060010cd
+  0x0b10ec: ldc.i4.s 92
+  0x0b10ee: ldc.i4.s 11
+  0x0b10f0: call 0x0a000021
+  0x0b10f5: ldloc.0
+  0x0b10f6: callvirt 0x0a000022
+  0x0b10fb: ldarg.0
+  0x0b10fc: callvirt 0x060010cd
+  0x0b1101: ldstr 'CheckBox1'
+  0x0b1106: callvirt 0x0a000023
+  0x0b110b: ldarg.0
+  0x0b110c: callvirt 0x060010cd
+  0x0b1113: ldc.i4.s 79
+  0x0b1115: ldc.i4.s 17
+  0x0b1117: call 0x0a000024
+  0x0b111c: ldloc.1
+  0x0b111d: callvirt 0x0a000025
+  0x0b1122: ldarg.0
+  0x0b1123: callvirt 0x060010cd
+  0x0b1128: ldc.i4.3
+  0x0b1129: callvirt 0x0a000026
+  0x0b112e: ldarg.0
+  0x0b112f: callvirt 0x060010cd
+  0x0b1134: ldstr 'NOTE OFF'
+  0x0b1139: callvirt 0x0a00003f
+  0x0b113e: ldarg.0
+  0x0b113f: callvirt 0x060010cd
+  0x0b1144: ldc.i4.1
+  0x0b1145: callvirt 0x0a000041
+  0x0b114a: ldarg.0
+  0x0b114b: callvirt 0x060010cf
+  0x0b1150: ldc.i4.1
+  0x0b1151: callvirt 0x0a0000db
+  0x0b1156: ldarg.0
+  0x0b1157: callvirt 0x060010cf
+  0x0b115c: ldc.i4.1
+  0x0b115d: callvirt 0x0a00010e
+  0x0b1162: ldarg.0
+  0x0b1163: callvirt 0x060010cf
+  0x0b1168: ldc.i4.1
+  0x0b1169: callvirt 0x0a00012b
+  0x0b116e: ldarg.0
+  0x0b116f: callvirt 0x060010cf
+  0x0b1176: ldc.i4.s 14
+  0x0b1178: ldc.i4.s 11
+  0x0b117a: call 0x0a000021
+  0x0b117f: ldloc.0
+  0x0b1180: callvirt 0x0a000022
+  0x0b1185: ldarg.0
+  0x0b1186: callvirt 0x060010cf
+  0x0b118b: ldstr 'CheckBox2'
+  0x0b1190: callvirt 0x0a000023
+  0x0b1195: ldarg.0
+  0x0b1196: callvirt 0x060010cf
+  0x0b119d: ldc.i4.s 75
+  0x0b119f: ldc.i4.s 17
+  0x0b11a1: call 0x0a000024
+  0x0b11a6: ldloc.1
+  0x0b11a7: callvirt 0x0a000025
+  0x0b11ac: ldarg.0
+  0x0b11ad: callvirt 0x060010cf
+  0x0b11b2: ldc.i4.4
+  0x0b11b3: callvirt 0x0a000026
+  0x0b11b8: ldarg.0
+  0x0b11b9: callvirt 0x060010cf
+  0x0b11be: ldstr 'NOTE ON'
+  0x0b11c3: callvirt 0x0a00003f
+  0x0b11c8: ldarg.0
+  0x0b11c9: callvirt 0x060010cf
+  0x0b11ce: ldc.i4.1
+  0x0b11cf: callvirt 0x0a000041
+  0x0b11d4: ldarg.0
+  0x0b11d5: callvirt 0x060010d1
+  0x0b11da: ldc.i4.s 9
+  0x0b11dc: callvirt 0x0a000018
+  0x0b11e1: ldarg.0
+  0x0b11e2: callvirt 0x060010d1
+  0x0b11e9: ldc.i4 841
+  0x0b11ee: ldc.i4.s 12
+  0x0b11f0: call 0x0a000021
+  0x0b11f5: ldloc.0
+  0x0b11f6: callvirt 0x0a000022
+  0x0b11fb: ldarg.0
+  0x0b11fc: callvirt 0x060010d1
+  0x0b1201: ldstr 'Label1'
+  0x0b1206: callvirt 0x0a000023
+  0x0b120b: ldarg.0
+  0x0b120c: callvirt 0x060010d1
+  0x0b1213: ldc.i4 161
+  0x0b1218: ldc.i4.s 18
+  0x0b121a: call 0x0a000024
+  0x0b121f: ldloc.1
+  0x0b1220: callvirt 0x0a000025
+  0x0b1225: ldarg.0
+  0x0b1226: callvirt 0x060010d1
+  0x0b122b: ldc.i4.5
+  0x0b122c: callvirt 0x0a000026
+  0x0b1231: ldarg.0
+  0x0b1232: callvirt 0x060010d1
+  0x0b1237: ldc.i4.4
+  0x0b1238: callvirt 0x0a0001c6
+  0x0b123d: ldarg.0
+  0x0b123e: callvirt 0x060010d3
+  0x0b1243: ldc.i4.1
+  0x0b1244: callvirt 0x0a0000db
+  0x0b1249: ldarg.0
+  0x0b124a: callvirt 0x060010d3
+  0x0b124f: ldc.i4.1
+  0x0b1250: callvirt 0x0a00010e
+  0x0b1255: ldarg.0
+  0x0b1256: callvirt 0x060010d3
+  0x0b125b: ldc.i4.1
+  0x0b125c: callvirt 0x0a00012b
+  0x0b1261: ldarg.0
+  0x0b1262: callvirt 0x060010d3
+  0x0b1269: ldc.i4 174
+  0x0b126e: ldc.i4.s 11
+  0x0b1270: call 0x0a000021
+  0x0b1275: ldloc.0
+  0x0b1276: callvirt 0x0a000022
+  0x0b127b: ldarg.0
+  0x0b127c: callvirt 0x060010d3
+  0x0b1281: ldstr 'CheckBox3'
+  0x0b1286: callvirt 0x0a000023
+  0x0b128b: ldarg.0
+  0x0b128c: callvirt 0x060010d3
+  0x0b1293: ldc.i4.s 91
+  0x0b1295: ldc.i4.s 17
+  0x0b1297: call 0x0a000024
+  0x0b129c: ldloc.1
+  0x0b129d: callvirt 0x0a000025
+  0x0b12a2: ldarg.0
+  0x0b12a3: callvirt 0x060010d3
+  0x0b12a8: ldc.i4.6
+  0x0b12a9: callvirt 0x0a000026
+  0x0b12ae: ldarg.0
+  0x0b12af: callvirt 0x060010d3
+  0x0b12b4: ldstr 'PITCH BEND'
+  0x0b12b9: callvirt 0x0a00003f
+  0x0b12be: ldarg.0
+  0x0b12bf: callvirt 0x060010d3
+  0x0b12c4: ldc.i4.1
+  0x0b12c5: callvirt 0x0a000041
+  0x0b12ca: ldarg.0
+  0x0b12cb: callvirt 0x060010d5
+  0x0b12d0: ldc.i4.1
+  0x0b12d1: callvirt 0x0a0000db
+  0x0b12d6: ldarg.0
+  0x0b12d7: callvirt 0x060010d5
+  0x0b12dc: ldc.i4.1
+  0x0b12dd: callvirt 0x0a00010e
+  0x0b12e2: ldarg.0
+  0x0b12e3: callvirt 0x060010d5
+  0x0b12e8: ldc.i4.1
+  0x0b12e9: callvirt 0x0a00012b
+  0x0b12ee: ldarg.0
+  0x0b12ef: callvirt 0x060010d5
+  0x0b12f6: ldc.i4 529
+  0x0b12fb: ldc.i4.s 11
+  0x0b12fd: call 0x0a000021
+  0x0b1302: ldloc.0
+  0x0b1303: callvirt 0x0a000022
+  0x0b1308: ldarg.0
+  0x0b1309: callvirt 0x060010d5
+  0x0b130e: ldstr 'CheckBox4'
+  0x0b1313: callvirt 0x0a000023
+  0x0b1318: ldarg.0
+  0x0b1319: callvirt 0x060010d5
+  0x0b1320: ldc.i4.s 61
+  0x0b1322: ldc.i4.s 17
+  0x0b1324: call 0x0a000024
+  0x0b1329: ldloc.1
+  0x0b132a: callvirt 0x0a000025
+  0x0b132f: ldarg.0
+  0x0b1330: callvirt 0x060010d5
+  0x0b1335: ldc.i4.7
+  0x0b1336: callvirt 0x0a000026
+  0x0b133b: ldarg.0
+  0x0b133c: callvirt 0x060010d5
+  0x0b1341: ldstr 'SYSEX'
+  0x0b1346: callvirt 0x0a00003f
+  0x0b134b: ldarg.0
+  0x0b134c: callvirt 0x060010d5
+  0x0b1351: ldc.i4.1
+  0x0b1352: callvirt 0x0a000041
+  0x0b1357: ldarg.0
+  0x0b1358: callvirt 0x060010d7
+  0x0b135d: ldc.i4.1
+  0x0b135e: callvirt 0x0a0000db
+  0x0b1363: ldarg.0
+  0x0b1364: callvirt 0x060010d7
+  0x0b1369: ldc.i4.1
+  0x0b136a: callvirt 0x0a00010e
+  0x0b136f: ldarg.0
+  0x0b1370: callvirt 0x060010d7
+  0x0b1375: ldc.i4.1
+  0x0b1376: callvirt 0x0a00012b
+  0x0b137b: ldarg.0
+  0x0b137c: callvirt 0x060010d7
+  0x0b1383: ldc.i4 593
+  0x0b1388: ldc.i4.s 11
+  0x0b138a: call 0x0a000021
+  0x0b138f: ldloc.0
+  0x0b1390: callvirt 0x0a000022
+  0x0b1395: ldarg.0
+  0x0b1396: callvirt 0x060010d7
+  0x0b139b: ldstr 'CheckBox5'
+  0x0b13a0: callvirt 0x0a000023
+  0x0b13a5: ldarg.0
+  0x0b13a6: callvirt 0x060010d7
+  0x0b13ad: ldc.i4.s 99
+  0x0b13af: ldc.i4.s 17
+  0x0b13b1: call 0x0a000024
+  0x0b13b6: ldloc.1
+  0x0b13b7: callvirt 0x0a000025
+  0x0b13bc: ldarg.0
+  0x0b13bd: callvirt 0x060010d7
+  0x0b13c2: ldc.i4.8
+  0x0b13c3: callvirt 0x0a000026
+  0x0b13c8: ldarg.0
+  0x0b13c9: callvirt 0x060010d7
+  0x0b13ce: ldstr 'METAEVENTS'
+  0x0b13d3: callvirt 0x0a00003f
+  0x0b13d8: ldarg.0
+  0x0b13d9: callvirt 0x060010d7
+  0x0b13de: ldc.i4.1
+  0x0b13df: callvirt 0x0a000041
+  0x0b13e4: ldarg.0
+  0x0b13e5: callvirt 0x060010d9
+  0x0b13ea: ldc.i4.1
+  0x0b13eb: callvirt 0x0a0000db
+  0x0b13f0: ldarg.0
+  0x0b13f1: callvirt 0x060010d9
+  0x0b13f6: ldc.i4.1
+  0x0b13f7: callvirt 0x0a00010e
+  0x0b13fc: ldarg.0
+  0x0b13fd: callvirt 0x060010d9
+  0x0b1402: ldc.i4.1
+  0x0b1403: callvirt 0x0a00012b
+  0x0b1408: ldarg.0
+  0x0b1409: callvirt 0x060010d9
+  0x0b1410: ldc.i4 268
+  0x0b1415: ldc.i4.s 11
+  0x0b1417: call 0x0a000021
+  0x0b141c: ldloc.0
+  0x0b141d: callvirt 0x0a000022
+  0x0b1422: ldarg.0
+  0x0b1423: callvirt 0x060010d9
+  0x0b1428: ldstr 'CheckBox6'
+  0x0b142d: callvirt 0x0a000023
+  0x0b1432: ldarg.0
+  0x0b1433: callvirt 0x060010d9
+  0x0b143a: ldc.i4.s 126
+  0x0b143c: ldc.i4.s 17
+  0x0b143e: call 0x0a000024
+  0x0b1443: ldloc.1
+  0x0b1444: callvirt 0x0a000025
+  0x0b1449: ldarg.0
+  0x0b144a: callvirt 0x060010d9
+  0x0b144f: ldc.i4.s 9
+  0x0b1451: callvirt 0x0a000026
+  0x0b1456: ldarg.0
+  0x0b1457: callvirt 0x060010d9
+  0x0b145c: ldstr 'CONTROL CHANGE'
+  0x0b1461: callvirt 0x0a00003f
+  0x0b1466: ldarg.0
+  0x0b1467: callvirt 0x060010d9
+  0x0b146c: ldc.i4.1
+  0x0b146d: callvirt 0x0a000041
+  0x0b1472: ldarg.0
+  0x0b1473: callvirt 0x060010db
+  0x0b1478: ldc.i4.1
+  0x0b1479: callvirt 0x0a0000db
+  0x0b147e: ldarg.0
+  0x0b147f: callvirt 0x060010db
+  0x0b1484: ldc.i4.1
+  0x0b1485: callvirt 0x0a00010e
+  0x0b148a: ldarg.0
+  0x0b148b: callvirt 0x060010db
+  0x0b1490: ldc.i4.1
+  0x0b1491: callvirt 0x0a00012b
+  0x0b1496: ldarg.0
+  0x0b1497: callvirt 0x060010db
+  0x0b149e: ldc.i4 397
+  0x0b14a3: ldc.i4.s 11
+  0x0b14a5: call 0x0a000021
+  0x0b14aa: ldloc.0
+  0x0b14ab: callvirt 0x0a000022
+  0x0b14b0: ldarg.0
+  0x0b14b1: callvirt 0x060010db
+  0x0b14b6: ldstr 'CheckBox7'
+  0x0b14bb: callvirt 0x0a000023
+  0x0b14c0: ldarg.0
+  0x0b14c1: callvirt 0x060010db
+  0x0b14c8: ldc.i4 129
+  0x0b14cd: ldc.i4.s 17
+  0x0b14cf: call 0x0a000024
+  0x0b14d4: ldloc.1
+  0x0b14d5: callvirt 0x0a000025
+  0x0b14da: ldarg.0
+  0x0b14db: callvirt 0x060010db
+  0x0b14e0: ldc.i4.s 10
+  0x0b14e2: callvirt 0x0a000026
+  0x0b14e7: ldarg.0
+  0x0b14e8: callvirt 0x060010db
+  0x0b14ed: ldstr 'PROGRAM CHANGE'
+  0x0b14f2: callvirt 0x0a00003f
+  0x0b14f7: ldarg.0
+  0x0b14f8: callvirt 0x060010db
+  0x0b14fd: ldc.i4.1
+  0x0b14fe: callvirt 0x0a000041
+  0x0b1503: ldarg.0
+  0x0b1504: callvirt 0x060010dd
+  0x0b1509: ldc.i4.1
+  0x0b150a: callvirt 0x0a0000cf
+  0x0b150f: ldarg.0
+  0x0b1510: callvirt 0x060010dd
+  0x0b1517: ldc.i4 709
+  0x0b151c: ldc.i4.s 12
+  0x0b151e: call 0x0a000021
+  0x0b1523: ldloc.0
+  0x0b1524: callvirt 0x0a000022
+  0x0b1529: ldarg.0
+  0x0b152a: callvirt 0x060010dd
+  0x0b152f: ldstr 'Label2'
+  0x0b1534: callvirt 0x0a000023
+  0x0b1539: ldarg.0
+  0x0b153a: callvirt 0x060010dd
+  0x0b1541: ldc.i4.s 64
+  0x0b1543: ldc.i4.s 13
+  0x0b1545: call 0x0a000024
+  0x0b154a: ldloc.1
+  0x0b154b: callvirt 0x0a000025
+  0x0b1550: ldarg.0
+  0x0b1551: callvirt 0x060010dd
+  0x0b1556: ldc.i4.s 11
+  0x0b1558: callvirt 0x0a000026
+  0x0b155d: ldarg.0
+  0x0b155e: callvirt 0x060010dd
+  0x0b1563: ldstr 'CHANNEL :'
+  0x0b1568: callvirt 0x0a0000d1
+  0x0b156d: ldarg.0
+  0x0b156e: callvirt 0x060010df
+  0x0b1575: ldc.i4 839
+  0x0b157a: ldc.i4.s 12
+  0x0b157c: call 0x0a000021
+  0x0b1581: ldloc.0
+  0x0b1582: callvirt 0x0a000022
+  0x0b1587: ldarg.0
+  0x0b1588: callvirt 0x060010df
+  0x0b158d: ldstr 'Button1'
+  0x0b1592: callvirt 0x0a000023
+  0x0b1597: ldarg.0
+  0x0b1598: callvirt 0x060010df
+  0x0b159f: ldc.i4.s 59
+  0x0b15a1: ldc.i4.s 25
+  0x0b15a3: call 0x0a000024
+  0x0b15a8: ldloc.1
+  0x0b15a9: callvirt 0x0a000025
+  0x0b15ae: ldarg.0
+  0x0b15af: callvirt 0x060010df
+  0x0b15b4: ldc.i4.s 12
+  0x0b15b6: callvirt 0x0a000026
+  0x0b15bb: ldarg.0
+  0x0b15bc: callvirt 0x060010df
+  0x0b15c1: ldstr 'Save'
+  0x0b15c6: callvirt 0x0a00003f
+  0x0b15cb: ldarg.0
+  0x0b15cc: callvirt 0x060010df
+  0x0b15d1: ldc.i4.1
+  0x0b15d2: callvirt 0x0a000041
+  0x0b15d7: ldarg.0
+  0x0b15d8: callvirt 0x060010df
+  0x0b15dd: ldc.i4.0
+  0x0b15de: callvirt 0x0a000062
+  0x0b15e3: ldarg.0
+  0x0b15e5: ldarg.1
+  0x0b15ea: bne.un -> 0x500b1611
+  0x0b15ef: bge.un -> 0x0c961c
+  0x0b15f4: stloc.0
+  0x0b15f5: ldloc.3
+  0x0b15f6: callvirt 0x0a000181
+  0x0b15fb: ldarg.0
+  0x0b15fc: ldc.i4.1
+  0x0b15fd: callvirt 0x0a000043
+  0x0b1602: ldarg.0
+  0x0b1605: ldc.i4 1014
+  0x0b160a: ldc.i4 560
+  0x0b160f: call 0x0a000024
+  0x0b1614: ldloc.1
+  0x0b1615: callvirt 0x0a000046
+  0x0b161a: ldarg.0
+  0x0b161b: callvirt 0x0a000032
+  0x0b1620: ldarg.0
+  0x0b1621: callvirt 0x060010df
+  0x0b1626: callvirt 0x0a000033
+  0x0b162b: ldarg.0
+  0x0b162c: callvirt 0x0a000032
+  0x0b1631: ldarg.0
+  0x0b1632: callvirt 0x060010dd
+  0x0b1637: callvirt 0x0a000033
+  0x0b163c: ldarg.0
+  0x0b163d: callvirt 0x0a000032
+  0x0b1642: ldarg.0
+  0x0b1643: callvirt 0x060010db
+  0x0b1648: callvirt 0x0a000033
+  0x0b164d: ldarg.0
+  0x0b164e: callvirt 0x0a000032
+  0x0b1653: ldarg.0
+  0x0b1654: callvirt 0x060010d9
+  0x0b1659: callvirt 0x0a000033
+  0x0b165e: ldarg.0
+  0x0b165f: callvirt 0x0a000032
+  0x0b1664: ldarg.0
+  0x0b1665: callvirt 0x060010d7
+  0x0b166a: callvirt 0x0a000033
+  0x0b166f: ldarg.0
+  0x0b1670: callvirt 0x0a000032
+  0x0b1675: ldarg.0
+  0x0b1676: callvirt 0x060010d5
+  0x0b167b: callvirt 0x0a000033
+  0x0b1680: ldarg.0
+  0x0b1681: callvirt 0x0a000032
+  0x0b1686: ldarg.0
+  0x0b1687: callvirt 0x060010d3
+  0x0b168c: callvirt 0x0a000033
+  0x0b1691: ldarg.0
+  0x0b1692: callvirt 0x0a000032
+  0x0b1697: ldarg.0
+  0x0b1698: callvirt 0x060010d1
+  0x0b169d: callvirt 0x0a000033
+  0x0b16a2: ldarg.0
+  0x0b16a3: callvirt 0x0a000032
+  0x0b16a8: ldarg.0
+  0x0b16a9: callvirt 0x060010cf
+  0x0b16ae: callvirt 0x0a000033
+  0x0b16b3: ldarg.0
+  0x0b16b4: callvirt 0x0a000032
+  0x0b16b9: ldarg.0
+  0x0b16ba: callvirt 0x060010cd
+  0x0b16bf: callvirt 0x0a000033
+  0x0b16c4: ldarg.0
+  0x0b16c5: callvirt 0x0a000032
+  0x0b16ca: ldarg.0
+  0x0b16cb: callvirt 0x060010cb
+  0x0b16d0: callvirt 0x0a000033
+  0x0b16d5: ldarg.0
+  0x0b16d6: callvirt 0x0a000032
+  0x0b16db: ldarg.0
+  0x0b16dc: callvirt 0x060010c9
+  0x0b16e1: callvirt 0x0a000033
+  0x0b16e6: ldarg.0
+  0x0b16e7: callvirt 0x0a000032
+  0x0b16ec: ldarg.0
+  0x0b16ed: callvirt 0x060010c7
+  0x0b16f2: callvirt 0x0a000033
+  0x0b16f7: ldarg.0
+  0x0b16f8: ldstr 'FormMidiEditor'
+  0x0b16fd: callvirt 0x0a000023
+  0x0b1702: ldarg.0
+  0x0b1703: ldc.i4.1
+  0x0b1704: callvirt 0x0a000049
+  0x0b1709: ldarg.0
+  0x0b170a: ldstr 'MIDI EVENT LIST'
+  0x0b170f: callvirt 0x0a0000e7
+  0x0b1714: ldarg.0
+  0x0b1715: callvirt 0x060010c7
+  0x0b171a: callvirt 0x0a00004b
+  0x0b171f: ldarg.0
+  0x0b1720: ldc.i4.0
+  0x0b1721: callvirt 0x0a00004a
+  0x0b1726: ldarg.0
+  0x0b1727: callvirt 0x0a0000e8
+  0x0b172c: ret
+  --------------------------------------------------
+  0x0b1730: ldc.i4.8
+  0x0b1731: ldarg.0
+  0x0b1732: ldfld 0x0400080f
+  0x0b1737: ret
+  --------------------------------------------------
+  0x0b1739: ldarg.0
+  0x0b173a: ldarg.1
+  0x0b173b: stfld 0x0400080f
+  0x0b1740: ret
+  --------------------------------------------------
+  0x0b1744: ldc.i4.8
+  0x0b1745: ldarg.0
+  0x0b1746: ldfld 0x04000810
+  0x0b174b: ret
+  --------------------------------------------------
+  0x0b174c: stloc.s V_48
+  0x0b174e: ldarg.0
+  0x0b1750: ble -> 0x20b1755
+  0x0b1757: ldloc.s V_2
+  0x0b175b: ldloc.1
+  0x0b175f: ldloc.0
+  0x0b1761: ldloc.0
+  0x0b1764: stloc.0
+  0x0b1765: stloc.0
+  0x0b1766: ldarg.0
+  0x0b1767: ldfld 0x04000810
+  0x0b176c: brfalse.s -> 0x0b177a
+  0x0b176e: ldarg.0
+  0x0b176f: ldfld 0x04000810
+  0x0b1774: ldloc.0
+  0x0b1775: callvirt 0x0a0002f7
+  0x0b177a: ldarg.0
+  0x0b177b: ldarg.1
+  0x0b177c: stfld 0x04000810
+  0x0b1781: ldarg.0
+  0x0b1782: ldfld 0x04000810
+  0x0b1787: brfalse.s -> 0x0b1795
+  0x0b1789: ldarg.0
+  0x0b178a: ldfld 0x04000810
+  0x0b178f: ldloc.0
+  0x0b1790: callvirt 0x0a0002f8
+  0x0b1795: ret
+  --------------------------------------------------
+  0x0b1798: ldc.i4.8
+  0x0b1799: ldarg.0
+  0x0b179a: ldfld 0x04000811
+  0x0b179f: ret
+  --------------------------------------------------
+  0x0b17a1: ldarg.0
+  0x0b17a2: ldarg.1
+  0x0b17a3: stfld 0x04000811
+  0x0b17a8: ret
+  --------------------------------------------------
+  0x0b17ac: ldc.i4.8
+  0x0b17ad: ldarg.0
+  0x0b17ae: ldfld 0x04000812
+  0x0b17b3: ret
+  --------------------------------------------------
+  0x0b17b4: stloc.s V_48
+  0x0b17b6: ldarg.0
+  0x0b17b8: ble -> 0x20b17bd
+  0x0b17bf: ldloc.s V_2
+  0x0b17c3: ldloc.1
+  0x0b17c7: ldloc.0
+  0x0b17c9: ldloc.0
+  0x0b17cc: stloc.0
+  0x0b17cd: stloc.0
+  0x0b17ce: ldarg.0
+  0x0b17cf: ldfld 0x04000812
+  0x0b17d4: brfalse.s -> 0x0b17e2
+  0x0b17d6: ldarg.0
+  0x0b17d7: ldfld 0x04000812
+  0x0b17dc: ldloc.0
+  0x0b17dd: callvirt 0x0a0000ec
+  0x0b17e2: ldarg.0
+  0x0b17e3: ldarg.1
+  0x0b17e4: stfld 0x04000812
+  0x0b17e9: ldarg.0
+  0x0b17ea: ldfld 0x04000812
+  0x0b17ef: brfalse.s -> 0x0b17fd
+  0x0b17f1: ldarg.0
+  0x0b17f2: ldfld 0x04000812
+  0x0b17f7: ldloc.0
+  0x0b17f8: callvirt 0x0a0000ed
+  0x0b17fd: ret
+  --------------------------------------------------
+  0x0b1800: ldc.i4.8
+  0x0b1801: ldarg.0
+  0x0b1802: ldfld 0x04000813
+  0x0b1807: ret
+  --------------------------------------------------
+  0x0b1808: stloc.s V_48
+  0x0b180a: ldarg.0
+  0x0b180c: ble -> 0x20b1811
+  0x0b1813: ldloc.s V_2
+  0x0b1817: ldloc.1
+  0x0b181b: ldloc.0
+  0x0b181d: ldloc.0
+  0x0b1820: stloc.0
+  0x0b1821: stloc.0
+  0x0b1822: ldarg.0
+  0x0b1823: ldfld 0x04000813
+  0x0b1828: brfalse.s -> 0x0b1836
+  0x0b182a: ldarg.0
+  0x0b182b: ldfld 0x04000813
+  0x0b1830: ldloc.0
+  0x0b1831: callvirt 0x0a0000ec
+  0x0b1836: ldarg.0
+  0x0b1837: ldarg.1
+  0x0b1838: stfld 0x04000813
+  0x0b183d: ldarg.0
+  0x0b183e: ldfld 0x04000813
+  0x0b1843: brfalse.s -> 0x0b1851
+  0x0b1845: ldarg.0
+  0x0b1846: ldfld 0x04000813
+  0x0b184b: ldloc.0
+  0x0b184c: callvirt 0x0a0000ed
+  0x0b1851: ret
+  --------------------------------------------------
+  0x0b1854: ldc.i4.8
+  0x0b1855: ldarg.0
+  0x0b1856: ldfld 0x04000814
+  0x0b185b: ret
+  --------------------------------------------------
+  0x0b185d: ldarg.0
+  0x0b185e: ldarg.1
+  0x0b185f: stfld 0x04000814
+  0x0b1864: ret
+  --------------------------------------------------
+  0x0b1868: ldc.i4.8
+  0x0b1869: ldarg.0
+  0x0b186a: ldfld 0x04000815
+  0x0b186f: ret
+  --------------------------------------------------
+  0x0b1870: stloc.s V_48
+  0x0b1872: ldarg.0
+  0x0b1874: ble -> 0x20b1879
+  0x0b187b: ldloc.s V_2
+  0x0b187f: ldloc.1
+  0x0b1883: ldloc.0
+  0x0b1885: ldloc.0
+  0x0b1888: stloc.0
+  0x0b1889: stloc.0
+  0x0b188a: ldarg.0
+  0x0b188b: ldfld 0x04000815
+  0x0b1890: brfalse.s -> 0x0b189e
+  0x0b1892: ldarg.0
+  0x0b1893: ldfld 0x04000815
+  0x0b1898: ldloc.0
+  0x0b1899: callvirt 0x0a0000ec
+  0x0b189e: ldarg.0
+  0x0b189f: ldarg.1
+  0x0b18a0: stfld 0x04000815
+  0x0b18a5: ldarg.0
+  0x0b18a6: ldfld 0x04000815
+  0x0b18ab: brfalse.s -> 0x0b18b9
+  0x0b18ad: ldarg.0
+  0x0b18ae: ldfld 0x04000815
+  0x0b18b3: ldloc.0
+  0x0b18b4: callvirt 0x0a0000ed
+  0x0b18b9: ret
+  --------------------------------------------------
+  0x0b18bc: ldc.i4.8
+  0x0b18bd: ldarg.0
+  0x0b18be: ldfld 0x04000816
+  0x0b18c3: ret
+  --------------------------------------------------
+  0x0b18c4: stloc.s V_48
+  0x0b18c6: ldarg.0
+  0x0b18c8: ble -> 0x20b18cd
+  0x0b18cf: ldloc.s V_2
+  0x0b18d3: ldloc.1
+  0x0b18d7: ldloc.0
+  0x0b18d9: ldloc.0
+  0x0b18dc: stloc.0
+  0x0b18dd: stloc.0
+  0x0b18de: ldarg.0
+  0x0b18df: ldfld 0x04000816
+  0x0b18e4: brfalse.s -> 0x0b18f2
+  0x0b18e6: ldarg.0
+  0x0b18e7: ldfld 0x04000816
+  0x0b18ec: ldloc.0
+  0x0b18ed: callvirt 0x0a0000ec
+  0x0b18f2: ldarg.0
+  0x0b18f3: ldarg.1
+  0x0b18f4: stfld 0x04000816
+  0x0b18f9: ldarg.0
+  0x0b18fa: ldfld 0x04000816
+  0x0b18ff: brfalse.s -> 0x0b190d
+  0x0b1901: ldarg.0
+  0x0b1902: ldfld 0x04000816
+  0x0b1907: ldloc.0
+  0x0b1908: callvirt 0x0a0000ed
+  0x0b190d: ret
+  --------------------------------------------------
+  0x0b1910: ldc.i4.8
+  0x0b1911: ldarg.0
+  0x0b1912: ldfld 0x04000817
+  0x0b1917: ret
+  --------------------------------------------------
+  0x0b1918: stloc.s V_48
+  0x0b191a: ldarg.0
+  0x0b191c: ble -> 0x20b1921
+  0x0b1923: ldloc.s V_2
+  0x0b1927: ldloc.1
+  0x0b192b: ldloc.0
+  0x0b192d: ldloc.0
+  0x0b1930: stloc.0
+  0x0b1931: stloc.0
+  0x0b1932: ldarg.0
+  0x0b1933: ldfld 0x04000817
+  0x0b1938: brfalse.s -> 0x0b1946
+  0x0b193a: ldarg.0
+  0x0b193b: ldfld 0x04000817
+  0x0b1940: ldloc.0
+  0x0b1941: callvirt 0x0a0000ec
+  0x0b1946: ldarg.0
+  0x0b1947: ldarg.1
+  0x0b1948: stfld 0x04000817
+  0x0b194d: ldarg.0
+  0x0b194e: ldfld 0x04000817
+  0x0b1953: brfalse.s -> 0x0b1961
+  0x0b1955: ldarg.0
+  0x0b1956: ldfld 0x04000817
+  0x0b195b: ldloc.0
+  0x0b195c: callvirt 0x0a0000ed
+  0x0b1961: ret
+  --------------------------------------------------
+  0x0b1964: ldc.i4.8
+  0x0b1965: ldarg.0
+  0x0b1966: ldfld 0x04000818
+  0x0b196b: ret
+  --------------------------------------------------
+  0x0b196c: stloc.s V_48
+  0x0b196e: ldarg.0
+  0x0b1970: ble -> 0x20b1975
+  0x0b1977: ldloc.s V_2
+  0x0b197b: ldloc.1
+  0x0b197f: ldloc.0
+  0x0b1981: ldloc.0
+  0x0b1984: stloc.0
+  0x0b1985: stloc.0
+  0x0b1986: ldarg.0
+  0x0b1987: ldfld 0x04000818
+  0x0b198c: brfalse.s -> 0x0b199a
+  0x0b198e: ldarg.0
+  0x0b198f: ldfld 0x04000818
+  0x0b1994: ldloc.0
+  0x0b1995: callvirt 0x0a0000ec
+  0x0b199a: ldarg.0
+  0x0b199b: ldarg.1
+  0x0b199c: stfld 0x04000818
+  0x0b19a1: ldarg.0
+  0x0b19a2: ldfld 0x04000818
+  0x0b19a7: brfalse.s -> 0x0b19b5
+  0x0b19a9: ldarg.0
+  0x0b19aa: ldfld 0x04000818
+  0x0b19af: ldloc.0
+  0x0b19b0: callvirt 0x0a0000ed
+  0x0b19b5: ret
+  --------------------------------------------------
+  0x0b19b8: ldc.i4.8
+  0x0b19b9: ldarg.0
+  0x0b19ba: ldfld 0x04000819
+  0x0b19bf: ret
+  --------------------------------------------------
+  0x0b19c0: stloc.s V_48
+  0x0b19c2: ldarg.0
+  0x0b19c4: ble -> 0x20b19c9
+  0x0b19cb: ldloc.s V_2
+  0x0b19cf: ldloc.1
+  0x0b19d3: ldloc.0
+  0x0b19d5: ldloc.0
+  0x0b19d8: stloc.0
+  0x0b19d9: stloc.0
+  0x0b19da: ldarg.0
+  0x0b19db: ldfld 0x04000819
+  0x0b19e0: brfalse.s -> 0x0b19ee
+  0x0b19e2: ldarg.0
+  0x0b19e3: ldfld 0x04000819
+  0x0b19e8: ldloc.0
+  0x0b19e9: callvirt 0x0a0000ec
+  0x0b19ee: ldarg.0
+  0x0b19ef: ldarg.1
+  0x0b19f0: stfld 0x04000819
+  0x0b19f5: ldarg.0
+  0x0b19f6: ldfld 0x04000819
+  0x0b19fb: brfalse.s -> 0x0b1a09
+  0x0b19fd: ldarg.0
+  0x0b19fe: ldfld 0x04000819
+  0x0b1a03: ldloc.0
+  0x0b1a04: callvirt 0x0a0000ed
+  0x0b1a09: ret
+  --------------------------------------------------
+  0x0b1a0c: ldc.i4.8
+  0x0b1a0d: ldarg.0
+  0x0b1a0e: ldfld 0x0400081a
+  0x0b1a13: ret
+  --------------------------------------------------
+  0x0b1a15: ldarg.0
+  0x0b1a16: ldarg.1
+  0x0b1a17: stfld 0x0400081a
+  0x0b1a1c: ret
+  --------------------------------------------------
+  0x0b1a20: ldc.i4.8
+  0x0b1a21: ldarg.0
+  0x0b1a22: ldfld 0x0400081b
+  0x0b1a27: ret
+  --------------------------------------------------
+  0x0b1a29: ldarg.0
+  0x0b1a2a: ldarg.1
+  0x0b1a2b: stfld 0x0400081b
+  0x0b1a30: ret
+  --------------------------------------------------
+  0x0b1a34: stloc.s V_48
+  0x0b1a36: ldarg.3
+  0x0b1a38: stloc.1
+  0x0b1a39: ldloc.1
+  0x0b1a3f: ldloc.s V_2
+  0x0b1a41: ldfld 0x0400081c
+  0x0b1a46: brfalse.s -> 0x0b1a49
+  0x0b1a48: ret
+  --------------------------------------------------
+  0x0b1a49: ldc.i4.s 16
+  0x0b1a50: stloc.0
+  0x0b1a51: ldarg.0
+  0x0b1a52: callvirt 0x060010c7
+  0x0b1a57: callvirt 0x0a000016
+  0x0b1a5c: ldc.i4.0
+  0x0b1a5d: stloc.1
+  0x0b1a5e: ldarg.0
+  0x0b1a5f: ldfld 0x0400081d
+  0x0b1a64: ldfld 0x040002f9
+  0x0b1a69: stloc.2
+  0x0b1a6a: ldarg.0
+  0x0b1a6b: callvirt 0x060010c7
+  0x0b1a70: callvirt 0x0a00044d
+  0x0b1a75: callvirt 0x0a00044e
+  0x0b1a7a: ldarg.0
+  0x0b1a7b: callvirt 0x060010c7
+  0x0b1a80: ldc.i4.8
+  0x0b1a81: callvirt 0x0a000450
+  0x0b1a86: ldarg.0
+  0x0b1a87: callvirt 0x060010cb
+  0x0b1a8c: ldloc.2
+  0x0b1a8d: callvirt 0x0a000371
+  0x0b1a92: callvirt 0x0a000494
+  0x0b1a97: ldarg.0
+  0x0b1a98: callvirt 0x060010cb
+  0x0b1a9d: ldc.i4.1
+  0x0b1a9e: callvirt 0x0a000062
+  0x0b1aa3: ldarg.0
+  0x0b1aa4: callvirt 0x060010c7
+  0x0b1aa9: callvirt 0x0a000427
+  0x0b1aae: ldc.i4.0
+  0x0b1aaf: callvirt 0x0a000452
+  0x0b1ab4: ldstr 'Num'
+  0x0b1ab9: callvirt 0x0a00045b
+  0x0b1abe: ldarg.0
+  0x0b1abf: callvirt 0x060010c7
+  0x0b1ac4: callvirt 0x0a000427
+  0x0b1ac9: ldc.i4.1
+  0x0b1aca: callvirt 0x0a000452
+  0x0b1acf: ldstr 'Start Tick'
+  0x0b1ad4: callvirt 0x0a00045b
+  0x0b1ad9: ldarg.0
+  0x0b1ada: callvirt 0x060010c7
+  0x0b1adf: callvirt 0x0a000427
+  0x0b1ae4: ldc.i4.2
+  0x0b1ae5: callvirt 0x0a000452
+  0x0b1aea: ldstr 'NumEvtInMF'
+  0x0b1aef: callvirt 0x0a00045b
+  0x0b1af4: ldarg.0
+  0x0b1af5: callvirt 0x060010c7
+  0x0b1afa: callvirt 0x0a000427
+  0x0b1aff: ldc.i4.3
+  0x0b1b00: callvirt 0x0a000452
+  0x0b1b05: ldstr 'Track'
+  0x0b1b0a: callvirt 0x0a00045b
+  0x0b1b0f: ldarg.0
+  0x0b1b10: callvirt 0x060010c7
+  0x0b1b15: callvirt 0x0a000427
+  0x0b1b1a: ldc.i4.4
+  0x0b1b1b: callvirt 0x0a000452
+  0x0b1b20: ldstr 'Evt Type'
+  0x0b1b25: callvirt 0x0a00045b
+  0x0b1b2a: ldarg.0
+  0x0b1b2b: callvirt 0x060010c7
+  0x0b1b30: callvirt 0x0a000427
+  0x0b1b35: ldc.i4.5
+  0x0b1b36: callvirt 0x0a000452
+  0x0b1b3b: ldstr 'Channel'
+  0x0b1b40: callvirt 0x0a00045b
+  0x0b1b45: ldarg.0
+  0x0b1b46: callvirt 0x060010c7
+  0x0b1b4b: callvirt 0x0a000427
+  0x0b1b50: ldc.i4.6
+  0x0b1b51: callvirt 0x0a000452
+  0x0b1b56: ldstr 'Note/Control'
+  0x0b1b5b: callvirt 0x0a00045b
+  0x0b1b60: ldarg.0
+  0x0b1b61: callvirt 0x060010c7
+  0x0b1b66: callvirt 0x0a000427
+  0x0b1b6b: ldc.i4.7
+  0x0b1b6c: callvirt 0x0a000452
+  0x0b1b71: ldstr 'Value'
+  0x0b1b76: callvirt 0x0a00045b
+  0x0b1b7b: ldarg.0
+  0x0b1b7c: callvirt 0x060010c7
+  0x0b1b81: callvirt 0x0a000427
+  0x0b1b86: ldc.i4.3
+  0x0b1b87: callvirt 0x0a000452
+  0x0b1b8c: ldc.i4.s 50
+  0x0b1b8e: callvirt 0x0a00042b
+  0x0b1b93: ldarg.0
+  0x0b1b94: callvirt 0x060010c7
+  0x0b1b99: callvirt 0x0a000427
+  0x0b1b9e: ldc.i4.4
+  0x0b1b9f: callvirt 0x0a000452
+  0x0b1ba4: ldc.i4.s 115
+  0x0b1ba6: callvirt 0x0a00042b
+  0x0b1bab: ldarg.0
+  0x0b1bac: callvirt 0x060010c7
+  0x0b1bb1: callvirt 0x0a000427
+  0x0b1bb6: ldc.i4.5
+  0x0b1bb7: callvirt 0x0a000452
+  0x0b1bbc: ldc.i4.s 50
+  0x0b1bbe: callvirt 0x0a00042b
+  0x0b1bc3: ldarg.0
+  0x0b1bc4: callvirt 0x060010c7
+  0x0b1bc9: callvirt 0x0a000427
+  0x0b1bce: ldc.i4.6
+  0x0b1bcf: callvirt 0x0a000452
+  0x0b1bd4: ldc.i4 150
+  0x0b1bd9: callvirt 0x0a00042b
+  0x0b1bde: ldarg.0
+  0x0b1bdf: callvirt 0x060010c7
+  0x0b1be4: callvirt 0x0a000427
+  0x0b1be9: ldc.i4.7
+  0x0b1bea: callvirt 0x0a000452
+  0x0b1bef: ldc.i4.s 16
+  0x0b1bf1: callvirt 0x0a000495
+  0x0b1bf6: ldc.i4.0
+  0x0b1bf7: ldloc.2
+  0x0b1bf8: callvirt 0x0a000371
+  0x0b1bfd: ldc.i4.1
+  0x0b1bfe: sub.ovf
+  0x0b1bff: stloc.3
+  0x0b1c00: stloc.s V_4
+  0x0b1c02: br -> 0x0b1cf8
+  0x0b1c07: ldloc.2
+  0x0b1c08: ldloc.s V_4
+  0x0b1c0a: callvirt 0x0a000372
+  0x0b1c0f: ldfld 0x040007d8
+  0x0b1c14: ldc.i4.0
+  0x0b1c15: ble -> 0x0b1cf2
+  0x0b1c1a: ldarg.0
+  0x0b1c1b: ldloc.2
+  0x0b1c1c: ldloc.s V_4
+  0x0b1c1e: callvirt 0x0a000372
+  0x0b1c23: callvirt 0x060010e7
+  0x0b1c28: stloc.s V_5
+  0x0b1c2a: ldarg.0
+  0x0b1c2b: ldloc.2
+  0x0b1c2c: ldloc.s V_4
+  0x0b1c2e: callvirt 0x0a000372
+  0x0b1c33: callvirt 0x060010e8
+  0x0b1c38: stloc.s V_6
+  0x0b1c3a: ldarg.2
+  0x0b1c3b: ldstr 'ALL'
+  0x0b1c40: ldc.i4.0
+  0x0b1c41: call 0x0a00005f
+  0x0b1c46: ldc.i4.0
+  0x0b1c47: beq.s -> 0x0b1c58
+  0x0b1c49: ldarg.2
+  0x0b1c4a: ldloc.s V_5
+  0x0b1c4c: ldc.i4.0
+  0x0b1c4d: call 0x0a00005f
+  0x0b1c52: ldc.i4.0
+  0x0b1c53: bne.un -> 0x0b1cf2
+  0x0b1c58: ldarg.3
+  0x0b1c59: brtrue.s -> 0x0b1c6e
+  0x0b1c5b: ldloc.s V_6
+  0x0b1c5d: ldstr 'NOTE OFF'
+  0x0b1c62: ldc.i4.0
+  0x0b1c63: call 0x0a00005f
+  0x0b1c68: ldc.i4.0
+  0x0b1c69: beq -> 0x0b1cf2
+  0x0b1c6e: ldarg.s A_4
+  0x0b1c70: brtrue.s -> 0x0b1c82
+  0x0b1c72: ldloc.s V_6
+  0x0b1c74: ldstr 'NOTE ON'
+  0x0b1c79: ldc.i4.0
+  0x0b1c7a: call 0x0a00005f
+  0x0b1c7f: ldc.i4.0
+  0x0b1c80: beq.s -> 0x0b1cf2
+  0x0b1c82: ldarg.s A_5
+  0x0b1c84: brtrue.s -> 0x0b1c96
+  0x0b1c86: ldloc.s V_6
+  0x0b1c88: ldstr 'PITCH BEND'
+  0x0b1c8d: ldc.i4.0
+  0x0b1c8e: call 0x0a00005f
+  0x0b1c93: ldc.i4.0
+  0x0b1c94: beq.s -> 0x0b1cf2
+  0x0b1c96: ldarg.s A_6
+  0x0b1c98: brtrue.s -> 0x0b1cae
+  0x0b1c9a: ldloc.2
+  0x0b1c9b: ldloc.s V_4
+  0x0b1c9d: callvirt 0x0a000372
+  0x0b1ca2: ldfld 0x040007db
+  0x0b1ca7: ldc.i4 240
+  0x0b1cac: beq.s -> 0x0b1cf2
+  0x0b1cae: ldarg.s A_9
+  0x0b1cb0: brtrue.s -> 0x0b1cc6
+  0x0b1cb2: ldloc.2
+  0x0b1cb3: ldloc.s V_4
+  0x0b1cb5: callvirt 0x0a000372
+  0x0b1cba: ldfld 0x040007db
+  0x0b1cbf: ldc.i4 255
+  0x0b1cc4: beq.s -> 0x0b1cf2
+  0x0b1cc6: ldarg.s A_7
+  0x0b1cc8: brtrue.s -> 0x0b1cda
+  0x0b1cca: ldloc.s V_6
+  0x0b1ccc: ldstr 'CONTROL CHANGE'
+  0x0b1cd1: ldc.i4.0
+  0x0b1cd2: call 0x0a00005f
+  0x0b1cd7: ldc.i4.0
+  0x0b1cd8: beq.s -> 0x0b1cf2
+  0x0b1cda: ldarg.s A_8
+  0x0b1cdc: brtrue.s -> 0x0b1cee
+  0x0b1cde: ldloc.s V_6
+  0x0b1ce0: ldstr 'PROGRAM CHANGE'
+  0x0b1ce5: ldc.i4.0
+  0x0b1ce6: call 0x0a00005f
+  0x0b1ceb: ldc.i4.0
+  0x0b1cec: beq.s -> 0x0b1cf2
+  0x0b1cee: ldloc.1
+  0x0b1cef: ldc.i4.1
+  0x0b1cf0: add.ovf
+  0x0b1cf1: stloc.1
+  0x0b1cf2: ldloc.s V_4
+  0x0b1cf4: ldc.i4.1
+  0x0b1cf5: add.ovf
+  0x0b1cf6: stloc.s V_4
+  0x0b1cf8: ldloc.s V_4
+  0x0b1cfa: ldloc.3
+  0x0b1cfb: ble -> 0x0b1c07
+  0x0b1d00: ldarg.0
+  0x0b1d01: callvirt 0x060010c7
+  0x0b1d06: ldloc.1
+  0x0b1d07: callvirt 0x0a00044f
+  0x0b1d0c: ldarg.0
+  0x0b1d0d: callvirt 0x060010d1
+  0x0b1d14: call 0x0a00038f
+  0x0b1d19: ldstr ' Events'
+  0x0b1d1e: call 0x0a000079
+  0x0b1d23: callvirt 0x0a0000d1
+  0x0b1d28: ldc.i4.0
+  0x0b1d29: stloc.1
+  0x0b1d2a: ldc.i4.0
+  0x0b1d2b: ldloc.2
+  0x0b1d2c: callvirt 0x0a000371
+  0x0b1d31: ldc.i4.1
+  0x0b1d32: sub.ovf
+  0x0b1d33: stloc.s V_7
+  0x0b1d35: stloc.s V_8
+  0x0b1d37: br -> 0x0b2098
+  0x0b1d3c: ldloc.2
+  0x0b1d3d: ldloc.s V_8
+  0x0b1d3f: callvirt 0x0a000372
+  0x0b1d44: ldfld 0x040007d8
+  0x0b1d49: ldc.i4.0
+  0x0b1d4a: ble -> 0x0b2066
+  0x0b1d4f: ldarg.0
+  0x0b1d50: ldloc.2
+  0x0b1d51: ldloc.s V_8
+  0x0b1d53: callvirt 0x0a000372
+  0x0b1d58: callvirt 0x060010e7
+  0x0b1d5d: stloc.s V_5
+  0x0b1d5f: ldarg.0
+  0x0b1d60: ldloc.2
+  0x0b1d61: ldloc.s V_8
+  0x0b1d63: callvirt 0x0a000372
+  0x0b1d68: callvirt 0x060010e8
+  0x0b1d6d: stloc.s V_6
+  0x0b1d6f: ldarg.2
+  0x0b1d70: ldstr 'ALL'
+  0x0b1d75: ldc.i4.0
+  0x0b1d76: call 0x0a00005f
+  0x0b1d7b: ldc.i4.0
+  0x0b1d7c: beq.s -> 0x0b1d8d
+  0x0b1d7e: ldarg.2
+  0x0b1d7f: ldloc.s V_5
+  0x0b1d81: ldc.i4.0
+  0x0b1d82: call 0x0a00005f
+  0x0b1d87: ldc.i4.0
+  0x0b1d88: bne.un -> 0x0b2066
+  0x0b1d8d: ldarg.3
+  0x0b1d8e: brtrue.s -> 0x0b1da3
+  0x0b1d90: ldloc.s V_6
+  0x0b1d92: ldstr 'NOTE OFF'
+  0x0b1d97: ldc.i4.0
+  0x0b1d98: call 0x0a00005f
+  0x0b1d9d: ldc.i4.0
+  0x0b1d9e: beq -> 0x0b2066
+  0x0b1da3: ldarg.s A_4
+  0x0b1da5: brtrue.s -> 0x0b1dba
+  0x0b1da7: ldloc.s V_6
+  0x0b1da9: ldstr 'NOTE ON'
+  0x0b1dae: ldc.i4.0
+  0x0b1daf: call 0x0a00005f
+  0x0b1db4: ldc.i4.0
+  0x0b1db5: beq -> 0x0b2066
+  0x0b1dba: ldarg.s A_5
+  0x0b1dbc: brtrue.s -> 0x0b1dd1
+  0x0b1dbe: ldloc.s V_6
+  0x0b1dc0: ldstr 'PITCH BEND'
+  0x0b1dc5: ldc.i4.0
+  0x0b1dc6: call 0x0a00005f
+  0x0b1dcb: ldc.i4.0
+  0x0b1dcc: beq -> 0x0b2066
+  0x0b1dd1: ldarg.s A_6
+  0x0b1dd3: brtrue.s -> 0x0b1dec
+  0x0b1dd5: ldloc.2
+  0x0b1dd6: ldloc.s V_8
+  0x0b1dd8: callvirt 0x0a000372
+  0x0b1ddd: ldfld 0x040007db
+  0x0b1de2: ldc.i4 240
+  0x0b1de7: beq -> 0x0b2066
+  0x0b1dec: ldarg.s A_9
+  0x0b1dee: brtrue.s -> 0x0b1e07
+  0x0b1df0: ldloc.2
+  0x0b1df1: ldloc.s V_8
+  0x0b1df3: callvirt 0x0a000372
+  0x0b1df8: ldfld 0x040007db
+  0x0b1dfd: ldc.i4 255
+  0x0b1e02: beq -> 0x0b2066
+  0x0b1e07: ldarg.s A_7
+  0x0b1e09: brtrue.s -> 0x0b1e1e
+  0x0b1e0b: ldloc.s V_6
+  0x0b1e0d: ldstr 'CONTROL CHANGE'
+  0x0b1e12: ldc.i4.0
+  0x0b1e13: call 0x0a00005f
+  0x0b1e18: ldc.i4.0
+  0x0b1e19: beq -> 0x0b2066
+  0x0b1e1e: ldarg.s A_8
+  0x0b1e20: brtrue.s -> 0x0b1e35
+  0x0b1e22: ldloc.s V_6
+  0x0b1e24: ldstr 'PROGRAM CHANGE'
+  0x0b1e29: ldc.i4.0
+  0x0b1e2a: call 0x0a00005f
+  0x0b1e2f: ldc.i4.0
+  0x0b1e30: beq -> 0x0b2066
+  0x0b1e35: ldarg.0
+  0x0b1e36: callvirt 0x060010c7
+  0x0b1e3b: callvirt 0x0a00044d
+  0x0b1e40: ldloc.1
+  0x0b1e41: callvirt 0x0a000456
+  0x0b1e46: callvirt 0x0a00045c
+  0x0b1e4b: ldc.i4.0
+  0x0b1e4c: callvirt 0x0a00045d
+  0x0b1e51: ldloc.s V_8
+  0x0b1e54: sub
+  0x0b1e58: callvirt 0x0a000458
+  0x0b1e5d: ldarg.0
+  0x0b1e5e: callvirt 0x060010c7
+  0x0b1e63: callvirt 0x0a00044d
+  0x0b1e68: ldloc.1
+  0x0b1e69: callvirt 0x0a000456
+  0x0b1e6e: callvirt 0x0a00045c
+  0x0b1e73: ldc.i4.1
+  0x0b1e74: callvirt 0x0a00045d
+  0x0b1e79: ldc.i4.5
+  0x0b1e7f: stloc.s V_9
+  0x0b1e81: ldloc.s V_9
+  0x0b1e83: ldc.i4.0
+  0x0b1e84: ldloc.2
+  0x0b1e85: ldloc.s V_8
+  0x0b1e87: callvirt 0x0a000372
+  0x0b1e8c: ldfld 0x040007da
+  0x0b1e91: call 0x0a00012e
+  0x0b1e9b: ldloc.s V_9
+  0x0b1e9d: ldc.i4.1
+  0x0b1e9e: ldstr '   '
+  0x0b1ea8: ldloc.s V_9
+  0x0b1eaa: ldc.i4.2
+  0x0b1eab: ldloc.2
+  0x0b1eac: ldloc.s V_8
+  0x0b1eae: callvirt 0x0a000372
+  0x0b1eb3: ldfld 0x040007da
+  0x0b1eb8: ldarg.0
+  0x0b1eb9: ldfld 0x0400081d
+  0x0b1ebe: ldfld 0x040002f7
+  0x0b1ec3: div
+  0x0b1ec4: ldc.i4.1
+  0x0b1ec5: add.ovf
+  0x0b1ec6: call 0x0a00012e
+  0x0b1ed0: ldloc.s V_9
+  0x0b1ed2: ldc.i4.3
+  0x0b1ed3: ldstr ':'
+  0x0b1edd: ldloc.s V_9
+  0x0b1edf: ldc.i4.4
+  0x0b1ee0: ldloc.2
+  0x0b1ee1: ldloc.s V_8
+  0x0b1ee3: callvirt 0x0a000372
+  0x0b1ee8: ldfld 0x040007da
+  0x0b1eed: ldarg.0
+  0x0b1eee: ldfld 0x0400081d
+  0x0b1ef3: ldfld 0x040002f7
+  0x0b1ef8: rem
+  0x0b1ef9: call 0x0a00012e
+  0x0b1f03: ldloc.s V_9
+  0x0b1f05: call 0x0a0000c3
+  0x0b1f0a: callvirt 0x0a000458
+  0x0b1f0f: ldarg.0
+  0x0b1f10: callvirt 0x060010c7
+  0x0b1f15: callvirt 0x0a00044d
+  0x0b1f1a: ldloc.1
+  0x0b1f1b: callvirt 0x0a000456
+  0x0b1f20: callvirt 0x0a00045c
+  0x0b1f25: ldc.i4.2
+  0x0b1f26: callvirt 0x0a00045d
+  0x0b1f2b: ldloc.2
+  0x0b1f2c: ldloc.s V_8
+  0x0b1f2e: callvirt 0x0a000372
+  0x0b1f33: ldfld 0x040007d7
+  0x0b1f39: sub
+  0x0b1f3d: callvirt 0x0a000458
+  0x0b1f42: ldarg.0
+  0x0b1f43: callvirt 0x060010c7
+  0x0b1f48: callvirt 0x0a00044d
+  0x0b1f4d: ldloc.1
+  0x0b1f4e: callvirt 0x0a000456
+  0x0b1f53: callvirt 0x0a00045c
+  0x0b1f58: ldc.i4.3
+  0x0b1f59: callvirt 0x0a00045d
+  0x0b1f5e: ldloc.2
+  0x0b1f5f: ldloc.s V_8
+  0x0b1f61: callvirt 0x0a000372
+  0x0b1f66: ldfld 0x040007d8
+  0x0b1f6c: and
+  0x0b1f70: callvirt 0x0a000458
+  0x0b1f75: ldarg.0
+  0x0b1f76: callvirt 0x060010c7
+  0x0b1f7b: callvirt 0x0a00044d
+  0x0b1f80: ldloc.1
+  0x0b1f81: callvirt 0x0a000456
+  0x0b1f86: callvirt 0x0a00045c
+  0x0b1f8b: ldc.i4.4
+  0x0b1f8c: callvirt 0x0a00045d
+  0x0b1f91: ldloc.s V_6
+  0x0b1f93: callvirt 0x0a000458
+  0x0b1f98: ldarg.0
+  0x0b1f99: callvirt 0x060010c7
+  0x0b1f9e: callvirt 0x0a00044d
+  0x0b1fa3: ldloc.1
+  0x0b1fa4: callvirt 0x0a000456
+  0x0b1fa9: callvirt 0x0a00045c
+  0x0b1fae: ldc.i4.5
+  0x0b1faf: callvirt 0x0a00045d
+  0x0b1fb4: ldloc.s V_5
+  0x0b1fb6: callvirt 0x0a000458
+  0x0b1fbb: ldarg.0
+  0x0b1fbc: callvirt 0x060010c7
+  0x0b1fc1: callvirt 0x0a00044d
+  0x0b1fc6: ldloc.1
+  0x0b1fc7: callvirt 0x0a000456
+  0x0b1fcc: callvirt 0x0a00045c
+  0x0b1fd1: ldc.i4.6
+  0x0b1fd2: callvirt 0x0a00045d
+  0x0b1fd7: ldarg.0
+  0x0b1fd8: ldloc.2
+  0x0b1fd9: ldloc.s V_8
+  0x0b1fdb: callvirt 0x0a000372
+  0x0b1fe0: callvirt 0x060010e5
+  0x0b1fe5: callvirt 0x0a000458
+  0x0b1fea: ldarg.0
+  0x0b1feb: callvirt 0x060010c7
+  0x0b1ff0: callvirt 0x0a00044d
+  0x0b1ff5: ldloc.1
+  0x0b1ff6: callvirt 0x0a000456
+  0x0b1ffb: callvirt 0x0a00045c
+  0x0b2000: ldc.i4.7
+  0x0b2001: callvirt 0x0a00045d
+  0x0b2006: ldarg.0
+  0x0b2007: ldloc.2
+  0x0b2008: ldloc.s V_8
+  0x0b200a: callvirt 0x0a000372
+  0x0b200f: callvirt 0x060010e4
+  0x0b2014: callvirt 0x0a000458
+  0x0b2019: ldarg.0
+  0x0b201a: callvirt 0x060010c7
+  0x0b201f: callvirt 0x0a00044d
+  0x0b2024: ldloc.1
+  0x0b2025: callvirt 0x0a000456
+  0x0b202a: callvirt 0x0a000459
+  0x0b202f: ldarg.0
+  0x0b2030: ldloc.2
+  0x0b2031: ldloc.s V_8
+  0x0b2033: callvirt 0x0a000372
+  0x0b2038: callvirt 0x060010e3
+  0x0b203d: callvirt 0x0a00043e
+  0x0b2042: ldloc.s V_5
+  0x0b2048: stloc.0
+  0x0b2049: ldc.i4.0
+  0x0b204a: call 0x0a00005f
+  0x0b204f: ldc.i4.0
+  0x0b2050: beq.s -> 0x0b2062
+  0x0b2052: ldloc.0
+  0x0b2053: ldloc.2
+  0x0b2054: ldloc.s V_8
+  0x0b2056: callvirt 0x0a000372
+  0x0b205b: ldfld 0x040007e0
+  0x0b2060: ldc.i4.1
+  0x0b2062: ldloc.1
+  0x0b2063: ldc.i4.1
+  0x0b2064: add.ovf
+  0x0b2065: stloc.1
+  0x0b2066: ldarg.0
+  0x0b2067: callvirt 0x060010cb
+  0x0b206c: callvirt 0x0a000496
+  0x0b2071: ldc.i4 200
+  0x0b2076: div
+  0x0b2077: ldloc.s V_8
+  0x0b2079: ldc.i4.1
+  0x0b207a: add.ovf
+  0x0b207b: ldc.i4 200
+  0x0b2080: div
+  0x0b2081: beq.s -> 0x0b2092
+  0x0b2083: ldarg.0
+  0x0b2084: callvirt 0x060010cb
+  0x0b2089: ldloc.s V_8
+  0x0b208b: ldc.i4.1
+  0x0b208c: add.ovf
+  0x0b208d: callvirt 0x0a000497
+  0x0b2092: ldloc.s V_8
+  0x0b2094: ldc.i4.1
+  0x0b2095: add.ovf
+  0x0b2096: stloc.s V_8
+  0x0b2098: ldloc.s V_8
+  0x0b209a: ldloc.s V_7
+  0x0b209c: ble -> 0x0b1d3c
+  0x0b20a2: stloc.2
+  0x0b20a3: ldarg.1
+  0x0b20a4: brfalse.s -> 0x0b2104
+  0x0b20a6: ldarg.0
+  0x0b20a7: callvirt 0x060010c9
+  0x0b20ac: callvirt 0x0a0000df
+  0x0b20b1: callvirt 0x0a000100
+  0x0b20b6: ldarg.0
+  0x0b20b7: callvirt 0x060010c9
+  0x0b20bc: callvirt 0x0a0000df
+  0x0b20c1: ldstr 'ALL'
+  0x0b20c6: callvirt 0x0a000104
+  0x0b20cc: ldc.i4.0
+  0x0b20cd: stloc.s V_10
+  0x0b20cf: br.s -> 0x0b20fc
+  0x0b20d1: ldloc.s V_10
+  0x0b20d3: ldc.i4.1
+  0x0b20d4: add
+  0x0b20d6: stloc.s V_10
+  0x0b20d8: ldloc.s V_10
+  0x0b20da: ldc.i4.s 15
+  0x0b20dc: ble.un.s -> 0x0b20fc
+  0x0b20de: br.s -> 0x0b2104
+  0x0b20e0: ldarg.0
+  0x0b20e1: callvirt 0x060010c9
+  0x0b20e6: callvirt 0x0a0000df
+  0x0b20eb: ldloc.s V_10
+  0x0b20ed: ldc.i4.1
+  0x0b20ee: add.ovf
+  0x0b20f0: sub
+  0x0b20f4: callvirt 0x0a000104
+  0x0b20fa: br.s -> 0x0b20d1
+  0x0b20fc: ldloc.0
+  0x0b20fd: ldloc.s V_10
+  0x0b2100: brfalse.s -> 0x0b20d1
+  0x0b2102: br.s -> 0x0b20e0
+  0x0b2104: ldarg.0
+  0x0b2105: ldc.i4.1
+  0x0b2106: stfld 0x0400081c
+  0x0b210b: ldarg.0
+  0x0b210c: callvirt 0x060010c9
+  0x0b2111: callvirt 0x0a000114
+  0x0b2116: ldarg.2
+  0x0b2117: ldc.i4.0
+  0x0b2118: call 0x0a00005f
+  0x0b211d: ldc.i4.0
+  0x0b211e: beq.s -> 0x0b212c
+  0x0b2120: ldarg.0
+  0x0b2121: callvirt 0x060010c9
+  0x0b2126: ldarg.2
+  0x0b2127: callvirt 0x0a00010f
+  0x0b212c: ldarg.0
+  0x0b212d: ldc.i4.0
+  0x0b212e: stfld 0x0400081c
+  0x0b2133: ldarg.0
+  0x0b2134: callvirt 0x060010c7
+  0x0b2139: callvirt 0x0a000072
+  0x0b213e: ldarg.0
+  0x0b213f: callvirt 0x060010cb
+  0x0b2144: ldc.i4.0
+  0x0b2145: callvirt 0x0a000062
+  0x0b214a: ret
+  --------------------------------------------------
+  0x0b214c: ldarg.1
+  0x0b214d: bgt.s -> 0x0b2152
+  0x0b2158: ldarg.0
+  0x0b2159: call 0x06001078
+  0x0b215e: callvirt 0x0600107e
+  0x0b2163: callvirt 0x0a00008c
+  0x0b2168: callvirt 0x0a00008d
+  0x0b216d: ldarg.0
+  0x0b216e: call 0x06001075
+  0x0b2173: callvirt 0x0a00007b
+  0x0b2178: call 0x06001078
+  0x0b217d: callvirt 0x0600107e
+  0x0b2182: ldfld 0x04000648
+  0x0b2187: callvirt 0x0a000316
+  0x0b218c: stfld 0x0400081e
+  0x0b2191: ldarg.0
+  0x0b2192: ldfld 0x0400081d
+  0x0b2197: ldarg.0
+  0x0b2199: ldc.i4.8
+  0x0b219a: ldloc.2
+  0x0b219c: ldarg.2
+  0x0b219d: ldc.i4.1
+  0x0b219e: callvirt 0x0600064c
+  0x0b21a3: ret
+  --------------------------------------------------
+  0x0b21a4: stloc.s V_48
+  0x0b21a6: ldarg.0
+  0x0b21af: ldloc.s V_3
+  0x0b21b1: ldfld 0x040007db
+  0x0b21b6: stloc.0
+  0x0b21b7: ldloc.0
+  0x0b21b8: ldc.i4 240
+  0x0b21bd: bne.un.s -> 0x0b21ca
+  0x0b21bf: call 0x0a000498
+  0x0b21c4: stloc.1
+  0x0b21c5: br -> 0x0b2252
+  0x0b21ca: ldloc.0
+  0x0b21cb: ldc.i4 255
+  0x0b21d0: bne.un.s -> 0x0b21da
+  0x0b21d2: call 0x0a0001da
+  0x0b21d7: stloc.1
+  0x0b21d8: br.s -> 0x0b2252
+  0x0b21da: ldarg.1
+  0x0b21db: ldfld 0x040007dc
+  0x0b21e0: ldc.i4.8
+  0x0b21e1: sub
+  0x0b21e2: SWITCH (7 cases): 0->0x0b220b, 1->0x0b2213, 2->0x0b222c, 3->0x0b2234, 4->0x0b223c, 5->0x0b2244, 6->0x0b224c
+  0x0b2203: call 0x0a0000de
+  0x0b2208: stloc.1
+  0x0b2209: br.s -> 0x0b2252
+  0x0b220b: call 0x0a0001c7
+  0x0b2210: stloc.1
+  0x0b2211: br.s -> 0x0b2252
+  0x0b2213: ldarg.1
+  0x0b2214: ldfld 0x040007e2
+  0x0b2219: ldc.i4.0
+  0x0b221a: bne.un.s -> 0x0b2224
+  0x0b221c: call 0x0a0001c7
+  0x0b2221: stloc.1
+  0x0b2222: br.s -> 0x0b2252
+  0x0b2224: call 0x0a0002d3
+  0x0b2229: stloc.1
+  0x0b222a: br.s -> 0x0b2252
+  0x0b222c: call 0x0a000337
+  0x0b2231: stloc.1
+  0x0b2232: br.s -> 0x0b2252
+  0x0b2234: call 0x0a000499
+  0x0b2239: stloc.1
+  0x0b223a: br.s -> 0x0b2252
+  0x0b223c: call 0x0a0001e1
+  0x0b2241: stloc.1
+  0x0b2242: br.s -> 0x0b2252
+  0x0b2244: call 0x0a0001cc
+  0x0b2249: stloc.1
+  0x0b224a: br.s -> 0x0b2252
+  0x0b224c: call 0x0a00049a
+  0x0b2251: stloc.1
+  0x0b2252: ldloc.1
+  0x0b2253: ret
+  --------------------------------------------------
+  0x0b2254: stloc.s V_48
+  0x0b2256: ldarg.3
+  0x0b2258: brtrue.s -> 0x0b225b
+  0x0b225f: ldloc.s V_3
+  0x0b2261: ldfld 0x040007db
+  0x0b2266: stloc.0
+  0x0b2267: ldloc.0
+  0x0b2268: ldc.i4 240
+  0x0b226d: bne.un.s -> 0x0b2280
+  0x0b226f: ldarg.1
+  0x0b2270: ldfld 0x040007de
+  0x0b2275: call 0x0600137e
+  0x0b227a: stloc.1
+  0x0b227b: br -> 0x0b238b
+  0x0b2280: ldloc.0
+  0x0b2281: ldc.i4 255
+  0x0b2286: bne.un -> 0x0b2312
+  0x0b228b: ldarg.1
+  0x0b228c: ldfld 0x040007dc
+  0x0b2291: stloc.2
+  0x0b2292: ldloc.2
+  0x0b2293: ldc.i4.1
+  0x0b2294: blt.un.s -> 0x0b22a6
+  0x0b2296: ldloc.2
+  0x0b2297: ldc.i4.7
+  0x0b2298: bgt.un.s -> 0x0b22a6
+  0x0b229a: ldarg.1
+  0x0b229b: ldfld 0x040007df
+  0x0b22a0: stloc.1
+  0x0b22a1: br -> 0x0b238b
+  0x0b22a6: ldloc.2
+  0x0b22a7: ldc.i4.s 81
+  0x0b22a9: bne.un.s -> 0x0b22c6
+  0x0b22ab: ldarg.1
+  0x0b22ac: ldfld 0x040007de
+  0x0b22b1: call 0x06001387
+  0x0b22b6: call 0x06001388
+  0x0b22bb: call 0x0a00012e
+  0x0b22c0: stloc.1
+  0x0b22c1: br -> 0x0b238b
+  0x0b22c6: ldloc.2
+  0x0b22c7: ldc.i4.s 88
+  0x0b22c9: bne.un.s -> 0x0b2304
+  0x0b22cb: ldarg.1
+  0x0b22cc: ldfld 0x040007de
+  0x0b22d1: ldc.i4.0
+  0x0b22d3: call 0x0a0000c2
+  0x0b22d8: ldstr '/'
+  0x0b22e5: bne.un -> 0x7e99ded
+  0x0b22eb: ldarg.2
+  0x0b22ec: ldc.i4.1
+  0x0b22ef: call 0x0a0000b6
+  0x0b22f4: call 0x0a00017a
+  0x0b22f9: call 0x0a000081
+  0x0b22fe: stloc.1
+  0x0b22ff: br -> 0x0b238b
+  0x0b2304: ldarg.1
+  0x0b2305: ldfld 0x040007de
+  0x0b230a: call 0x0600137e
+  0x0b230f: stloc.1
+  0x0b2310: br.s -> 0x0b238b
+  0x0b2312: ldarg.1
+  0x0b2313: ldfld 0x040007dc
+  0x0b2318: ldc.i4.s 12
+  0x0b231a: sub
+  0x0b231b: SWITCH (3 cases): 0->0x0b233a, 1->0x0b2342, 2->0x0b234a
+  0x0b232c: ldarg.1
+  0x0b232d: ldfld 0x040007e2
+  0x0b2332: call 0x0a0000c2
+  0x0b2337: stloc.1
+  0x0b2338: br.s -> 0x0b238b
+  0x0b233e: stloc.0
+  0x0b233f: stloc.1
+  0x0b2340: br.s -> 0x0b238b
+  0x0b2346: stloc.0
+  0x0b2347: stloc.1
+  0x0b2348: br.s -> 0x0b238b
+  0x0b234a: ldc.i4 8192
+  0x0b234f: ldarg.1
+  0x0b2350: ldfld 0x040007e2
+  0x0b2355: ldc.i4 128
+  0x0b235b: sub.ovf
+  0x0b235c: ldarg.1
+  0x0b235d: ldfld 0x040007e1
+  0x0b2362: add.ovf
+  0x0b2363: stloc.3
+  0x0b2364: ldloc.3
+  0x0b2365: ldc.i4.0
+  0x0b2367: ldarg.0
+  0x0b2368: ldstr '+'
+  0x0b236e: ldarg.1
+  0x0b236f: call 0x0a00038f
+  0x0b2374: call 0x0a000079
+  0x0b237a: ldarg.1
+  0x0b237b: call 0x0a00038f
+  0x0b2380: call 0x0a0000b9
+  0x0b2385: call 0x0a000132
+  0x0b238a: stloc.1
+  0x0b238b: ldloc.1
+  0x0b238c: ret
+  --------------------------------------------------
+  0x0b2390: stloc.s V_48
+  0x0b2392: ldarg.2
+  0x0b239b: ldloc.s V_3
+  0x0b239d: ldfld 0x040007db
+  0x0b23a2: stloc.0
+  0x0b23a3: ldloc.0
+  0x0b23a4: ldc.i4 240
+  0x0b23a9: bne.un.s -> 0x0b23b3
+  0x0b23af: stloc.0
+  0x0b23b0: stloc.1
+  0x0b23b1: br.s -> 0x0b2425
+  0x0b23b3: ldloc.0
+  0x0b23b4: ldc.i4 255
+  0x0b23b9: bne.un.s -> 0x0b23c3
+  0x0b23bf: stloc.0
+  0x0b23c0: stloc.1
+  0x0b23c1: br.s -> 0x0b2425
+  0x0b23c3: ldarg.1
+  0x0b23c4: ldfld 0x040007dc
+  0x0b23c9: ldc.i4.8
+  0x0b23ca: sub
+  0x0b23cb: SWITCH (4 cases): 0->0x0b23e2, 1->0x0b23e2, 2->0x0b240a, 3->0x0b2418
+  0x0b23e0: br.s -> 0x0b240a
+  0x0b23e2: ldarg.1
+  0x0b23e3: ldfld 0x040007e1
+  0x0b23e8: call 0x0a0000c2
+  0x0b23ed: ldstr ' ('
+  0x0b23f2: ldarg.1
+  0x0b23f3: ldfld 0x040007e1
+  0x0b23f8: call 0x06001380
+  0x0b23fd: ldstr ')'
+  0x0b2402: call 0x0a000161
+  0x0b2407: stloc.1
+  0x0b2408: br.s -> 0x0b2425
+  0x0b240a: ldarg.1
+  0x0b240b: ldfld 0x040007e1
+  0x0b2410: call 0x0a0000c2
+  0x0b2415: stloc.1
+  0x0b2416: br.s -> 0x0b2425
+  0x0b2418: ldarg.0
+  0x0b2419: ldarg.1
+  0x0b241a: ldfld 0x040007e1
+  0x0b241f: callvirt 0x060010e6
+  0x0b2424: stloc.1
+  0x0b2425: ldloc.1
+  0x0b2426: ret
+  --------------------------------------------------
+  0x0b2428: stloc.s V_48
+  0x0b242a: ldarg.0
+  0x0b2430: stloc.2
+  0x0b2433: ldloc.s V_3
+  0x0b2435: stloc.0
+  0x0b2436: ldloc.0
+  0x0b2437: ldc.i4.0
+  0x0b2438: bne.un.s -> 0x0b2440
+  0x0b243a: ldstr 'BANK SELECT 0'
+  0x0b243f: ret
+  --------------------------------------------------
+  0x0b2440: ldloc.0
+  0x0b2441: ldc.i4.1
+  0x0b2442: bne.un.s -> 0x0b244a
+  0x0b2444: ldstr 'MODULATION'
+  0x0b2449: ret
+  --------------------------------------------------
+  0x0b244a: ldloc.0
+  0x0b244b: ldc.i4.7
+  0x0b244c: bne.un.s -> 0x0b2454
+  0x0b244e: ldstr 'VOLUME'
+  0x0b2453: ret
+  --------------------------------------------------
+  0x0b2454: ldloc.0
+  0x0b2455: ldc.i4.s 10
+  0x0b2457: bne.un.s -> 0x0b245f
+  0x0b2459: ldstr 'PAN'
+  0x0b245e: ret
+  --------------------------------------------------
+  0x0b245f: ldloc.0
+  0x0b2460: ldc.i4.s 11
+  0x0b2462: bne.un.s -> 0x0b246a
+  0x0b2464: ldstr 'EXPRESSION'
+  0x0b2469: ret
+  --------------------------------------------------
+  0x0b246a: ldloc.0
+  0x0b246b: ldc.i4.s 32
+  0x0b246d: bne.un.s -> 0x0b2475
+  0x0b246f: ldstr 'BANK SELECT 32'
+  0x0b2474: ret
+  --------------------------------------------------
+  0x0b2475: ldloc.0
+  0x0b2476: ldc.i4.s 64
+  0x0b2478: bne.un.s -> 0x0b2480
+  0x0b247a: ldstr 'SUSTAIN'
+  0x0b247f: ret
+  --------------------------------------------------
+  0x0b2480: ldloc.0
+  0x0b2481: ldc.i4.s 71
+  0x0b2483: bne.un.s -> 0x0b248b
+  0x0b2485: ldstr 'FILTER RESONANCE'
+  0x0b248a: ret
+  --------------------------------------------------
+  0x0b248b: ldloc.0
+  0x0b248c: ldc.i4.s 72
+  0x0b248e: bne.un.s -> 0x0b2496
+  0x0b2490: ldstr 'RELEASE TIME'
+  0x0b2495: ret
+  --------------------------------------------------
+  0x0b2496: ldloc.0
+  0x0b2497: ldc.i4.s 73
+  0x0b2499: bne.un.s -> 0x0b24a1
+  0x0b249b: ldstr 'ATTACK TIME'
+  0x0b24a0: ret
+  --------------------------------------------------
+  0x0b24a1: ldloc.0
+  0x0b24a2: ldc.i4.s 74
+  0x0b24a4: bne.un.s -> 0x0b24ac
+  0x0b24a6: ldstr 'BRIGHTNESS'
+  0x0b24ab: ret
+  --------------------------------------------------
+  0x0b24ac: ldloc.0
+  0x0b24ad: ldc.i4.s 75
+  0x0b24af: bne.un.s -> 0x0b24b7
+  0x0b24b1: ldstr 'DECAY TIME'
+  0x0b24b6: ret
+  --------------------------------------------------
+  0x0b24b7: ldloc.0
+  0x0b24b8: ldc.i4.s 91
+  0x0b24ba: bne.un.s -> 0x0b24c2
+  0x0b24bc: ldstr 'REVERB'
+  0x0b24c1: ret
+  --------------------------------------------------
+  0x0b24c2: ldloc.0
+  0x0b24c3: ldc.i4.s 93
+  0x0b24c5: bne.un.s -> 0x0b24cd
+  0x0b24c7: ldstr 'CHORUS'
+  0x0b24cc: ret
+  --------------------------------------------------
+  0x0b24cd: ldloc.0
+  0x0b24ce: ldc.i4.s 94
+  0x0b24d0: bne.un.s -> 0x0b24d8
+  0x0b24d2: ldstr 'FX3'
+  0x0b24d7: ret
+  --------------------------------------------------
+  0x0b24d8: ldloc.0
+  0x0b24d9: ldc.i4.s 121
+  0x0b24db: bne.un.s -> 0x0b24e3
+  0x0b24dd: ldstr 'RESET ALL CONTROLLERS'
+  0x0b24e2: ret
+  --------------------------------------------------
+  0x0b24e3: ldarg.1
+  0x0b24e4: call 0x0a0000c2
+  0x0b24e9: ret
+  --------------------------------------------------
+  0x0b24ec: stloc.s V_48
+  0x0b24ee: ldarg.0
+  0x0b24f0: blt.un.s -> 0x0b24f2
+  0x0b24f7: ldloc.s V_3
+  0x0b24f9: ldfld 0x040007db
+  0x0b24fe: stloc.0
+  0x0b24ff: ldloc.0
+  0x0b2500: ldc.i4 240
+  0x0b2505: bne.un.s -> 0x0b250f
+  0x0b250b: stloc.0
+  0x0b250c: stloc.1
+  0x0b250d: br.s -> 0x0b252d
+  0x0b250f: ldloc.0
+  0x0b2510: ldc.i4 255
+  0x0b2515: bne.un.s -> 0x0b251f
+  0x0b251b: stloc.0
+  0x0b251c: stloc.1
+  0x0b251d: br.s -> 0x0b252d
+  0x0b251f: ldarg.1
+  0x0b2520: ldfld 0x040007e0
+  0x0b2525: ldc.i4.1
+  0x0b2526: add.ovf
+  0x0b2527: call 0x0a00012e
+  0x0b252c: stloc.1
+  0x0b252d: ldloc.1
+  0x0b252e: ret
+  --------------------------------------------------
+  0x0b2530: stloc.s V_48
+  0x0b2532: ldarg.1
+  0x0b2535: ldarg.0
+  0x0b253b: ldloc.s V_3
+  0x0b253d: ldfld 0x040007db
+  0x0b2542: stloc.0
+  0x0b2543: ldloc.0
+  0x0b2544: ldc.i4 240
+  0x0b2549: bne.un.s -> 0x0b256b
+  0x0b254b: ldstr 'SYSEX ('
+  0x0b2550: ldarg.1
+  0x0b2551: ldfld 0x040007dd
+  0x0b2556: call 0x0a00012e
+  0x0b255b: ldstr ')'
+  0x0b2560: call 0x0a000081
+  0x0b2565: stloc.1
+  0x0b2566: br -> 0x0b278f
+  0x0b256b: ldloc.0
+  0x0b256c: ldc.i4 255
+  0x0b2571: bne.un -> 0x0b2711
+  0x0b2576: ldarg.1
+  0x0b2577: ldfld 0x040007dc
+  0x0b257c: stloc.2
+  0x0b257d: ldloc.2
+  0x0b257e: ldc.i4.1
+  0x0b257f: bne.un.s -> 0x0b25a1
+  0x0b2581: ldstr 'TEXT EVENT ('
+  0x0b2586: ldarg.1
+  0x0b2587: ldfld 0x040007dd
+  0x0b258c: call 0x0a00012e
+  0x0b2591: ldstr ')'
+  0x0b2596: call 0x0a000081
+  0x0b259b: stloc.1
+  0x0b259c: br -> 0x0b278f
+  0x0b25a1: ldloc.2
+  0x0b25a2: ldc.i4.2
+  0x0b25a3: bne.un.s -> 0x0b25c5
+  0x0b25a5: ldstr 'COPYRIGHT ('
+  0x0b25aa: ldarg.1
+  0x0b25ab: ldfld 0x040007dd
+  0x0b25b0: call 0x0a00012e
+  0x0b25b5: ldstr ')'
+  0x0b25ba: call 0x0a000081
+  0x0b25bf: stloc.1
+  0x0b25c0: br -> 0x0b278f
+  0x0b25c5: ldloc.2
+  0x0b25c6: ldc.i4.3
+  0x0b25c7: bne.un.s -> 0x0b25e9
+  0x0b25c9: ldstr 'TRACK NAME ('
+  0x0b25ce: ldarg.1
+  0x0b25cf: ldfld 0x040007dd
+  0x0b25d4: call 0x0a00012e
+  0x0b25d9: ldstr ')'
+  0x0b25de: call 0x0a000081
+  0x0b25e3: stloc.1
+  0x0b25e4: br -> 0x0b278f
+  0x0b25e9: ldloc.2
+  0x0b25ea: ldc.i4.4
+  0x0b25eb: bne.un.s -> 0x0b260d
+  0x0b25ed: ldstr 'INSTRUMENT NAME ('
+  0x0b25f2: ldarg.1
+  0x0b25f3: ldfld 0x040007dd
+  0x0b25f8: call 0x0a00012e
+  0x0b25fd: ldstr ')'
+  0x0b2602: call 0x0a000081
+  0x0b2607: stloc.1
+  0x0b2608: br -> 0x0b278f
+  0x0b260d: ldloc.2
+  0x0b260e: ldc.i4.5
+  0x0b260f: bne.un.s -> 0x0b2631
+  0x0b2611: ldstr 'LYRICS ('
+  0x0b2616: ldarg.1
+  0x0b2617: ldfld 0x040007dd
+  0x0b261c: call 0x0a00012e
+  0x0b2621: ldstr ')'
+  0x0b2626: call 0x0a000081
+  0x0b262b: stloc.1
+  0x0b262c: br -> 0x0b278f
+  0x0b2631: ldloc.2
+  0x0b2632: ldc.i4.6
+  0x0b2633: bne.un.s -> 0x0b2655
+  0x0b2635: ldstr 'MARKER ('
+  0x0b263a: ldarg.1
+  0x0b263b: ldfld 0x040007dd
+  0x0b2640: call 0x0a00012e
+  0x0b2645: ldstr ')'
+  0x0b264a: call 0x0a000081
+  0x0b264f: stloc.1
+  0x0b2650: br -> 0x0b278f
+  0x0b2655: ldloc.2
+  0x0b2656: ldc.i4.7
+  0x0b2657: bne.un.s -> 0x0b2679
+  0x0b2659: ldstr 'CUE POINT ('
+  0x0b265e: ldarg.1
+  0x0b265f: ldfld 0x040007dd
+  0x0b2664: call 0x0a00012e
+  0x0b2669: ldstr ')'
+  0x0b266e: call 0x0a000081
+  0x0b2673: stloc.1
+  0x0b2674: br -> 0x0b278f
+  0x0b2679: ldloc.2
+  0x0b267a: ldc.i4.s 47
+  0x0b267c: bne.un.s -> 0x0b2689
+  0x0b267e: ldstr 'END OF TRACK'
+  0x0b2683: stloc.1
+  0x0b2684: br -> 0x0b278f
+  0x0b2689: ldloc.2
+  0x0b268a: ldc.i4.s 81
+  0x0b268c: bne.un.s -> 0x0b2699
+  0x0b268e: ldstr 'TEMPO'
+  0x0b2693: stloc.1
+  0x0b2694: br -> 0x0b278f
+  0x0b2699: ldloc.2
+  0x0b269a: ldc.i4.s 88
+  0x0b269c: bne.un.s -> 0x0b26a9
+  0x0b269e: ldstr 'TIME SIGNATURE'
+  0x0b26a3: stloc.1
+  0x0b26a4: br -> 0x0b278f
+  0x0b26a9: ldloc.2
+  0x0b26aa: ldc.i4.s 89
+  0x0b26ac: bne.un.s -> 0x0b26b9
+  0x0b26ae: ldstr 'KEY SIGNATURE'
+  0x0b26b3: stloc.1
+  0x0b26b4: br -> 0x0b278f
+  0x0b26b9: ldc.i4.5
+  0x0b26bf: stloc.3
+  0x0b26c0: ldloc.3
+  0x0b26c1: ldc.i4.0
+  0x0b26c2: ldstr 'METAEVENT '
+  0x0b26cc: ldloc.3
+  0x0b26cd: ldc.i4.1
+  0x0b26ce: ldarg.1
+  0x0b26cf: ldfld 0x040007dc
+  0x0b26d4: call 0x0a0000c2
+  0x0b26de: ldloc.3
+  0x0b26df: ldc.i4.2
+  0x0b26e0: ldstr ' ('
+  0x0b26ea: ldloc.3
+  0x0b26eb: ldc.i4.3
+  0x0b26ec: ldarg.1
+  0x0b26ed: ldfld 0x040007dd
+  0x0b26f2: call 0x0a00012e
+  0x0b26fc: ldloc.3
+  0x0b26fd: ldc.i4.4
+  0x0b26fe: ldstr ')'
+  0x0b2708: ldloc.3
+  0x0b2709: call 0x0a0000c3
+  0x0b270e: stloc.1
+  0x0b270f: br.s -> 0x0b278f
+  0x0b2711: ldarg.1
+  0x0b2712: ldfld 0x040007dc
+  0x0b2717: ldc.i4.8
+  0x0b2718: sub
+  0x0b2719: SWITCH (7 cases): 0->0x0b2748, 1->0x0b2750, 2->0x0b2769, 3->0x0b2771, 4->0x0b2779, 5->0x0b2781, 6->0x0b2789
+  0x0b273a: ldarg.1
+  0x0b273b: ldfld 0x040007dc
+  0x0b2740: call 0x0a0000c2
+  0x0b2745: stloc.1
+  0x0b2746: br.s -> 0x0b278f
+  0x0b2748: ldstr 'NOTE OFF'
+  0x0b274d: stloc.1
+  0x0b274e: br.s -> 0x0b278f
+  0x0b2750: ldarg.1
+  0x0b2751: ldfld 0x040007e2
+  0x0b2756: ldc.i4.0
+  0x0b2757: bne.un.s -> 0x0b2761
+  0x0b2759: ldstr 'NOTE OFF'
+  0x0b275e: stloc.1
+  0x0b275f: br.s -> 0x0b278f
+  0x0b2761: ldstr 'NOTE ON'
+  0x0b2766: stloc.1
+  0x0b2767: br.s -> 0x0b278f
+  0x0b2769: ldstr 'NOTE AFTERTOUCH'
+  0x0b276e: stloc.1
+  0x0b276f: br.s -> 0x0b278f
+  0x0b2771: ldstr 'CONTROL CHANGE'
+  0x0b2776: stloc.1
+  0x0b2777: br.s -> 0x0b278f
+  0x0b2779: ldstr 'PROGRAM CHANGE'
+  0x0b277e: stloc.1
+  0x0b277f: br.s -> 0x0b278f
+  0x0b2781: ldstr 'CHANNEL AFTERTOUCH'
+  0x0b2786: stloc.1
+  0x0b2787: br.s -> 0x0b278f
+  0x0b2789: ldstr 'PITCH BEND'
+  0x0b278e: stloc.1
+  0x0b278f: ldloc.1
+  0x0b2790: ret
+  --------------------------------------------------
+  0x0b2794: ldc.i4.8
+  0x0b2795: ldarg.0
+  0x0b2796: callvirt 0x060010ec
+  0x0b279b: ret
+  --------------------------------------------------
+  0x0b279c: ldc.i4.8
+  0x0b279d: ldarg.0
+  0x0b279e: callvirt 0x060010ec
+  0x0b27a3: ret
+  --------------------------------------------------
+  0x0b27a4: ldc.i4.8
+  0x0b27a5: ldarg.0
+  0x0b27a6: callvirt 0x060010ec
+  0x0b27ab: ret
+  --------------------------------------------------
+  0x0b27ac: ldarg.1
+  0x0b27ad: bgt.s -> 0x0b27b9
+  0x0b27b0: or
+  0x0b27b8: ldarg.0
+  0x0b27b9: ldc.i4.0
+  0x0b27ba: ldarg.0
+  0x0b27bb: callvirt 0x060010c9
+  0x0b27c0: callvirt 0x0a000114
+  0x0b27c5: ldarg.0
+  0x0b27c6: callvirt 0x060010cd
+  0x0b27cb: callvirt 0x0a000110
+  0x0b27d0: ldarg.0
+  0x0b27d1: callvirt 0x060010cf
+  0x0b27d6: callvirt 0x0a000110
+  0x0b27db: ldarg.0
+  0x0b27dc: callvirt 0x060010d3
+  0x0b27e1: callvirt 0x0a000110
+  0x0b27e6: ldarg.0
+  0x0b27e7: callvirt 0x060010d5
+  0x0b27ec: callvirt 0x0a000110
+  0x0b27f1: ldarg.0
+  0x0b27f2: callvirt 0x060010d9
+  0x0b27f7: callvirt 0x0a000110
+  0x0b27fc: ldarg.0
+  0x0b27fd: callvirt 0x060010db
+  0x0b2802: callvirt 0x0a000110
+  0x0b2807: ldarg.0
+  0x0b2808: callvirt 0x060010d7
+  0x0b280d: callvirt 0x0a000110
+  0x0b2812: callvirt 0x060010e1
+  0x0b2817: ret
+  --------------------------------------------------
+  0x0b2818: ldc.i4.8
+  0x0b2819: ldarg.0
+  0x0b281a: callvirt 0x060010ec
+  0x0b281f: ret
+  --------------------------------------------------
+  0x0b2820: ldc.i4.8
+  0x0b2821: ldarg.0
+  0x0b2822: callvirt 0x060010ec
+  0x0b2827: ret
+  --------------------------------------------------
+  0x0b2828: ldc.i4.8
+  0x0b2829: ldarg.0
+  0x0b282a: callvirt 0x060010ec
+  0x0b282f: ret
+  --------------------------------------------------
+  0x0b2830: ldc.i4.8
+  0x0b2831: ldarg.0
+  0x0b2832: callvirt 0x060010ec
+  0x0b2837: ret
+  --------------------------------------------------
+  0x0b2838: ldc.i4.8
+  0x0b2839: ldarg.0
+  0x0b283a: callvirt 0x060010ec
+  0x0b283f: ret
+  --------------------------------------------------
+  0x0b2840: brtrue -> 0x0c5047
+  0x0b2846: stloc.0
+  0x0b2847: ldarg.0
+  0x0b2848: ldarg.1
+  0x0b2849: stfld 0x0400081f
+  0x0b284e: ret
+  --------------------------------------------------
+  0x0b2850: ldarg.1
+  0x0b2851: bgt.s -> 0x0b2856
+  0x0b285c: ldarg.0
+  0x0b285d: call 0x0a00049b
+  0x0b2862: ldarg.0
+  0x0b2863: ldarg.0
+  0x0b2866: ldloc.1
+  0x0b2867: stloc.3
+  0x0b2868: ldloc.s V_0
+  0x0b286a: ldloc.0
+  0x0b286c: ldloc.0
+  0x0b286f: stloc.0
+  0x0b2870: call 0x0a0002b3
+  0x0b2875: ldarg.0
+  0x0b2876: call 0x0a00049c
+  0x0b287b: stfld 0x04000824
+  0x0b2880: ldarg.0
+  0x0b2881: ldc.i4.s 16
+  0x0b2883: ldc.i4.0
+  0x0b2884: callvirt 0x0a000242
+  0x0b2889: ldarg.0
+  0x0b288a: ldc.i4 141314
+  0x0b288f: ldc.i4.1
+  0x0b2890: callvirt 0x0a000242
+  0x0b2895: ldarg.0
+  0x0b2896: call 0x0a0000d0
+  0x0b289b: call 0x0a000031
+  0x0b28a0: ldarg.0
+  0x0b28a1: callvirt 0x06001109
+  0x0b28a6: ret
+  --------------------------------------------------
+  0x0b28a8: ldc.i4.8
+  0x0b28a9: ldarg.0
+  0x0b28aa: ldfld 0x04000824
+  0x0b28af: ret
+  --------------------------------------------------
+  0x0b28b1: ldarg.0
+  0x0b28b2: ldfld 0x04000824
+  0x0b28b7: ldarg.1
+  0x0b28b8: call 0x0a000364
+  0x0b28bd: brfalse.s -> 0x0b28d4
+  0x0b28bf: ldarg.0
+  0x0b28c0: ldarg.1
+  0x0b28c1: stfld 0x04000824
+  0x0b28c6: ldarg.0
+  0x0b28c7: callvirt 0x0a00049d
+  0x0b28cc: brfalse.s -> 0x0b28d4
+  0x0b28ce: ldarg.0
+  0x0b28cf: callvirt 0x0a000090
+  0x0b28d4: ret
+  --------------------------------------------------
+  0x0b28d9: ldarg.1
+  0x0b28da: brfalse.s -> 0x0b28ef
+  0x0b28dc: ldarg.0
+  0x0b28dd: ldfld 0x04000825
+  0x0b28e2: brfalse.s -> 0x0b28ef
+  0x0b28e4: ldarg.0
+  0x0b28e5: ldfld 0x04000825
+  0x0b28ea: callvirt 0x0a00049e
+  0x0b28ef: ldarg.0
+  0x0b28f0: ldarg.1
+  0x0b28f1: call 0x0a00049f
+  0x0b28f6: ret
+  --------------------------------------------------
+  0x0b28f8: stloc.s V_48
+  0x0b28fa: ldarg.2
+  0x0b28fc: stloc.s V_0
+  0x0b2903: ldloc.s V_2
+  0x0b2907: ldc.i4.s 24
+  0x0b2909: ldc.i4.s 100
+  0x0b290b: call 0x0a000024
+  0x0b2910: ldloc.0
+  0x0b2911: callvirt 0x0a000025
+  0x0b2916: ret
+  --------------------------------------------------
+  0x0b2918: stloc.s V_48
+  0x0b291a: ldarg.3
+  0x0b2923: ldloc.s V_24
+  0x0b2925: ldarg.2
+  0x0b2928: stloc.0
+  0x0b292d: call 0x0a000245
+  0x0b2933: ldarg.0
+  0x0b2934: ldloc.0
+  0x0b2935: ldloc.0
+  0x0b2936: call 0x0a000180
+  0x0b293b: ldloc.2
+  0x0b293c: call 0x0a000246
+  0x0b2943: ldarg.0
+  0x0b2945: stloc.0
+  0x0b2946: stloc.3
+  0x0b2947: ldloc.3
+  0x0b2948: ldloc.1
+  0x0b294c: bge.un.s -> 0x0b2991
+  0x0b2952: bgt.un -> 0x0d71c6
+  0x0b2957: stloc.0
+  0x0b295c: call 0x0a000249
+  0x0b2961: ldloc.0
+  0x0b2962: sub
+  0x0b2963: call 0x0a00024a
+  0x0b2968: ldloc.3
+  0x0b2969: ldloc.1
+  0x0b296e: ble.un -> 0x-4bf4d66b
+  0x0b2973: bgt.un -> 0x0d71e7
+  0x0b2978: stloc.0
+  0x0b297d: call 0x0a00024b
+  0x0b2982: ldloc.0
+  0x0b2983: sub
+  0x0b2984: call 0x0a00024c
+  0x0b2989: ldloc.3
+  0x0b298a: ldloc.1
+  0x0b2994: bgt.un -> 0x0d7208
+  0x0b2999: stloc.0
+  0x0b299e: call 0x0a00024d
+  0x0b29a3: call 0x0a00024a
+  0x0b29a8: ldloc.3
+  0x0b29a9: ldloc.1
+  0x0b29ae: bgt.un -> 0x-4bf4d62b
+  0x0b29b3: bgt.un -> 0x0d7227
+  0x0b29b8: stloc.0
+  0x0b29b9: ldloc.3
+  0x0b29ba: callvirt 0x0a00024e
+  0x0b29bf: ldloc.3
+  0x0b29c0: ret
+  --------------------------------------------------
+  0x0b29c5: ldarg.0
+  0x0b29c6: ldarg.1
+  0x0b29c7: call 0x0a0004a0
+  0x0b29cc: ret
+  --------------------------------------------------
+  0x0b29d0: stloc.s V_48
+  0x0b29d2: ldloc.1
+  0x0b29d5: ldarg.0
+  0x0b29db: ldloc.s V_6
+  0x0b29e6: stloc.0
+  0x0b29e8: ldloc.0
+  0x0b29ed: stloc.0
+  0x0b29ef: ldarg.0
+  0x0b29f0: call 0x0a000151
+  0x0b29f9: stloc.0
+  0x0b29fa: stloc.1
+  0x0b29fb: ldarg.0
+  0x0b29fc: callvirt 0x0a0001b0
+  0x0b2a01: stloc.2
+  0x0b2a03: ldarg.0
+  0x0b2a04: call 0x0a0001ae
+  0x0b2a0b: ldarg.0
+  0x0b2a0c: callvirt 0x0a0001b0
+  0x0b2a11: stloc.2
+  0x0b2a13: ldarg.0
+  0x0b2a14: call 0x0a0001ab
+  0x0b2a1a: stloc.3
+  0x0b2a1b: call 0x0a0000da
+  0x0b2a20: stloc.s V_4
+  0x0b2a22: ldarg.0
+  0x0b2a23: ldfld 0x04000821
+  0x0b2a28: brfalse.s -> 0x0b2a3a
+  0x0b2a2a: ldc.i4 130
+  0x0b2a2f: ldloc.s V_4
+  0x0b2a31: call 0x0a000295
+  0x0b2a36: stloc.s V_5
+  0x0b2a38: br.s -> 0x0b2a42
+  0x0b2a3a: ldarg.0
+  0x0b2a3b: callvirt 0x06001106
+  0x0b2a40: stloc.s V_5
+  0x0b2a42: ldarg.1
+  0x0b2a43: callvirt 0x0a0000f3
+  0x0b2a48: ldc.i4.4
+  0x0b2a49: callvirt 0x0a0000f5
+  0x0b2a4e: ldarg.1
+  0x0b2a4f: callvirt 0x0a0000f3
+  0x0b2a54: ldc.i4.4
+  0x0b2a55: callvirt 0x0a0000f4
+  0x0b2a5a: ldarg.0
+  0x0b2a5b: callvirt 0x0a00005d
+  0x0b2a60: ldloc.s V_5
+  0x0b2a62: call 0x0a000019
+  0x0b2a67: ldc.i4.0
+  0x0b2a6c: stloc.0
+  0x0b2a6d: stloc.s V_6
+  0x0b2a6f: ldloc.s V_6
+  0x0b2a7a: blt -> 0x0c1cee
+  0x0b2a7f: stloc.0
+  0x0b2a80: ldarg.0
+  0x0b2a82: ldloc.1
+  0x0b2a83: ldc.i4.0
+  0x0b2a84: ldc.i4.0
+  0x0b2a85: ldarg.0
+  0x0b2a86: callvirt 0x0a00005d
+  0x0b2a8b: stloc.s V_8
+  0x0b2a8e: ldloc.2
+  0x0b2a8f: call 0x0a00005c
+  0x0b2a94: ldc.i4.1
+  0x0b2a95: sub.ovf
+  0x0b2a96: ldarg.0
+  0x0b2a97: callvirt 0x0a00005d
+  0x0b2a9c: stloc.s V_9
+  0x0b2a9f: ldloc.3
+  0x0b2aa0: call 0x0a00005e
+  0x0b2aa5: ldc.i4.1
+  0x0b2aa6: sub.ovf
+  0x0b2aa7: call 0x0a0000ef
+  0x0b2aac: ldloc.s V_7
+  0x0b2aae: call 0x0a00029f
+  0x0b2ab3: ldc.i4.5
+  0x0b2ab4: callvirt 0x0600110a
+  0x0b2ab9: stloc.s V_10
+  0x0b2abb: ldarg.1
+  0x0b2abc: callvirt 0x0a0000f3
+  0x0b2ac1: ldloc.s V_6
+  0x0b2ac3: ldloc.s V_10
+  0x0b2ac5: callvirt 0x0a0003bd
+  0x0b2aca: ldarg.1
+  0x0b2acb: callvirt 0x0a0000f3
+  0x0b2ad0: ldarg.0
+  0x0b2ad1: ldfld 0x04000822
+  0x0b2ad6: ldarg.0
+  0x0b2ad7: callvirt 0x0a00011a
+  0x0b2adc: callvirt 0x0a00011b
+  0x0b2ae1: stloc.s V_11
+  0x0b2ae4: stloc.1
+  0x0b2ae5: call 0x0a00011d
+  0x0b2aea: stloc.s V_12
+  0x0b2aec: ldloc.s V_12
+  0x0b2af3: bne.un.s -> 0x0b2afc
+  0x0b2af9: bne.un -> 0xd1d3711
+  0x0b2b03: ldarg.0
+  0x0b2b04: callvirt 0x0a00005d
+  0x0b2b09: stloc.s V_7
+  0x0b2b0c: ldloc.1
+  0x0b2b0d: call 0x0a00005e
+  0x0b2b13: ldloc.s V_12
+  0x0b2b15: sub
+  0x0b2b16: ldarg.0
+  0x0b2b17: callvirt 0x0a00005d
+  0x0b2b1c: stloc.s V_9
+  0x0b2b1f: ldloc.3
+  0x0b2b20: call 0x0a00005c
+  0x0b2b25: ldc.i4.1
+  0x0b2b26: sub.ovf
+  0x0b2b28: ldloc.s V_12
+  0x0b2b2a: call 0x0a0003c2
+  0x0b2b2f: ldloc.s V_13
+  0x0b2b31: ldc.i4.s 32
+  0x0b2b33: ldc.i4.s 59
+  0x0b2b35: ldc.i4.s 86
+  0x0b2b37: call 0x0a0000d2
+  0x0b2b3c: call 0x0a000019
+  0x0b2b41: ldc.i4.1
+  0x0b2b44: ldarg.2
+  0x0b2b46: stloc.0
+  0x0b2b47: stloc.s V_14
+  0x0b2b49: ldloc.s V_14
+  0x0b2b4f: blt -> 0x-665b3a8a
+  0x0b2b54: ble -> 0x0c1dc8
+  0x0b2b59: stloc.0
+  0x0b2b5a: ldarg.0
+  0x0b2b5b: ldloc.s V_13
+  0x0b2b5d: ldc.i4.5
+  0x0b2b5e: callvirt 0x0600110a
+  0x0b2b63: stloc.s V_15
+  0x0b2b65: ldarg.1
+  0x0b2b66: callvirt 0x0a0000f3
+  0x0b2b6b: ldloc.s V_14
+  0x0b2b6d: ldloc.s V_15
+  0x0b2b6f: callvirt 0x0a0003bd
+  0x0b2b74: ldarg.0
+  0x0b2b75: ldfld 0x04000821
+  0x0b2b7a: brfalse.s -> 0x0b2b9a
+  0x0b2b7c: ldarg.1
+  0x0b2b7d: callvirt 0x0a0000f3
+  0x0b2b82: call 0x0a000019
+  0x0b2b8b: blt -> 0x0c2403
+  0x0b2b90: stloc.0
+  0x0b2b91: ldloc.s V_10
+  0x0b2b93: callvirt 0x0a0003bc
+  0x0b2b98: br.s -> 0x0b2bb6
+  0x0b2b9a: ldarg.1
+  0x0b2b9b: callvirt 0x0a0000f3
+  0x0b2ba0: call 0x0a00001f
+  0x0b2ba9: blt -> 0x0c2421
+  0x0b2bae: stloc.0
+  0x0b2baf: ldloc.s V_10
+  0x0b2bb1: callvirt 0x0a0003bc
+  0x0b2bb6: ldstr 'Tahoma'
+  0x0b2bbb: ldarg.0
+  0x0b2bbc: callvirt 0x0a00011a
+  0x0b2bc1: callvirt 0x0a0001b1
+  0x0b2bc6: ldarg.0
+  0x0b2bc7: callvirt 0x0a00011a
+  0x0b2bcc: callvirt 0x0a0001b4
+  0x0b2bd5: stloc.0
+  0x0b2bd6: stloc.s V_16
+  0x0b2bd8: ldarg.0
+  0x0b2bd9: callvirt 0x0a00006c
+  0x0b2bdf: ldarg.1
+  0x0b2be0: callvirt 0x0a0000f3
+  0x0b2be5: ldarg.0
+  0x0b2be6: ldfld 0x04000822
+  0x0b2beb: ldloc.s V_16
+  0x0b2bed: callvirt 0x0a00011b
+  0x0b2bf2: stloc.s V_11
+  0x0b2bf5: stloc.1
+  0x0b2bf6: call 0x0a00011c
+  0x0b2bfb: sub
+  0x0b2c00: bne.un -> 0x28779760
+  0x0b2c08: stloc.0
+  0x0b2c0a: stloc.s V_17
+  0x0b2c0c: ldarg.1
+  0x0b2c0d: callvirt 0x0a0000f3
+  0x0b2c12: ldarg.0
+  0x0b2c13: ldfld 0x04000822
+  0x0b2c18: ldloc.s V_16
+  0x0b2c1a: ldarg.0
+  0x0b2c1b: ldfld 0x04000823
+  0x0b2c24: stloc.0
+  0x0b2c25: ldloc.s V_17
+  0x0b2c29: stloc.3
+  0x0b2c2a: call 0x0a0003c5
+  0x0b2c33: blt -> 0x12a9b90
+  0x0b2c39: stloc.0
+  0x0b2c3f: stloc.s V_18
+  0x0b2c41: ldloc.3
+  0x0b2c42: stloc.s V_19
+  0x0b2c44: ldarg.1
+  0x0b2c45: callvirt 0x0a0000f3
+  0x0b2c4a: ldloc.s V_18
+  0x0b2c4c: ldloc.s V_19
+  0x0b2c4e: callvirt 0x0a0004a1
+  0x0b2c53: ldarg.1
+  0x0b2c54: callvirt 0x0a0000f3
+  0x0b2c5d: ble.un -> 0x0fced1
+  0x0b2c62: stloc.0
+  0x0b2c63: ldarg.1
+  0x0b2c64: callvirt 0x0a0000f3
+  0x0b2c69: ldarg.0
+  0x0b2c6a: ldfld 0x04000820
+  0x0b2c6f: ldarg.0
+  0x0b2c70: callvirt 0x0a00011a
+  0x0b2c75: ldloc.1
+  0x0b2c80: callvirt 0x0a00011f
+  0x0b2c85: ldloc.s V_6
+  0x0b2c87: callvirt 0x0a0000fc
+  0x0b2c8c: ldloc.s V_14
+  0x0b2c8e: callvirt 0x0a0000fc
+  0x0b2c93: ret
+  --------------------------------------------------
+  0x0b2c94: ldc.i4.8
+  0x0b2c95: ldarg.0
+  0x0b2c96: callvirt 0x0a000090
+  0x0b2c9b: ret
+  --------------------------------------------------
+  0x0b2c9c: ldc.i4.8
+  0x0b2c9d: ldarg.0
+  0x0b2c9e: ldfld 0x04000820
+  0x0b2ca3: ret
+  --------------------------------------------------
+  0x0b2ca5: ldarg.0
+  0x0b2ca6: ldfld 0x04000820
+  0x0b2cab: ldarg.1
+  0x0b2cac: ldc.i4.0
+  0x0b2cad: call 0x0a00005f
+  0x0b2cb2: ldc.i4.0
+  0x0b2cb3: beq.s -> 0x0b2cc2
+  0x0b2cb5: ldarg.0
+  0x0b2cb6: ldarg.1
+  0x0b2cb7: stfld 0x04000820
+  0x0b2cbc: ldarg.0
+  0x0b2cbd: callvirt 0x0a000090
+  0x0b2cc2: ret
+  --------------------------------------------------
+  0x0b2cc4: ldc.i4.8
+  0x0b2cc5: ldarg.0
+  0x0b2cc6: ldfld 0x04000822
+  0x0b2ccb: ret
+  --------------------------------------------------
+  0x0b2ccd: ldarg.1
+  0x0b2cce: ldarg.0
+  0x0b2ccf: ldfld 0x04000822
+  0x0b2cd4: ldc.i4.0
+  0x0b2cd5: call 0x0a00005f
+  0x0b2cda: ldc.i4.0
+  0x0b2cdb: beq.s -> 0x0b2cea
+  0x0b2cdd: ldarg.0
+  0x0b2cde: ldarg.1
+  0x0b2cdf: stfld 0x04000822
+  0x0b2ce4: ldarg.0
+  0x0b2ce5: callvirt 0x0a000090
+  0x0b2cea: ret
+  --------------------------------------------------
+  0x0b2cec: ldc.i4.8
+  0x0b2ced: ldarg.0
+  0x0b2cee: ldfld 0x04000823
+  0x0b2cf3: ret
+  --------------------------------------------------
+  0x0b2cf5: ldarg.1
+  0x0b2cf6: ldarg.0
+  0x0b2cf7: ldfld 0x04000823
+  0x0b2cfc: call 0x0a000364
+  0x0b2d01: brfalse.s -> 0x0b2d10
+  0x0b2d03: ldarg.0
+  0x0b2d04: ldarg.1
+  0x0b2d05: stfld 0x04000823
+  0x0b2d0a: ldarg.0
+  0x0b2d0b: callvirt 0x0a000090
+  0x0b2d10: ret
+  --------------------------------------------------
+  0x0b2d14: ldc.i4.8
+  0x0b2d15: ldarg.0
+  0x0b2d16: ldfld 0x04000821
+  0x0b2d1b: ret
+  --------------------------------------------------
+  0x0b2d1d: ldarg.1
+  0x0b2d1e: ldarg.0
+  0x0b2d1f: ldfld 0x04000821
+  0x0b2d24: beq.s -> 0x0b2d33
+  0x0b2d26: ldarg.0
+  0x0b2d27: ldarg.1
+  0x0b2d28: stfld 0x04000821
+  0x0b2d2d: ldarg.0
+  0x0b2d2e: callvirt 0x0a000090
+  0x0b2d33: ret
+  --------------------------------------------------
+  0x0b2d34: stloc.s V_48
+  0x0b2d36: ldarg.0
+  0x0b2d38: sub
+  0x0b2d3f: ldloc.s V_2
+  0x0b2d41: call 0x0a000001
+  0x0b2d46: ldarg.0
+  0x0b2d49: ldarg.2
+  0x0b2d4b: stloc.0
+  0x0b2d4c: stfld 0x04000829
+  0x0b2d51: ldarg.0
+  0x0b2d53: br.s -> 0x0b2d5d
+  0x0b2d56: ldarg.2
+  0x0b2d58: ldc.i4.m1
+  0x0b2d5c: ldarg.0
+  0x0b2d5d: ldarg.0
+  0x0b2d5e: ldc.i4.0
+  0x0b2d63: stloc.0
+  0x0b2d64: stfld 0x0400082c
+  0x0b2d69: ldarg.0
+  0x0b2d6a: ldc.i4.s -2
+  0x0b2d6c: stfld 0x0400082d
+  0x0b2d71: ldarg.0
+  0x0b2d74: ldloc.1
+  0x0b2d76: ldloc.s V_0
+  0x0b2d78: ldloc.0
+  0x0b2d7b: ldarg.1
+  0x0b2d7d: stloc.0
+  0x0b2d80: ldarg.1
+  0x0b2d82: stloc.0
+  0x0b2d83: stloc.0
+  0x0b2d84: ldloc.0
+  0x0b2d85: ldc.i4.3
+  0x0b2d86: callvirt 0x0a000352
+  0x0b2d8b: ldloc.0
+  0x0b2d8c: ldc.i4.1
+  0x0b2d8d: callvirt 0x0a000353
+  0x0b2d92: ldloc.0
+  0x0b2d93: callvirt 0x0a000354
+  0x0b2d98: ret
+  --------------------------------------------------
+  0x0b2d9c: stloc.s V_48
+  0x0b2d9e: ldarg.2
+  0x0b2da7: ldloc.s V_18
+  0x0b2dab: ldc.i4.m1
+  0x0b2daf: ldarg.0
+  0x0b2db0: ldc.i4.1
+  0x0b2db5: ldarg.0
+  0x0b2db8: ldloc.2
+  0x0b2dba: ldarg.2
+  0x0b2dbb: ldarg.0
+  0x0b2dbc: ldc.i4.0
+  0x0b2dbd: stfld 0x04000826
+  0x0b2dc2: call 0x06001117
+  0x0b2dc7: stloc.1
+  0x0b2dc8: ldc.i4.0
+  0x0b2dc9: ldloc.1
+  0x0b2dca: ldc.i4.1
+  0x0b2dcb: sub.ovf
+  0x0b2dcc: stloc.2
+  0x0b2dcd: stloc.3
+  0x0b2dce: br -> 0x0b2eb7
+  0x0b2dd3: ldloc.3
+  0x0b2dd4: call 0x0a0001f6
+  0x0b2ddb: ldloc.0
+  0x0b2de0: ldarg.0
+  0x0b2de1: call 0x0a0001f7
+  0x0b2de6: call 0x06001118
+  0x0b2deb: ldc.i4.0
+  0x0b2dec: bne.un -> 0x0b2eb3
+  0x0b2df3: ldloc.2
+  0x0b2df5: ldarg.2
+  0x0b2df6: ldc.i4.0
+  0x0b2dfb: ldarg.0
+  0x0b2dfc: ldfld 0x0400083f
+  0x0b2e05: stloc.0
+  0x0b2e06: ldc.i4.0
+  0x0b2e07: call 0x0a00005f
+  0x0b2e0c: ldc.i4.0
+  0x0b2e0d: beq.s -> 0x0b2e3c
+  0x0b2e11: ldloc.2
+  0x0b2e13: ldarg.2
+  0x0b2e1b: ldloc.2
+  0x0b2e1d: ldarg.2
+  0x0b2e1e: ldc.i4.1
+  0x0b2e1f: call 0x0a00018f
+  0x0b2e24: ldc.i4.1
+  0x0b2e25: add.ovf
+  0x0b2e26: ldc.i4.1
+  0x0b2e27: add.ovf
+  0x0b2e2c: ldarg.0
+  0x0b2e2d: call 0x0a0001a4
+  0x0b2e33: bgt.un -> 0x-7fd9d1c8
+  0x0b2e39: ldloc.2
+  0x0b2e3b: ldarg.2
+  0x0b2e3e: ldloc.2
+  0x0b2e40: ldarg.2
+  0x0b2e43: ldloc.2
+  0x0b2e45: ldarg.2
+  0x0b2e46: ldc.i4.1
+  0x0b2e47: call 0x0a00018f
+  0x0b2e50: ldarg.0
+  0x0b2e51: ldloc.3
+  0x0b2e52: stfld 0x0400083e
+  0x0b2e59: ldfld 0x04000838
+  0x0b2e5e: call 0x06001376
+  0x0b2e63: stloc.s V_4
+  0x0b2e65: ldloc.s V_4
+  0x0b2e67: ldstr '\x00'
+  0x0b2e6c: ldc.i4.0
+  0x0b2e6d: call 0x0a0000c4
+  0x0b2e72: stloc.s V_5
+  0x0b2e74: ldloc.s V_5
+  0x0b2e76: ldc.i4.0
+  0x0b2e78: ldarg.1
+  0x0b2e79: brfalse.s -> 0x0b2e89
+  0x0b2e7b: ldloc.s V_4
+  0x0b2e7d: ldc.i4.1
+  0x0b2e7e: ldloc.s V_5
+  0x0b2e80: ldc.i4.1
+  0x0b2e81: sub.ovf
+  0x0b2e82: call 0x0a000078
+  0x0b2e87: stloc.s V_4
+  0x0b2e8b: ldloc.2
+  0x0b2e8d: ldarg.2
+  0x0b2e90: ldloc.2
+  0x0b2e92: ldarg.2
+  0x0b2e93: ldc.i4.1
+  0x0b2e94: call 0x0a00018f
+  0x0b2e9d: ldarg.0
+  0x0b2e9e: ldloc.s V_4
+  0x0b2ea0: stfld 0x0400083f
+  0x0b2ea5: ldarg.0
+  0x0b2ea6: ldarg.0
+  0x0b2ea7: ldfld 0x04000826
+  0x0b2eac: ldc.i4.1
+  0x0b2ead: add.ovf
+  0x0b2eae: stfld 0x04000826
+  0x0b2eb3: ldloc.3
+  0x0b2eb4: ldc.i4.1
+  0x0b2eb5: add.ovf
+  0x0b2eb6: stloc.3
+  0x0b2eb7: ldloc.3
+  0x0b2eb8: ldloc.2
+  0x0b2eb9: ble -> 0x0b2dd3
+  0x0b2ebe: br -> 0x0b2f4b
+  0x0b2ec3: ldc.i4.0
+  0x0b2ec6: ldloc.2
+  0x0b2ec8: ldarg.2
+  0x0b2eca: bne.un -> 0x17362ecf
+  0x0b2ecf: sub.ovf
+  0x0b2ed0: stloc.s V_8
+  0x0b2ed2: stloc.3
+  0x0b2ed3: br.s -> 0x0b2f0e
+  0x0b2ed5: ldloc.s V_7
+  0x0b2ed7: ldloc.3
+  0x0b2eda: ldc.i4.0
+  0x0b2edf: ldloc.2
+  0x0b2ee1: ldarg.2
+  0x0b2ee2: ldloc.3
+  0x0b2ee7: ldarg.0
+  0x0b2ee8: ldfld 0x0400083f
+  0x0b2eef: ldloc.2
+  0x0b2ef1: ldarg.2
+  0x0b2ef2: ldloc.s V_7
+  0x0b2ef8: ldarg.0
+  0x0b2ef9: ldfld 0x0400083f
+  0x0b2efe: ldc.i4.0
+  0x0b2eff: call 0x0a00005f
+  0x0b2f04: ldc.i4.0
+  0x0b2f07: and
+  0x0b2f08: brtrue.s -> 0x0b2f21
+  0x0b2f0a: ldloc.3
+  0x0b2f0b: ldc.i4.1
+  0x0b2f0c: add.ovf
+  0x0b2f0d: stloc.3
+  0x0b2f0e: ldloc.3
+  0x0b2f0f: ldloc.s V_8
+  0x0b2f11: ble.s -> 0x0b2ed5
+  0x0b2f13: ldloc.s V_7
+  0x0b2f15: ldc.i4.1
+  0x0b2f16: add.ovf
+  0x0b2f17: stloc.s V_7
+  0x0b2f19: ldloc.s V_7
+  0x0b2f1b: ldloc.s V_6
+  0x0b2f1d: ble.s -> 0x0b2ec3
+  0x0b2f1f: br.s -> 0x0b2f5e
+  0x0b2f23: ldloc.2
+  0x0b2f25: ldarg.2
+  0x0b2f26: ldloc.3
+  0x0b2f2b: ldarg.0
+  0x0b2f2e: ldloc.2
+  0x0b2f30: ldarg.2
+  0x0b2f31: ldloc.3
+  0x0b2f36: ldarg.0
+  0x0b2f37: ldfld 0x0400083f
+  0x0b2f3c: ldstr '*'
+  0x0b2f41: call 0x0a000079
+  0x0b2f46: stfld 0x0400083f
+  0x0b2f4b: ldc.i4.0
+  0x0b2f4e: ldloc.2
+  0x0b2f50: ldarg.2
+  0x0b2f52: bne.un -> 0x17362f57
+  0x0b2f57: sub.ovf
+  0x0b2f58: stloc.s V_6
+  0x0b2f5a: stloc.s V_7
+  0x0b2f5c: br.s -> 0x0b2f19
+  0x0b2f5e: ret
+  --------------------------------------------------
+  0x0b2f60: stloc.s V_48
+  0x0b2f62: ldarg.3
+  0x0b2f6b: ldloc.s V_3
+  0x0b2f6d: ldc.i4.0
+  0x0b2f6e: bge.s -> 0x0b2f71
+  0x0b2f70: ret
+  --------------------------------------------------
+  0x0b2f75: ldloc.2
+  0x0b2f77: ldarg.2
+  0x0b2f78: ldarg.1
+  0x0b2f7d: ldarg.0
+  0x0b2f7e: ldfld 0x0400083e
+  0x0b2f83: call 0x0a0001f6
+  0x0b2f88: ldc.i4.0
+  0x0b2f89: call 0x0a0001f6
+  0x0b2f8e: ldc.i4.0
+  0x0b2f8f: call 0x0a0001f6
+  0x0b2f94: ldc.i4.0
+  0x0b2f95: call 0x06001119
+  0x0b2f9a: stloc.1
+  0x0b2f9b: ldloc.1
+  0x0b2f9c: ldc.i4.0
+  0x0b2f9d: bne.un.s -> 0x0b2fd8
+  0x0b2f9f: ldarg.0
+  0x0b2fa0: ldarg.1
+  0x0b2fa1: stfld 0x0400082d
+  0x0b2fa8: ldloc.2
+  0x0b2faa: ldarg.2
+  0x0b2fab: ldarg.1
+  0x0b2fb0: ldarg.0
+  0x0b2fb1: ldloc.0
+  0x0b2fb2: stfld 0x04000840
+  0x0b2fb9: ldloc.2
+  0x0b2fbb: ldarg.2
+  0x0b2fbc: ldarg.1
+  0x0b2fc1: ldarg.0
+  0x0b2fc2: ldc.i4.1
+  0x0b2fc3: stfld 0x04000841
+  0x0b2fc8: ldarg.0
+  0x0b2fc9: ldarg.2
+  0x0b2fca: stfld 0x0400082a
+  0x0b2fcf: ldarg.0
+  0x0b2fd0: ldc.i4.0
+  0x0b2fd1: stfld 0x04000828
+  0x0b2fd6: br.s -> 0x0b3046
+  0x0b2fd8: ldarg.0
+  0x0b2fd9: ldc.i4.1
+  0x0b2fda: stfld 0x04000828
+  0x0b2fdf: ldarg.0
+  0x0b2fe0: ldc.i4.s -2
+  0x0b2fe2: stfld 0x0400082d
+  0x0b2feb: stloc.0
+  0x0b2fec: stloc.2
+  0x0b2fed: ldloc.1
+  0x0b2fee: stloc.3
+  0x0b2fef: ldloc.3
+  0x0b2ff0: ldc.i4.2
+  0x0b2ff1: bne.un.s -> 0x0b2ffb
+  0x0b2ff3: ldstr 'The specified device identifier is out of range.'
+  0x0b2ff8: stloc.2
+  0x0b2ff9: br.s -> 0x0b302b
+  0x0b2ffb: ldloc.3
+  0x0b2ffc: ldc.i4.4
+  0x0b2ffd: bne.un.s -> 0x0b3007
+  0x0b2fff: ldstr 'The specified resource is already allocated.'
+  0x0b3004: stloc.2
+  0x0b3005: br.s -> 0x0b302b
+  0x0b3007: ldloc.3
+  0x0b3008: ldc.i4.7
+  0x0b3009: bne.un.s -> 0x0b3013
+  0x0b300b: ldstr 'The system is unable to allocate or lock memory.'
+  0x0b3010: stloc.2
+  0x0b3011: br.s -> 0x0b302b
+  0x0b3013: ldloc.3
+  0x0b3014: ldc.i4.s 11
+  0x0b3016: bne.un.s -> 0x0b3020
+  0x0b3018: ldstr 'The specified pointer or structure is invalid.'
+  0x0b301d: stloc.2
+  0x0b301e: br.s -> 0x0b302b
+  0x0b3020: ldloc.3
+  0x0b3021: ldc.i4.s 68
+  0x0b3023: bne.un.s -> 0x0b302b
+  0x0b3025: ldstr 'No MIDI port was found. This error occurs only when the mapper is opened.'
+  0x0b302a: stloc.2
+  0x0b302b: ldstr ' - ERROR : midiOutOpen = '
+  0x0b3030: ldloc.1
+  0x0b3031: call 0x0a00012e
+  0x0b3036: ldstr ' : '
+  0x0b303b: ldloc.2
+  0x0b303c: call 0x0a000161
+  0x0b3041: call 0x0600138b
+  0x0b3046: ret
+  --------------------------------------------------
+  0x0b3048: stloc.s V_48
+  0x0b304a: ldarg.1
+  0x0b3050: ldc.i4.0
+  0x0b3053: ldloc.s V_4
+  0x0b3055: ldc.i4.0
+  0x0b3057: ldarg.0
+  0x0b3058: ldc.i4.s -2
+  0x0b305a: stfld 0x0400082d
+  0x0b305f: ldc.i4.0
+  0x0b3062: ldloc.2
+  0x0b3064: ldarg.2
+  0x0b3066: bne.un -> 0x1736306b
+  0x0b306b: sub.ovf
+  0x0b306c: stloc.0
+  0x0b306d: stloc.1
+  0x0b306e: br.s -> 0x0b30ae
+  0x0b3072: ldloc.2
+  0x0b3074: ldarg.2
+  0x0b3075: ldloc.1
+  0x0b307a: ldarg.0
+  0x0b307b: ldfld 0x0400083f
+  0x0b3080: call 0x0a0000b5
+  0x0b3085: ldarg.1
+  0x0b3086: call 0x0a0000b5
+  0x0b308b: ldc.i4.0
+  0x0b308c: call 0x0a00005f
+  0x0b3091: ldc.i4.0
+  0x0b3096: ldloc.2
+  0x0b3098: ldarg.2
+  0x0b3099: ldloc.1
+  0x0b309e: ldarg.0
+  0x0b309f: ldfld 0x04000841
+  0x0b30a4: ldc.i4.0
+  0x0b30a7: and
+  0x0b30a8: brtrue.s -> 0x0b30b4
+  0x0b30aa: ldloc.1
+  0x0b30ab: ldc.i4.1
+  0x0b30ac: add.ovf
+  0x0b30ad: stloc.1
+  0x0b30ae: ldloc.1
+  0x0b30af: ldloc.0
+  0x0b30b0: ble.s -> 0x0b3070
+  0x0b30b2: br.s -> 0x0b30bf
+  0x0b30b4: ldarg.0
+  0x0b30b5: ldloc.1
+  0x0b30b6: ldarg.3
+  0x0b30b7: callvirt 0x06001121
+  0x0b30bc: ldarg.2
+  0x0b30bd: ldc.i4.1
+  0x0b30bf: ret
+  --------------------------------------------------
+  0x0b30c0: ldc.i4.5
+  0x0b30c1: bgt.s -> 0x0b30c6
+  0x0b30c8: and
+  0x0b30cb: ldloc.s V_2
+  0x0b30cd: ldfld 0x0400082d
+  0x0b30d2: ldc.i4.0
+  0x0b30d3: bge.s -> 0x0b30da
+  0x0b30d6: bge.un -> 0x7e0b30dc
+  0x0b30dc: ldloc.2
+  0x0b30de: ldarg.2
+  0x0b30df: ldarg.0
+  0x0b30e0: ldfld 0x0400082d
+  0x0b30e9: ldarg.0
+  0x0b30ea: ldfld 0x04000840
+  0x0b30ef: stloc.0
+  0x0b30f0: ldloc.0
+  0x0b30f1: ldc.i4.0
+  0x0b30f2: call 0x0a0001f6
+  0x0b30f7: call 0x0a0001f8
+  0x0b30fc: brfalse.s -> 0x0b3103
+  0x0b30ff: ldc.i4.2
+  0x0b3103: ldarg.0
+  0x0b3104: ldfld 0x04000828
+  0x0b3109: brtrue.s -> 0x0b3119
+  0x0b310b: ldloc.0
+  0x0b310c: call 0x0600111c
+  0x0b3111: stloc.1
+  0x0b3112: ldloc.1
+  0x0b3113: ldc.i4.0
+  0x0b3114: bne.un -> 0x0b31a7
+  0x0b3119: ldloc.0
+  0x0b311a: ldarg.0
+  0x0b311c: br.s -> 0x0b3126
+  0x0b311f: ldarg.2
+  0x0b3120: ldarg.0
+  0x0b3121: ldfld 0x0400082b
+  0x0b312a: ldarg.0
+  0x0b312b: call 0x0a0001f7
+  0x0b3130: call 0x0600111f
+  0x0b3135: stloc.1
+  0x0b3136: ldloc.1
+  0x0b3137: ldc.i4.0
+  0x0b3138: beq.s -> 0x0b314f
+  0x0b313a: ldstr ' - ERROR : midiOutUnprepareHeader = '
+  0x0b313f: ldloc.1
+  0x0b3140: call 0x0a00012e
+  0x0b3145: call 0x0a000079
+  0x0b314a: call 0x0600138b
+  0x0b314f: ldloc.0
+  0x0b3150: call 0x0600111a
+  0x0b3155: stloc.1
+  0x0b3156: ldloc.1
+  0x0b3157: ldc.i4.0
+  0x0b3158: bne.un.s -> 0x0b3190
+  0x0b315c: ldloc.2
+  0x0b315e: ldarg.2
+  0x0b315f: ldarg.0
+  0x0b3160: ldfld 0x0400082d
+  0x0b3169: ldarg.0
+  0x0b316a: ldc.i4.0
+  0x0b316b: call 0x0a0001f6
+  0x0b3170: stfld 0x04000840
+  0x0b3177: ldloc.2
+  0x0b3179: ldarg.2
+  0x0b317a: ldarg.0
+  0x0b317b: ldfld 0x0400082d
+  0x0b3184: ldarg.0
+  0x0b3185: ldc.i4.0
+  0x0b3186: stfld 0x04000841
+  0x0b3190: ldstr ' - ERROR : midiOutClse = '
+  0x0b3195: ldloc.1
+  0x0b3196: call 0x0a00012e
+  0x0b319b: call 0x0a000079
+  0x0b31a0: call 0x0600138b
+  0x0b31a7: ldstr ' - ERROR : midiOutReset = '
+  0x0b31ac: ldloc.1
+  0x0b31ad: call 0x0a00012e
+  0x0b31b2: call 0x0a000079
+  0x0b31b7: call 0x0600138b
+  0x0b31bd: rem
+  0x0b31bf: call 0x0a000086
+  0x0b31c4: stloc.2
+  0x0b31c5: ldstr ' - ERROR : MIDI OUT CLOSE = '
+  0x0b31ca: ldloc.2
+  0x0b31cb: callvirt 0x0a0001fa
+  0x0b31d0: call 0x0a000079
+  0x0b31d5: call 0x0600138b
+  0x0b31da: call 0x0a000074
+  0x0b31e0: brtrue -> 0x838ace7
+  0x0b31e6: ldarg.2
+  0x0b31e7: ldc.i4.m1
+  0x0b31e8: ble.s -> 0x0b3212
+  0x0b31ec: ldloc.2
+  0x0b31ee: ldarg.2
+  0x0b31f0: bne.un -> 0x23631f5
+  0x0b31f5: ldfld 0x0400082d
+  0x0b31fa: ble.s -> 0x0b3212
+  0x0b31fe: ldloc.2
+  0x0b3200: ldarg.2
+  0x0b3201: ldarg.0
+  0x0b3202: ldfld 0x0400082d
+  0x0b320b: ldarg.0
+  0x0b320c: ldc.i4.0
+  0x0b320d: stfld 0x04000841
+  0x0b3212: ldarg.0
+  0x0b3213: ldc.i4.s -2
+  0x0b3215: stfld 0x0400082d
+  0x0b321b: ret
+  --------------------------------------------------
+  0x0b321c: bge.un -> 0x0b3255
+  0x0b3238: ldarg.0
+  0x0b3240: ldc.i4.m1
+  0x0b3244: ldc.i4.m1
+  0x0b3248: brtrue -> 0x0b324d
+  0x0b3250: stloc.s V_48
+  0x0b3252: ldarg.1
+  0x0b325b: ldloc.s V_2
+  0x0b325d: ldc.i4.0
+  0x0b325e: stfld 0x04000830
+  0x0b3266: ldc.i4.m1
+  0x0b326a: ldarg.0
+  0x0b326d: ldarg.1
+  0x0b326e: stfld 0x04000834
+  0x0b3275: ldarg.0
+  0x0b3276: ldfld 0x0400082d
+  0x0b327b: stfld 0x04000832
+  0x0b3280: ldarg.0
+  0x0b3281: ldarg.0
+  0x0b3282: ldfld 0x0400082e
+  0x0b3287: ldc.i4.1
+  0x0b3288: add.ovf
+  0x0b3289: stfld 0x0400082e
+  0x0b328e: ldarg.0
+  0x0b328f: ldfld 0x04000829
+  0x0b3294: ldloc.0
+  0x0b3295: callvirt 0x0a0004a6
+  0x0b329a: ldarg.0
+  0x0b329b: ldfld 0x0400082c
+  0x0b32a0: callvirt 0x0a0001fd
+  0x0b32a5: ret
+  --------------------------------------------------
+  0x0b32a8: stloc.s V_48
+  0x0b32aa: ldarg.0
+  0x0b32ac: ldc.i4.6
+  0x0b32b0: ldloc.s V_0
+  0x0b32b3: ldloc.s V_5
+  0x0b32b5: stloc.0
+  0x0b32b6: ldloc.0
+  0x0b32b7: ldc.i4.8
+  0x0b32b9: ldarg.2
+  0x0b32ba: add.ovf
+  0x0b32bb: stloc.0
+  0x0b32bc: ldloc.0
+  0x0b32bd: ldc.i4.8
+  0x0b32bf: ldc.i4 144
+  0x0b32c4: add.ovf
+  0x0b32c5: ldarg.1
+  0x0b32c6: add.ovf
+  0x0b32c7: stloc.0
+  0x0b32c8: ldarg.0
+  0x0b32c9: ldloc.0
+  0x0b32ca: callvirt 0x06001127
+  0x0b32cf: ret
+  --------------------------------------------------
+  0x0b32d0: stloc.s V_48
+  0x0b32d2: ldarg.0
+  0x0b32d4: ldc.i4.0
+  0x0b32d8: ldloc.s V_0
+  0x0b32db: ldloc.s V_4
+  0x0b32dd: stloc.0
+  0x0b32de: ldloc.0
+  0x0b32df: ldc.i4.8
+  0x0b32e1: ldc.i4 128
+  0x0b32e6: add.ovf
+  0x0b32e7: ldarg.1
+  0x0b32e8: add.ovf
+  0x0b32e9: stloc.0
+  0x0b32ea: ldarg.0
+  0x0b32eb: ldloc.0
+  0x0b32ec: callvirt 0x06001127
+  0x0b32f1: ret
+  --------------------------------------------------
+  0x0b32f4: stloc.s V_48
+  0x0b32f6: ldarg.0
+  0x0b32ff: ldloc.s V_18
+  0x0b3303: ldc.i4.m1
+  0x0b3307: ldarg.0
+  0x0b330a: ldarg.0
+  0x0b330b: ldfld 0x0400082d
+  0x0b3310: stfld 0x04000832
+  0x0b3317: ldarg.1
+  0x0b3318: stfld 0x04000833
+  0x0b331d: ldarg.0
+  0x0b331e: ldarg.0
+  0x0b331f: ldfld 0x04000829
+  0x0b3324: callvirt 0x0a0004a7
+  0x0b3329: stfld 0x0400082e
+  0x0b332e: ldarg.0
+  0x0b332f: ldfld 0x04000829
+  0x0b3334: ldloc.0
+  0x0b3335: callvirt 0x0a0004a6
+  0x0b333a: ldarg.0
+  0x0b333b: ldfld 0x0400082c
+  0x0b3340: callvirt 0x0a0001fd
+  0x0b3345: ret
+  --------------------------------------------------
+  0x0b3348: ldc.i4.5
+  0x0b3349: bgt.s -> 0x0b334f
+  0x0b334d: ldarg.2
+  0x0b3353: ldloc.s V_40
+  0x0b3358: stloc.0
+  0x0b3359: ldc.i4.2
+  0x0b335a: stloc.0
+  0x0b335b: br -> 0x0b3644
+  0x0b3360: ldc.i4.4
+  0x0b3361: stloc.1
+  0x0b3362: ldarg.0
+  0x0b3363: ldfld 0x0400082c
+  0x0b3368: callvirt 0x0a00034a
+  0x0b336d: ldc.i4.6
+  0x0b336e: stloc.1
+  0x0b336f: ldarg.0
+  0x0b3370: ldfld 0x04000829
+  0x0b3375: callvirt 0x0a0004a7
+  0x0b337a: ldc.i4.0
+  0x0b337b: ble -> 0x0b3644
+  0x0b3380: ldc.i4.7
+  0x0b3381: stloc.1
+  0x0b3383: ldarg.0
+  0x0b3385: ldc.i4.m1
+  0x0b3389: ldarg.0
+  0x0b338a: ldc.i4.s 9
+  0x0b338c: stloc.1
+  0x0b338d: ldarg.0
+  0x0b338e: ldfld 0x04000829
+  0x0b3394: ldarg.0
+  0x0b3395: callvirt 0x0a0004a8
+  0x0b339a: brfalse.s -> 0x0b338a
+  0x0b339c: ldc.i4.s 11
+  0x0b339e: stloc.1
+  0x0b33a0: ldarg.0
+  0x0b33a1: ldfld 0x04000832
+  0x0b33a6: ldc.i4.0
+  0x0b33a7: blt -> 0x0b362b
+  0x0b33ac: ldc.i4.s 14
+  0x0b33ae: stloc.1
+  0x0b33b1: ldloc.2
+  0x0b33b3: ldarg.2
+  0x0b33b5: ldarg.0
+  0x0b33b6: ldfld 0x04000832
+  0x0b33bf: ldarg.0
+  0x0b33c0: ldfld 0x04000841
+  0x0b33c5: brfalse -> 0x0b362b
+  0x0b33ca: ldc.i4.s 17
+  0x0b33cc: stloc.1
+  0x0b33ce: ldarg.0
+  0x0b33cf: ldfld 0x04000834
+  0x0b33d8: stloc.0
+  0x0b33d9: ldc.i4.0
+  0x0b33da: call 0x0a00005f
+  0x0b33df: ldc.i4.0
+  0x0b33e0: beq -> 0x0b35d6
+  0x0b33e5: ldc.i4.s 18
+  0x0b33e7: stloc.1
+  0x0b33e9: ldarg.0
+  0x0b33ea: ldfld 0x04000834
+  0x0b33ef: call 0x0600137d
+  0x0b33f4: stloc.3
+  0x0b33f5: ldc.i4.s 19
+  0x0b33f7: stloc.1
+  0x0b33f8: ldarg.0
+  0x0b33fa: br.s -> 0x0b3404
+  0x0b33fd: ldarg.2
+  0x0b33fe: ldloc.3
+  0x0b3403: br.s -> 0x0b342d
+  0x0b3408: stloc.0
+  0x0b3409: stfld 0x04000842
+  0x0b340e: ldc.i4.s 20
+  0x0b3410: stloc.1
+  0x0b3411: ldc.i4.0
+  0x0b3412: ldloc.3
+  0x0b3417: br.s -> 0x0b3430
+  0x0b3419: sub.ovf
+  0x0b341a: stloc.s V_4
+  0x0b341c: stloc.s V_5
+  0x0b341e: br.s -> 0x0b3442
+  0x0b3420: ldc.i4.s 21
+  0x0b3422: stloc.1
+  0x0b3423: ldarg.0
+  0x0b3425: br.s -> 0x0b342f
+  0x0b3428: ldarg.2
+  0x0b3429: ldfld 0x04000842
+  0x0b342e: ldloc.s V_5
+  0x0b3430: ldloc.3
+  0x0b3431: ldloc.s V_5
+  0x0b3434: call 0x0a0004a9
+  0x0b3439: ldc.i4.s 22
+  0x0b343b: stloc.1
+  0x0b343c: ldloc.s V_5
+  0x0b343e: ldc.i4.1
+  0x0b343f: add.ovf
+  0x0b3440: stloc.s V_5
+  0x0b3442: ldloc.s V_5
+  0x0b3444: ldloc.s V_4
+  0x0b3446: ble.s -> 0x0b3420
+  0x0b3448: ldc.i4.s 23
+  0x0b344a: stloc.1
+  0x0b344b: ldarg.0
+  0x0b344d: br.s -> 0x0b3457
+  0x0b3450: ldarg.2
+  0x0b3451: ldloc.3
+  0x0b3452: ldc.i4.0
+  0x0b3453: callvirt 0x0a0004aa
+  0x0b3458: stfld 0x04000843
+  0x0b345d: ldc.i4.s 24
+  0x0b345f: stloc.1
+  0x0b3460: ldarg.0
+  0x0b3462: br.s -> 0x0b346c
+  0x0b3465: ldarg.2
+  0x0b3466: ldloc.3
+  0x0b3467: ldc.i4.0
+  0x0b3468: callvirt 0x0a0004aa
+  0x0b346d: stfld 0x04000844
+  0x0b3472: ldc.i4.s 25
+  0x0b3474: stloc.1
+  0x0b3475: ldarg.0
+  0x0b3477: br.s -> 0x0b3481
+  0x0b347a: ldarg.2
+  0x0b347b: ldfld 0x04000846
+  0x0b3480: ldc.i4.2
+  0x0b3481: and
+  0x0b3482: ldc.i4.2
+  0x0b3483: beq.s -> 0x0b34eb
+  0x0b3485: ldc.i4.s 26
+  0x0b3487: stloc.1
+  0x0b3488: ldarg.0
+  0x0b348a: br.s -> 0x0b3494
+  0x0b348d: ldarg.2
+  0x0b348e: ldc.i4.0
+  0x0b348f: stfld 0x04000846
+  0x0b3494: ldc.i4.s 27
+  0x0b3496: stloc.1
+  0x0b3499: ldloc.2
+  0x0b349b: ldarg.2
+  0x0b349d: ldarg.0
+  0x0b349e: ldfld 0x04000832
+  0x0b34a7: ldarg.0
+  0x0b34a8: ldfld 0x04000840
+  0x0b34ad: ldarg.0
+  0x0b34af: br.s -> 0x0b34b9
+  0x0b34b2: ldarg.2
+  0x0b34b3: ldarg.0
+  0x0b34b4: ldfld 0x0400082b
+  0x0b34bd: ldarg.0
+  0x0b34be: call 0x0a0001f7
+  0x0b34c3: call 0x0600111e
+  0x0b34c8: stloc.s V_6
+  0x0b34ca: ldc.i4.s 28
+  0x0b34cc: stloc.1
+  0x0b34cd: ldloc.s V_6
+  0x0b34cf: ldc.i4.0
+  0x0b34d0: beq.s -> 0x0b34eb
+  0x0b34d2: ldc.i4.s 29
+  0x0b34d4: stloc.1
+  0x0b34d5: ldstr ' - ERROR : midiOutPrepareHeader = '
+  0x0b34da: ldloc.s V_6
+  0x0b34dc: call 0x0a00012e
+  0x0b34e1: call 0x0a000079
+  0x0b34e6: call 0x0600138b
+  0x0b34eb: ldc.i4.s 32
+  0x0b34ed: stloc.1
+  0x0b34ee: ldarg.0
+  0x0b34f0: br.s -> 0x0b34fa
+  0x0b34f3: ldarg.2
+  0x0b34f4: ldarg.0
+  0x0b34f6: br.s -> 0x0b3500
+  0x0b34f9: ldarg.2
+  0x0b34fa: ldfld 0x04000846
+  0x0b34ff: ldc.i4.s -2
+  0x0b3501: and
+  0x0b3502: stfld 0x04000846
+  0x0b3507: ldc.i4.s 33
+  0x0b3509: stloc.1
+  0x0b350c: ldloc.2
+  0x0b350e: ldarg.2
+  0x0b3510: ldarg.0
+  0x0b3511: ldfld 0x04000832
+  0x0b351a: ldarg.0
+  0x0b351b: ldfld 0x04000840
+  0x0b3520: ldarg.0
+  0x0b3522: br.s -> 0x0b352c
+  0x0b3525: ldarg.2
+  0x0b3526: ldarg.0
+  0x0b3527: ldfld 0x0400082b
+  0x0b3530: ldarg.0
+  0x0b3531: call 0x0a0001f7
+  0x0b3536: call 0x0600111d
+  0x0b353b: stloc.s V_6
+  0x0b353d: ldc.i4.s 34
+  0x0b353f: stloc.1
+  0x0b3540: ldloc.s V_6
+  0x0b3542: ldc.i4.0
+  0x0b3543: beq.s -> 0x0b3560
+  0x0b3545: ldc.i4.s 35
+  0x0b3547: stloc.1
+  0x0b3548: ldstr ' - ERROR : midiOutLongMsg = '
+  0x0b354d: ldloc.s V_6
+  0x0b354f: call 0x0a00012e
+  0x0b3554: call 0x0a000079
+  0x0b3559: call 0x0600138b
+  0x0b355e: br.s -> 0x0b35c1
+  0x0b3560: ldc.i4.s 37
+  0x0b3562: stloc.1
+  0x0b3563: ldc.i4.s 38
+  0x0b3565: stloc.1
+  0x0b3566: call 0x0a000187
+  0x0b356b: stloc.s V_7
+  0x0b356d: br.s -> 0x0b359f
+  0x0b356f: ldc.i4.s 41
+  0x0b3571: stloc.1
+  0x0b3572: call 0x0a00030e
+  0x0b3577: ldc.i4.s 42
+  0x0b3579: stloc.1
+  0x0b357b: ldloc.1
+  0x0b357c: call 0x0a000187
+  0x0b3581: call 0x0a0003b5
+  0x0b3586: stloc.s V_8
+  0x0b3589: ldloc.2
+  0x0b358a: call 0x0a0003b6
+  0x0b358f: call 0x0a000179
+  0x0b359c: blt -> 0x282a4ad5
+  0x0b35a1: stloc.1
+  0x0b35a2: ldarg.0
+  0x0b35a4: br.s -> 0x0b35ae
+  0x0b35a7: ldarg.2
+  0x0b35a8: ldfld 0x04000846
+  0x0b35ad: ldc.i4.1
+  0x0b35ae: and
+  0x0b35af: ldc.i4.1
+  0x0b35b0: bne.un.s -> 0x0b356f
+  0x0b35b2: br.s -> 0x0b35c1
+  0x0b35b4: ldc.i4.s 43
+  0x0b35b6: stloc.1
+  0x0b35b7: ldstr ' - ERROR MHDR_DONE PLEASE CONTACT US !'
+  0x0b35bc: call 0x0600138b
+  0x0b35c1: ldc.i4.s 48
+  0x0b35c3: stloc.1
+  0x0b35c4: ldarg.0
+  0x0b35c6: br.s -> 0x0b35d0
+  0x0b35c9: ldarg.2
+  0x0b35ca: ldfld 0x04000842
+  0x0b35cf: call 0x0a0001f1
+  0x0b35d4: br.s -> 0x0b362b
+  0x0b35d6: ldc.i4.s 50
+  0x0b35d8: stloc.1
+  0x0b35d9: ldc.i4.s 51
+  0x0b35db: stloc.1
+  0x0b35de: ldloc.2
+  0x0b35e0: ldarg.2
+  0x0b35e2: ldarg.0
+  0x0b35e3: ldfld 0x04000832
+  0x0b35ec: ldarg.0
+  0x0b35ed: ldfld 0x04000840
+  0x0b35f3: ldarg.0
+  0x0b35f4: ldfld 0x04000833
+  0x0b35f9: call 0x0600111b
+  0x0b35fe: stloc.s V_6
+  0x0b3600: ldc.i4.s 52
+  0x0b3602: stloc.1
+  0x0b3603: ldloc.s V_6
+  0x0b3605: ldc.i4.0
+  0x0b3606: beq.s -> 0x0b362b
+  0x0b3608: ldc.i4.s 53
+  0x0b360a: stloc.1
+  0x0b360b: ldarg.0
+  0x0b360c: ldc.i4.1
+  0x0b360d: stfld 0x04000828
+  0x0b3612: ldc.i4.s 54
+  0x0b3614: stloc.1
+  0x0b3615: ldstr ' - ERROR : midiOutShortMsg = '
+  0x0b361a: ldloc.s V_6
+  0x0b361c: call 0x0a00012e
+  0x0b3621: call 0x0a000079
+  0x0b3626: call 0x0600138b
+  0x0b362b: ldc.i4.s 57
+  0x0b362d: stloc.1
+  0x0b362e: ldarg.0
+  0x0b362f: ldarg.0
+  0x0b3630: ldfld 0x04000829
+  0x0b3635: callvirt 0x0a0004a7
+  0x0b363a: stfld 0x0400082e
+  0x0b363f: br -> 0x0b336d
+  0x0b3644: ldc.i4.3
+  0x0b3645: stloc.1
+  0x0b3646: ldarg.0
+  0x0b3647: ldfld 0x0400082c
+  0x0b364c: callvirt 0x0a000349
+  0x0b3651: br -> 0x0b3360
+  0x0b365b: ldc.i4.s 61
+  0x0b365d: stloc.1
+  0x0b365e: ldstr ' - ERROR : SendMidiMessage = '
+  0x0b3663: call 0x0a000083
+  0x0b3668: callvirt 0x0a000084
+  0x0b366d: call 0x0a000079
+  0x0b3672: call 0x0600138b
+  0x0b3677: ldc.i4.s 62
+  0x0b3679: stloc.1
+  0x0b367a: ldarg.0
+  0x0b367b: ldc.i4.0
+  0x0b367c: stfld 0x0400082e
+  0x0b3681: ldc.i4.s 63
+  0x0b3683: stloc.1
+  0x0b3685: bge.un.s -> 0x0b3690
+  0x0b3688: ldarg.2
+  0x0b3689: callvirt 0x0a00034d
+  0x0b368e: ldc.i4.s 10
+  0x0b3690: bge.s -> 0x0b36ae
+  0x0b3692: ldc.i4.s 64
+  0x0b3694: stloc.1
+  0x0b3695: call 0x0a000074
+  0x0b369a: ldloc.s V_9
+  0x0b369c: brtrue.s -> 0x0b36a9
+  0x0b369e: ldc.i4 -2146828268
+  0x0b36a3: call 0x0a000087
+  0x0b36a9: ldc.i4.0
+  0x0b36aa: stloc.s V_9
+  0x0b36ac: br.s -> 0x0b3644
+  0x0b36af: rem
+  0x0b36b3: ldloc.s V_9
+  0x0b36b5: ldc.i4.1
+  0x0b36b6: add
+  0x0b36b7: ldc.i4.0
+  0x0b36b8: stloc.s V_9
+  0x0b36bb: ble.un -> 0x0b36c0
+  0x0b36fb: or
+  0x0b3707: ldc.i4.4
+  0x0b370b: ret
+  --------------------------------------------------
+  0x0b370f: ble.un -> 0x560b3710
+  0x0b3733: ldloc.1
+  0x0b3737: ldc.i4 553648125
+  0x0b373f: ldc.i4 1023410173
+  0x0b3783: or
+  0x0b3787: stloc.1
+  0x0b378b: ldarg.s A_254
+  0x0b378f: bgt.un.s -> 0x0b378f
+  0x0b3793: bgt -> 0x480b3796
+  0x0b379b: or
+  0x0b379f: or
+  0x0b37a3: or
+  0x0b37cc: br -> 0x6144ad8
+  0x0b37d1: SWITCH (3 cases): 0->0x0b37e2, 1->0x0b36b3, 2->0x0b365b
+  0x0b37eb: ldarg.1
+  0x0b37ec: ldloc.0
+  0x0b37ed: ldc.i4.0
+  0x0b37ef: ldarg.1
+  0x0b37f0: and
+  0x0b37f1: ldloc.s V_9
+  0x0b37f3: ldc.i4.0
+  0x0b37f6: and
+  0x0b37f8: ldloc.s V_116
+  0x0b37fe: call 0x0a000086
+  0x0b3805: ldc.i4 -2146828237
+  0x0b380a: call 0x0a000087
+  0x0b3810: ldloc.s V_9
+  0x0b3812: brfalse.s -> 0x0b3819
+  0x0b3814: call 0x0a000074
+  0x0b3819: ret
+  --------------------------------------------------
+  0x0b381c: bge.un -> 0x10b383d
+  0x0b3829: ldarg.2
+  0x0b382d: ldarg.2
+  0x0b3830: stloc.2
+  0x0b3835: ldarg.2
+  0x0b3838: stloc.s V_48
+  0x0b383a: ldarg.0
+  0x0b383c: ldc.i4.6
+  0x0b3840: ldloc.s V_0
+  0x0b3843: ldloc.s V_5
+  0x0b3845: stloc.0
+  0x0b3846: ldloc.0
+  0x0b3847: ldc.i4.8
+  0x0b3849: ldarg.2
+  0x0b384a: add.ovf
+  0x0b384b: stloc.0
+  0x0b384c: ldloc.0
+  0x0b384d: ldc.i4.8
+  0x0b384f: ldc.i4 176
+  0x0b3854: add.ovf
+  0x0b3855: ldarg.1
+  0x0b3856: add.ovf
+  0x0b3857: stloc.0
+  0x0b3858: ldarg.0
+  0x0b3859: ldloc.0
+  0x0b385a: callvirt 0x06001127
+  0x0b385f: ret
+  --------------------------------------------------
+  0x0b3861: ldarg.0
+  0x0b3862: ldarg.1
+  0x0b3863: ldarg.2
+  0x0b3864: ldarg.s A_5
+  0x0b3866: callvirt 0x06001129
+  0x0b386b: ldarg.0
+  0x0b386c: ldarg.1
+  0x0b386d: ldarg.3
+  0x0b386e: ldarg.s A_6
+  0x0b3870: callvirt 0x06001129
+  0x0b3875: ldarg.0
+  0x0b3876: ldarg.1
+  0x0b3877: ldarg.s A_4
+  0x0b3879: ldarg.s A_7
+  0x0b387b: callvirt 0x06001129
+  0x0b3880: ret
+  --------------------------------------------------
+  0x0b3884: stloc.s V_48
+  0x0b3886: ldarg.0
+  0x0b3888: ldc.i4.6
+  0x0b388c: ldloc.s V_0
+  0x0b388f: ldloc.s V_5
+  0x0b3891: stloc.0
+  0x0b3892: ldloc.0
+  0x0b3893: ldc.i4.8
+  0x0b3895: ldarg.2
+  0x0b3896: add.ovf
+  0x0b3897: stloc.0
+  0x0b3898: ldloc.0
+  0x0b3899: ldc.i4.8
+  0x0b389b: ldc.i4 160
+  0x0b38a0: add.ovf
+  0x0b38a1: ldarg.1
+  0x0b38a2: add.ovf
+  0x0b38a3: stloc.0
+  0x0b38a4: ldarg.0
+  0x0b38a5: ldloc.0
+  0x0b38a6: callvirt 0x06001127
+  0x0b38ab: ret
+  --------------------------------------------------
+  0x0b38ac: stloc.s V_48
+  0x0b38ae: ldarg.0
+  0x0b38b0: ldc.i4.4
+  0x0b38b4: ldloc.s V_0
+  0x0b38b7: ldloc.s V_6
+  0x0b38b9: ldc.i4.8
+  0x0b38bb: ldarg.2
+  0x0b38bc: add.ovf
+  0x0b38bd: stloc.0
+  0x0b38be: ldloc.0
+  0x0b38bf: ldc.i4.8
+  0x0b38c1: ldc.i4 208
+  0x0b38c6: add.ovf
+  0x0b38c7: ldarg.1
+  0x0b38c8: add.ovf
+  0x0b38c9: stloc.0
+  0x0b38ca: ldarg.0
+  0x0b38cb: ldloc.0
+  0x0b38cc: callvirt 0x06001127
+  0x0b38d1: ret
+  --------------------------------------------------
+  0x0b38d4: stloc.s V_48
+  0x0b38d6: ldarg.0
+  0x0b38d8: ldc.i4.6
+  0x0b38dc: ldloc.s V_0
+  0x0b38df: ldloc.s V_5
+  0x0b38e1: stloc.0
+  0x0b38e2: ldloc.0
+  0x0b38e3: ldc.i4.8
+  0x0b38e5: ldarg.2
+  0x0b38e6: add.ovf
+  0x0b38e7: stloc.0
+  0x0b38e8: ldloc.0
+  0x0b38e9: ldc.i4.8
+  0x0b38eb: ldc.i4 224
+  0x0b38f0: add.ovf
+  0x0b38f1: ldarg.1
+  0x0b38f2: add.ovf
+  0x0b38f3: stloc.0
+  0x0b38f4: ldarg.0
+  0x0b38f5: ldloc.0
+  0x0b38f6: callvirt 0x06001127
+  0x0b38fb: ret
+  --------------------------------------------------
+  0x0b38fc: stloc.s V_48
+  0x0b38fe: ldarg.0
+  0x0b3900: ldc.i4.4
+  0x0b3904: ldloc.s V_0
+  0x0b3907: ldloc.s V_6
+  0x0b3909: ldc.i4.8
+  0x0b390b: ldarg.2
+  0x0b390c: add.ovf
+  0x0b390d: stloc.0
+  0x0b390e: ldloc.0
+  0x0b390f: ldc.i4.8
+  0x0b3911: ldc.i4 192
+  0x0b3916: add.ovf
+  0x0b3917: ldarg.1
+  0x0b3918: add.ovf
+  0x0b3919: stloc.0
+  0x0b391a: ldarg.0
+  0x0b391b: ldloc.0
+  0x0b391c: callvirt 0x06001127
+  0x0b3921: ret
+  --------------------------------------------------
+  0x0b3927: ldloc.2
+  0x0b3929: ldarg.2
+  0x0b392a: ldarg.0
+  0x0b392f: ldarg.0
+  0x0b3930: ldfld 0x0400083f
+  0x0b3935: ret
+  --------------------------------------------------
+  0x0b3938: stloc.s V_48
+  0x0b393c: ldarg.s A_0
+  0x0b3943: ldloc.s V_2
+  0x0b3945: ldfld 0x04000826
+  0x0b394b: sub
+  0x0b394f: stloc.0
+  0x0b3950: ldloc.0
+  0x0b3951: ret
+  --------------------------------------------------
+  0x0b3954: blt.s -> 0x0b3958
+  0x0b3956: ldstr '6bf52a52-394a-11d3-b153-00c04f79faa6'
+  0x0b395b: call 0x0a0004ab
+  0x0b3960: ret
+  --------------------------------------------------
+  0x0b3965: ldarg.0
+  0x0b3966: ldfld 0x0400084e
+  0x0b396b: brtrue.s -> 0x0b3979
+  0x0b396d: ldstr 'URL'
+  0x0b3972: ldc.i4.1
+  0x0b3975: ldarg.2
+  0x0b3977: stloc.0
+  0x0b3979: ldarg.0
+  0x0b397a: ldfld 0x0400084e
+  0x0b397f: callvirt 0x06001af3
+  0x0b3984: ret
+  --------------------------------------------------
+  0x0b3989: ldarg.0
+  0x0b398a: ldfld 0x0400084e
+  0x0b398f: brtrue.s -> 0x0b399d
+  0x0b3991: ldstr 'URL'
+  0x0b3996: ldc.i4.2
+  0x0b3999: ldarg.2
+  0x0b399b: stloc.0
+  0x0b399d: ldarg.0
+  0x0b399e: ldfld 0x0400084e
+  0x0b39a3: ldarg.1
+  0x0b39a4: callvirt 0x06001af4
+  0x0b39a9: ret
+  --------------------------------------------------
+  0x0b39ad: ldarg.0
+  0x0b39ae: ldfld 0x0400084e
+  0x0b39b3: brtrue.s -> 0x0b39c1
+  0x0b39b5: ldstr 'openState'
+  0x0b39ba: ldc.i4.1
+  0x0b39bd: ldarg.2
+  0x0b39bf: stloc.0
+  0x0b39c1: ldarg.0
+  0x0b39c2: ldfld 0x0400084e
+  0x0b39c7: callvirt 0x06001af5
+  0x0b39cc: ret
+  --------------------------------------------------
+  0x0b39d1: ldarg.0
+  0x0b39d2: ldfld 0x0400084e
+  0x0b39d7: brtrue.s -> 0x0b39e5
+  0x0b39d9: ldstr 'playState'
+  0x0b39de: ldc.i4.1
+  0x0b39e1: ldarg.2
+  0x0b39e3: stloc.0
+  0x0b39e5: ldarg.0
+  0x0b39e6: ldfld 0x0400084e
+  0x0b39eb: callvirt 0x06001af6
+  0x0b39f0: ret
+  --------------------------------------------------
+  0x0b39f5: ldarg.0
+  0x0b39f6: ldfld 0x0400084e
+  0x0b39fb: brtrue.s -> 0x0b3a09
+  0x0b39fd: ldstr 'Ctlcontrols'
+  0x0b3a02: ldc.i4.1
+  0x0b3a05: ldarg.2
+  0x0b3a07: stloc.0
+  0x0b3a09: ldarg.0
+  0x0b3a0a: ldfld 0x0400084e
+  0x0b3a0f: callvirt 0x06001af7
+  0x0b3a14: ret
+  --------------------------------------------------
+  0x0b3a19: ldarg.0
+  0x0b3a1a: ldfld 0x0400084e
+  0x0b3a1f: brtrue.s -> 0x0b3a2d
+  0x0b3a21: ldstr 'settings'
+  0x0b3a26: ldc.i4.1
+  0x0b3a29: ldarg.2
+  0x0b3a2b: stloc.0
+  0x0b3a2d: ldarg.0
+  0x0b3a2e: ldfld 0x0400084e
+  0x0b3a33: callvirt 0x06001af8
+  0x0b3a38: ret
+  --------------------------------------------------
+  0x0b3a3d: ldarg.0
+  0x0b3a3e: ldfld 0x0400084e
+  0x0b3a43: brtrue.s -> 0x0b3a51
+  0x0b3a45: ldstr 'currentMedia'
+  0x0b3a4a: ldc.i4.1
+  0x0b3a4d: ldarg.2
+  0x0b3a4f: stloc.0
+  0x0b3a51: ldarg.0
+  0x0b3a52: ldfld 0x0400084e
+  0x0b3a57: callvirt 0x06001af9
+  0x0b3a5c: ret
+  --------------------------------------------------
+  0x0b3a61: ldarg.0
+  0x0b3a62: ldfld 0x0400084e
+  0x0b3a67: brtrue.s -> 0x0b3a75
+  0x0b3a69: ldstr 'currentMedia'
+  0x0b3a6e: ldc.i4.2
+  0x0b3a71: ldarg.2
+  0x0b3a73: stloc.0
+  0x0b3a75: ldarg.0
+  0x0b3a76: ldfld 0x0400084e
+  0x0b3a7b: ldarg.1
+  0x0b3a7c: callvirt 0x06001afa
+  0x0b3a81: ret
+  --------------------------------------------------
+  0x0b3a85: ldarg.0
+  0x0b3a86: ldfld 0x0400084e
+  0x0b3a8b: brtrue.s -> 0x0b3a99
+  0x0b3a8d: ldstr 'mediaCollection'
+  0x0b3a92: ldc.i4.1
+  0x0b3a95: ldarg.2
+  0x0b3a97: stloc.0
+  0x0b3a99: ldarg.0
+  0x0b3a9a: ldfld 0x0400084e
+  0x0b3a9f: callvirt 0x06001afb
+  0x0b3aa4: ret
+  --------------------------------------------------
+  0x0b3aa9: ldarg.0
+  0x0b3aaa: ldfld 0x0400084e
+  0x0b3aaf: brtrue.s -> 0x0b3abd
+  0x0b3ab1: ldstr 'playlistCollection'
+  0x0b3ab6: ldc.i4.1
+  0x0b3ab9: ldarg.2
+  0x0b3abb: stloc.0
+  0x0b3abd: ldarg.0
+  0x0b3abe: ldfld 0x0400084e
+  0x0b3ac3: callvirt 0x06001afc
+  0x0b3ac8: ret
+  --------------------------------------------------
+  0x0b3acd: ldarg.0
+  0x0b3ace: ldfld 0x0400084e
+  0x0b3ad3: brtrue.s -> 0x0b3ae1
+  0x0b3ad5: ldstr 'versionInfo'
+  0x0b3ada: ldc.i4.1
+  0x0b3add: ldarg.2
+  0x0b3adf: stloc.0
+  0x0b3ae1: ldarg.0
+  0x0b3ae2: ldfld 0x0400084e
+  0x0b3ae7: callvirt 0x06001afd
+  0x0b3aec: ret
+  --------------------------------------------------
+  0x0b3af1: ldarg.0
+  0x0b3af2: ldfld 0x0400084e
+  0x0b3af7: brtrue.s -> 0x0b3b05
+  0x0b3af9: ldstr 'network'
+  0x0b3afe: ldc.i4.1
+  0x0b3b01: ldarg.2
+  0x0b3b03: stloc.0
+  0x0b3b05: ldarg.0
+  0x0b3b06: ldfld 0x0400084e
+  0x0b3b0b: callvirt 0x06001aff
+  0x0b3b10: ret
+  --------------------------------------------------
+  0x0b3b15: ldarg.0
+  0x0b3b16: ldfld 0x0400084e
+  0x0b3b1b: brtrue.s -> 0x0b3b29
+  0x0b3b1d: ldstr 'currentPlaylist'
+  0x0b3b22: ldc.i4.1
+  0x0b3b25: ldarg.2
+  0x0b3b27: stloc.0
+  0x0b3b29: ldarg.0
+  0x0b3b2a: ldfld 0x0400084e
+  0x0b3b2f: callvirt 0x06001b00
+  0x0b3b34: ret
+  --------------------------------------------------
+  0x0b3b39: ldarg.0
+  0x0b3b3a: ldfld 0x0400084e
+  0x0b3b3f: brtrue.s -> 0x0b3b4d
+  0x0b3b41: ldstr 'currentPlaylist'
+  0x0b3b46: ldc.i4.2
+  0x0b3b49: ldarg.2
+  0x0b3b4b: stloc.0
+  0x0b3b4d: ldarg.0
+  0x0b3b4e: ldfld 0x0400084e
+  0x0b3b53: ldarg.1
+  0x0b3b54: callvirt 0x06001b01
+  0x0b3b59: ret
+  --------------------------------------------------
+  0x0b3b5d: ldarg.0
+  0x0b3b5e: ldfld 0x0400084e
+  0x0b3b63: brtrue.s -> 0x0b3b71
+  0x0b3b65: ldstr 'cdromCollection'
+  0x0b3b6a: ldc.i4.1
+  0x0b3b6d: ldarg.2
+  0x0b3b6f: stloc.0
+  0x0b3b71: ldarg.0
+  0x0b3b72: ldfld 0x0400084e
+  0x0b3b77: callvirt 0x06001b02
+  0x0b3b7c: ret
+  --------------------------------------------------
+  0x0b3b81: ldarg.0
+  0x0b3b82: ldfld 0x0400084e
+  0x0b3b87: brtrue.s -> 0x0b3b95
+  0x0b3b89: ldstr 'closedCaption'
+  0x0b3b8e: ldc.i4.1
+  0x0b3b91: ldarg.2
+  0x0b3b93: stloc.0
+  0x0b3b95: ldarg.0
+  0x0b3b96: ldfld 0x0400084e
+  0x0b3b9b: callvirt 0x06001b03
+  0x0b3ba0: ret
+  --------------------------------------------------
+  0x0b3ba5: ldarg.0
+  0x0b3ba6: ldfld 0x0400084e
+  0x0b3bab: brtrue.s -> 0x0b3bb9
+  0x0b3bad: ldstr 'isOnline'
+  0x0b3bb2: ldc.i4.1
+  0x0b3bb5: ldarg.2
+  0x0b3bb7: stloc.0
+  0x0b3bb9: ldarg.0
+  0x0b3bba: ldfld 0x0400084e
+  0x0b3bbf: callvirt 0x06001b04
+  0x0b3bc4: ret
+  --------------------------------------------------
+  0x0b3bc9: ldarg.0
+  0x0b3bca: ldfld 0x0400084e
+  0x0b3bcf: brtrue.s -> 0x0b3bdd
+  0x0b3bd1: ldstr 'Error'
+  0x0b3bd6: ldc.i4.1
+  0x0b3bd9: ldarg.2
+  0x0b3bdb: stloc.0
+  0x0b3bdd: ldarg.0
+  0x0b3bde: ldfld 0x0400084e
+  0x0b3be3: callvirt 0x06001b05
+  0x0b3be8: ret
+  --------------------------------------------------
+  0x0b3bed: ldarg.0
+  0x0b3bee: ldfld 0x0400084e
+  0x0b3bf3: brtrue.s -> 0x0b3c01
+  0x0b3bf5: ldstr 'status'
+  0x0b3bfa: ldc.i4.1
+  0x0b3bfd: ldarg.2
+  0x0b3bff: stloc.0
+  0x0b3c01: ldarg.0
+  0x0b3c02: ldfld 0x0400084e
+  0x0b3c07: callvirt 0x06001b06
+  0x0b3c0c: ret
+  --------------------------------------------------
+  0x0b3c11: ldarg.0
+  0x0b3c12: ldfld 0x0400084e
+  0x0b3c17: brtrue.s -> 0x0b3c25
+  0x0b3c19: ldstr 'dvd'
+  0x0b3c1e: ldc.i4.1
+  0x0b3c21: ldarg.2
+  0x0b3c23: stloc.0
+  0x0b3c25: ldarg.0
+  0x0b3c26: ldfld 0x0400084e
+  0x0b3c2b: callvirt 0x06001b07
+  0x0b3c30: ret
+  --------------------------------------------------
+  0x0b3c35: ldarg.0
+  0x0b3c36: ldfld 0x0400084e
+  0x0b3c3b: brtrue.s -> 0x0b3c49
+  0x0b3c3d: ldstr 'Ctlenabled'
+  0x0b3c42: ldc.i4.1
+  0x0b3c45: ldarg.2
+  0x0b3c47: stloc.0
+  0x0b3c49: ldarg.0
+  0x0b3c4a: ldfld 0x0400084e
+  0x0b3c4f: callvirt 0x06001b0a
+  0x0b3c54: ret
+  --------------------------------------------------
+  0x0b3c59: ldarg.0
+  0x0b3c5a: ldfld 0x0400084e
+  0x0b3c5f: brtrue.s -> 0x0b3c6d
+  0x0b3c61: ldstr 'Ctlenabled'
+  0x0b3c66: ldc.i4.2
+  0x0b3c69: ldarg.2
+  0x0b3c6b: stloc.0
+  0x0b3c6d: ldarg.0
+  0x0b3c6e: ldfld 0x0400084e
+  0x0b3c73: ldarg.1
+  0x0b3c74: callvirt 0x06001b0b
+  0x0b3c79: ret
+  --------------------------------------------------
+  0x0b3c7d: ldarg.0
+  0x0b3c7e: ldfld 0x0400084e
+  0x0b3c83: brtrue.s -> 0x0b3c91
+  0x0b3c85: ldstr 'fullScreen'
+  0x0b3c8a: ldc.i4.1
+  0x0b3c8d: ldarg.2
+  0x0b3c8f: stloc.0
+  0x0b3c91: ldarg.0
+  0x0b3c92: ldfld 0x0400084e
+  0x0b3c97: callvirt 0x06001b0c
+  0x0b3c9c: ret
+  --------------------------------------------------
+  0x0b3ca1: ldarg.0
+  0x0b3ca2: ldfld 0x0400084e
+  0x0b3ca7: brtrue.s -> 0x0b3cb5
+  0x0b3ca9: ldstr 'fullScreen'
+  0x0b3cae: ldc.i4.2
+  0x0b3cb1: ldarg.2
+  0x0b3cb3: stloc.0
+  0x0b3cb5: ldarg.0
+  0x0b3cb6: ldfld 0x0400084e
+  0x0b3cbb: ldarg.1
+  0x0b3cbc: callvirt 0x06001b0d
+  0x0b3cc1: ret
+  --------------------------------------------------
+  0x0b3cc5: ldarg.0
+  0x0b3cc6: ldfld 0x0400084e
+  0x0b3ccb: brtrue.s -> 0x0b3cd9
+  0x0b3ccd: ldstr 'enableContextMenu'
+  0x0b3cd2: ldc.i4.1
+  0x0b3cd5: ldarg.2
+  0x0b3cd7: stloc.0
+  0x0b3cd9: ldarg.0
+  0x0b3cda: ldfld 0x0400084e
+  0x0b3cdf: callvirt 0x06001b0e
+  0x0b3ce4: ret
+  --------------------------------------------------
+  0x0b3ce9: ldarg.0
+  0x0b3cea: ldfld 0x0400084e
+  0x0b3cef: brtrue.s -> 0x0b3cfd
+  0x0b3cf1: ldstr 'enableContextMenu'
+  0x0b3cf6: ldc.i4.2
+  0x0b3cf9: ldarg.2
+  0x0b3cfb: stloc.0
+  0x0b3cfd: ldarg.0
+  0x0b3cfe: ldfld 0x0400084e
+  0x0b3d03: ldarg.1
+  0x0b3d04: callvirt 0x06001b0f
+  0x0b3d09: ret
+  --------------------------------------------------
+  0x0b3d0d: ldarg.0
+  0x0b3d0e: ldfld 0x0400084e
+  0x0b3d13: brtrue.s -> 0x0b3d21
+  0x0b3d15: ldstr 'uiMode'
+  0x0b3d1a: ldc.i4.1
+  0x0b3d1d: ldarg.2
+  0x0b3d1f: stloc.0
+  0x0b3d21: ldarg.0
+  0x0b3d22: ldfld 0x0400084e
+  0x0b3d27: callvirt 0x06001b11
+  0x0b3d2c: ret
+  --------------------------------------------------
+  0x0b3d31: ldarg.0
+  0x0b3d32: ldfld 0x0400084e
+  0x0b3d37: brtrue.s -> 0x0b3d45
+  0x0b3d39: ldstr 'uiMode'
+  0x0b3d3e: ldc.i4.2
+  0x0b3d41: ldarg.2
+  0x0b3d43: stloc.0
+  0x0b3d45: ldarg.0
+  0x0b3d46: ldfld 0x0400084e
+  0x0b3d4b: ldarg.1
+  0x0b3d4c: callvirt 0x06001b10
+  0x0b3d51: ret
+  --------------------------------------------------
+  0x0b3d55: ldarg.0
+  0x0b3d56: ldfld 0x0400084e
+  0x0b3d5b: brtrue.s -> 0x0b3d69
+  0x0b3d5d: ldstr 'stretchToFit'
+  0x0b3d62: ldc.i4.1
+  0x0b3d65: ldarg.2
+  0x0b3d67: stloc.0
+  0x0b3d69: ldarg.0
+  0x0b3d6a: ldfld 0x0400084e
+  0x0b3d6f: callvirt 0x06001b12
+  0x0b3d74: ret
+  --------------------------------------------------
+  0x0b3d79: ldarg.0
+  0x0b3d7a: ldfld 0x0400084e
+  0x0b3d7f: brtrue.s -> 0x0b3d8d
+  0x0b3d81: ldstr 'stretchToFit'
+  0x0b3d86: ldc.i4.2
+  0x0b3d89: ldarg.2
+  0x0b3d8b: stloc.0
+  0x0b3d8d: ldarg.0
+  0x0b3d8e: ldfld 0x0400084e
+  0x0b3d93: ldarg.1
+  0x0b3d94: callvirt 0x06001b13
+  0x0b3d99: ret
+  --------------------------------------------------
+  0x0b3d9d: ldarg.0
+  0x0b3d9e: ldfld 0x0400084e
+  0x0b3da3: brtrue.s -> 0x0b3db1
+  0x0b3da5: ldstr 'windowlessVideo'
+  0x0b3daa: ldc.i4.1
+  0x0b3dad: ldarg.2
+  0x0b3daf: stloc.0
+  0x0b3db1: ldarg.0
+  0x0b3db2: ldfld 0x0400084e
+  0x0b3db7: callvirt 0x06001b14
+  0x0b3dbc: ret
+  --------------------------------------------------
+  0x0b3dc1: ldarg.0
+  0x0b3dc2: ldfld 0x0400084e
+  0x0b3dc7: brtrue.s -> 0x0b3dd5
+  0x0b3dc9: ldstr 'windowlessVideo'
+  0x0b3dce: ldc.i4.2
+  0x0b3dd1: ldarg.2
+  0x0b3dd3: stloc.0
+  0x0b3dd5: ldarg.0
+  0x0b3dd6: ldfld 0x0400084e
+  0x0b3ddb: ldarg.1
+  0x0b3ddc: callvirt 0x06001b15
+  0x0b3de1: ret
+  --------------------------------------------------
+  0x0b3de5: ldarg.0
+  0x0b3de6: ldfld 0x0400084e
+  0x0b3deb: brtrue.s -> 0x0b3df9
+  0x0b3ded: ldstr 'isRemote'
+  0x0b3df2: ldc.i4.1
+  0x0b3df5: ldarg.2
+  0x0b3df7: stloc.0
+  0x0b3df9: ldarg.0
+  0x0b3dfa: ldfld 0x0400084e
+  0x0b3dff: callvirt 0x06001b16
+  0x0b3e04: ret
+  --------------------------------------------------
+  0x0b3e09: ldarg.0
+  0x0b3e0a: ldfld 0x0400084e
+  0x0b3e0f: brtrue.s -> 0x0b3e1d
+  0x0b3e11: ldstr 'playerApplication'
+  0x0b3e16: ldc.i4.1
+  0x0b3e19: ldarg.2
+  0x0b3e1b: stloc.0
+  0x0b3e1d: ldarg.0
+  0x0b3e1e: ldfld 0x0400084e
+  0x0b3e23: callvirt 0x06001b17
+  0x0b3e28: ret
+  --------------------------------------------------
+  0x0b3e2d: ldarg.0
+  0x0b3e2e: ldarg.0
+  0x0b3e2f: ldfld 0x04000851
+  0x0b3e34: ldarg.1
+  0x0b3e35: call 0x0a00014c
+  0x0b3e3e: ldarg.0
+  0x0b3e3f: stfld 0x04000851
+  0x0b3e44: ret
+  --------------------------------------------------
+  0x0b3e49: ldarg.0
+  0x0b3e4a: ldarg.0
+  0x0b3e4b: ldfld 0x04000851
+  0x0b3e50: ldarg.1
+  0x0b3e51: call 0x0a00014d
+  0x0b3e5a: ldarg.0
+  0x0b3e5b: stfld 0x04000851
+  0x0b3e60: ret
+  --------------------------------------------------
+  0x0b3e65: ldarg.0
+  0x0b3e66: ldarg.0
+  0x0b3e67: ldfld 0x04000852
+  0x0b3e6c: ldarg.1
+  0x0b3e6d: call 0x0a00014c
+  0x0b3e77: stfld 0x04000852
+  0x0b3e7c: ret
+  --------------------------------------------------
+  0x0b3e81: ldarg.0
+  0x0b3e82: ldarg.0
+  0x0b3e83: ldfld 0x04000852
+  0x0b3e88: ldarg.1
+  0x0b3e89: call 0x0a00014d
+  0x0b3e93: stfld 0x04000852
+  0x0b3e98: ret
+  --------------------------------------------------
+  0x0b3e9d: ldarg.0
+  0x0b3e9e: ldarg.0
+  0x0b3e9f: ldfld 0x04000853
+  0x0b3ea4: ldarg.1
+  0x0b3ea5: call 0x0a00014c
+  0x0b3eaf: stfld 0x04000853
+  0x0b3eb4: ret
+  --------------------------------------------------
+  0x0b3eb9: ldarg.0
+  0x0b3eba: ldarg.0
+  0x0b3ebb: ldfld 0x04000853
+  0x0b3ec0: ldarg.1
+  0x0b3ec1: call 0x0a00014d
+  0x0b3ecb: stfld 0x04000853
+  0x0b3ed0: ret
+  --------------------------------------------------
+  0x0b3ed5: ldarg.0
+  0x0b3ed6: ldarg.0
+  0x0b3ed7: ldfld 0x04000854
+  0x0b3edc: ldarg.1
+  0x0b3edd: call 0x0a00014c
+  0x0b3ee7: stfld 0x04000854
+  0x0b3eec: ret
+  --------------------------------------------------
+  0x0b3ef1: ldarg.0
+  0x0b3ef2: ldarg.0
+  0x0b3ef3: ldfld 0x04000854
+  0x0b3ef8: ldarg.1
+  0x0b3ef9: call 0x0a00014d
+  0x0b3f03: stfld 0x04000854
+  0x0b3f08: ret
+  --------------------------------------------------
+  0x0b3f0d: ldarg.0
+  0x0b3f0e: ldarg.0
+  0x0b3f0f: ldfld 0x04000855
+  0x0b3f14: ldarg.1
+  0x0b3f15: call 0x0a00014c
+  0x0b3f1f: stfld 0x04000855
+  0x0b3f24: ret
+  --------------------------------------------------
+  0x0b3f29: ldarg.0
+  0x0b3f2a: ldarg.0
+  0x0b3f2b: ldfld 0x04000855
+  0x0b3f30: ldarg.1
+  0x0b3f31: call 0x0a00014d
+  0x0b3f3b: stfld 0x04000855
+  0x0b3f40: ret
+  --------------------------------------------------
+  0x0b3f45: ldarg.0
+  0x0b3f46: ldarg.0
+  0x0b3f47: ldfld 0x04000856
+  0x0b3f4c: ldarg.1
+  0x0b3f4d: call 0x0a00014c
+  0x0b3f53: ldloc.3
+  0x0b3f56: ldarg.0
+  0x0b3f57: stfld 0x04000856
+  0x0b3f5c: ret
+  --------------------------------------------------
+  0x0b3f61: ldarg.0
+  0x0b3f62: ldarg.0
+  0x0b3f63: ldfld 0x04000856
+  0x0b3f68: ldarg.1
+  0x0b3f69: call 0x0a00014d
+  0x0b3f6f: ldloc.3
+  0x0b3f72: ldarg.0
+  0x0b3f73: stfld 0x04000856
+  0x0b3f78: ret
+  --------------------------------------------------
+  0x0b3f7d: ldarg.0
+  0x0b3f7e: ldarg.0
+  0x0b3f7f: ldfld 0x04000857
+  0x0b3f84: ldarg.1
+  0x0b3f85: call 0x0a00014c
+  0x0b3f8e: ldarg.0
+  0x0b3f8f: stfld 0x04000857
+  0x0b3f94: ret
+  --------------------------------------------------
+  0x0b3f99: ldarg.0
+  0x0b3f9a: ldarg.0
+  0x0b3f9b: ldfld 0x04000857
+  0x0b3fa0: ldarg.1
+  0x0b3fa1: call 0x0a00014d
+  0x0b3faa: ldarg.0
+  0x0b3fab: stfld 0x04000857
+  0x0b3fb0: ret
+  --------------------------------------------------
+  0x0b3fb5: ldarg.0
+  0x0b3fb6: ldarg.0
+  0x0b3fb7: ldfld 0x04000858
+  0x0b3fbc: ldarg.1
+  0x0b3fbd: call 0x0a00014c
+  0x0b3fc6: ldarg.0
+  0x0b3fc7: stfld 0x04000858
+  0x0b3fcc: ret
+  --------------------------------------------------
+  0x0b3fd1: ldarg.0
+  0x0b3fd2: ldarg.0
+  0x0b3fd3: ldfld 0x04000858
+  0x0b3fd8: ldarg.1
+  0x0b3fd9: call 0x0a00014d
+  0x0b3fe2: ldarg.0
+  0x0b3fe3: stfld 0x04000858
+  0x0b3fe8: ret
+  --------------------------------------------------
+  0x0b3fed: ldarg.0
+  0x0b3fee: ldarg.0
+  0x0b3fef: ldfld 0x04000859
+  0x0b3ff4: ldarg.1
+  0x0b3ff5: call 0x0a00014c
+  0x0b3ffb: ldc.i4.3
+  0x0b3ffe: ldarg.0
+  0x0b3fff: stfld 0x04000859
+  0x0b4004: ret
+  --------------------------------------------------
+  0x0b4009: ldarg.0
+  0x0b400a: ldarg.0
+  0x0b400b: ldfld 0x04000859
+  0x0b4010: ldarg.1
+  0x0b4011: call 0x0a00014d
+  0x0b4017: ldc.i4.3
+  0x0b401a: ldarg.0
+  0x0b401b: stfld 0x04000859
+  0x0b4020: ret
+  --------------------------------------------------
+  0x0b4025: ldarg.0
+  0x0b4026: ldarg.0
+  0x0b4027: ldfld 0x0400085a
+  0x0b402c: ldarg.1
+  0x0b402d: call 0x0a00014c
+  0x0b4036: ldarg.0
+  0x0b4037: stfld 0x0400085a
+  0x0b403c: ret
+  --------------------------------------------------
+  0x0b4041: ldarg.0
+  0x0b4042: ldarg.0
+  0x0b4043: ldfld 0x0400085a
+  0x0b4048: ldarg.1
+  0x0b4049: call 0x0a00014d
+  0x0b4052: ldarg.0
+  0x0b4053: stfld 0x0400085a
+  0x0b4058: ret
+  --------------------------------------------------
+  0x0b405d: ldarg.0
+  0x0b405e: ldarg.0
+  0x0b405f: ldfld 0x0400085b
+  0x0b4064: ldarg.1
+  0x0b4065: call 0x0a00014c
+  0x0b406b: ldc.i4.4
+  0x0b406e: ldarg.0
+  0x0b406f: stfld 0x0400085b
+  0x0b4074: ret
+  --------------------------------------------------
+  0x0b4079: ldarg.0
+  0x0b407a: ldarg.0
+  0x0b407b: ldfld 0x0400085b
+  0x0b4080: ldarg.1
+  0x0b4081: call 0x0a00014d
+  0x0b4087: ldc.i4.4
+  0x0b408a: ldarg.0
+  0x0b408b: stfld 0x0400085b
+  0x0b4090: ret
+  --------------------------------------------------
+  0x0b4095: ldarg.0
+  0x0b4096: ldarg.0
+  0x0b4097: ldfld 0x0400085c
+  0x0b409c: ldarg.1
+  0x0b409d: call 0x0a00014c
+  0x0b40a6: ldarg.0
+  0x0b40a7: stfld 0x0400085c
+  0x0b40ac: ret
+  --------------------------------------------------
+  0x0b40b1: ldarg.0
+  0x0b40b2: ldarg.0
+  0x0b40b3: ldfld 0x0400085c
+  0x0b40b8: ldarg.1
+  0x0b40b9: call 0x0a00014d
+  0x0b40c2: ldarg.0
+  0x0b40c3: stfld 0x0400085c
+  0x0b40c8: ret
+  --------------------------------------------------
+  0x0b40cd: ldarg.0
+  0x0b40ce: ldarg.0
+  0x0b40cf: ldfld 0x0400085d
+  0x0b40d4: ldarg.1
+  0x0b40d5: call 0x0a00014c
+  0x0b40de: ldarg.0
+  0x0b40df: stfld 0x0400085d
+  0x0b40e4: ret
+  --------------------------------------------------
+  0x0b40e9: ldarg.0
+  0x0b40ea: ldarg.0
+  0x0b40eb: ldfld 0x0400085d
+  0x0b40f0: ldarg.1
+  0x0b40f1: call 0x0a00014d
+  0x0b40fa: ldarg.0
+  0x0b40fb: stfld 0x0400085d
+  0x0b4100: ret
+  --------------------------------------------------
+  0x0b4105: ldarg.0
+  0x0b4106: ldarg.0
+  0x0b4107: ldfld 0x0400085e
+  0x0b410c: ldarg.1
+  0x0b410d: call 0x0a00014c
+  0x0b4116: ldarg.0
+  0x0b4117: stfld 0x0400085e
+  0x0b411c: ret
+  --------------------------------------------------
+  0x0b4121: ldarg.0
+  0x0b4122: ldarg.0
+  0x0b4123: ldfld 0x0400085e
+  0x0b4128: ldarg.1
+  0x0b4129: call 0x0a00014d
+  0x0b4132: ldarg.0
+  0x0b4133: stfld 0x0400085e
+  0x0b4138: ret
+  --------------------------------------------------
+  0x0b413d: ldarg.0
+  0x0b413e: ldarg.0
+  0x0b413f: ldfld 0x0400085f
+  0x0b4144: ldarg.1
+  0x0b4145: call 0x0a00014c
+  0x0b414e: ldarg.0
+  0x0b414f: stfld 0x0400085f
+  0x0b4154: ret
+  --------------------------------------------------
+  0x0b4159: ldarg.0
+  0x0b415a: ldarg.0
+  0x0b415b: ldfld 0x0400085f
+  0x0b4160: ldarg.1
+  0x0b4161: call 0x0a00014d
+  0x0b416a: ldarg.0
+  0x0b416b: stfld 0x0400085f
+  0x0b4170: ret
+  --------------------------------------------------
+  0x0b4175: ldarg.0
+  0x0b4176: ldarg.0
+  0x0b4177: ldfld 0x04000860
+  0x0b417c: ldarg.1
+  0x0b417d: call 0x0a00014c
+  0x0b4183: ret
+  --------------------------------------------------
+  0x0b4186: ldarg.0
+  0x0b4187: stfld 0x04000860
+  0x0b418c: ret
+  --------------------------------------------------
+  0x0b4191: ldarg.0
+  0x0b4192: ldarg.0
+  0x0b4193: ldfld 0x04000860
+  0x0b4198: ldarg.1
+  0x0b4199: call 0x0a00014d
+  0x0b419f: ret
+  --------------------------------------------------
+  0x0b41a2: ldarg.0
+  0x0b41a3: stfld 0x04000860
+  0x0b41a8: ret
+  --------------------------------------------------
+  0x0b41ad: ldarg.0
+  0x0b41ae: ldarg.0
+  0x0b41af: ldfld 0x04000861
+  0x0b41b4: ldarg.1
+  0x0b41b5: call 0x0a00014c
+  0x0b41bb: ldc.i4.0
+  0x0b41be: ldarg.0
+  0x0b41bf: stfld 0x04000861
+  0x0b41c4: ret
+  --------------------------------------------------
+  0x0b41c9: ldarg.0
+  0x0b41ca: ldarg.0
+  0x0b41cb: ldfld 0x04000861
+  0x0b41d0: ldarg.1
+  0x0b41d1: call 0x0a00014d
+  0x0b41d7: ldc.i4.0
+  0x0b41da: ldarg.0
+  0x0b41db: stfld 0x04000861
+  0x0b41e0: ret
+  --------------------------------------------------
+  0x0b41e5: ldarg.0
+  0x0b41e6: ldarg.0
+  0x0b41e7: ldfld 0x04000862
+  0x0b41ec: ldarg.1
+  0x0b41ed: call 0x0a00014c
+  0x0b41f6: ldarg.0
+  0x0b41f7: stfld 0x04000862
+  0x0b41fc: ret
+  --------------------------------------------------
+  0x0b4201: ldarg.0
+  0x0b4202: ldarg.0
+  0x0b4203: ldfld 0x04000862
+  0x0b4208: ldarg.1
+  0x0b4209: call 0x0a00014d
+  0x0b4212: ldarg.0
+  0x0b4213: stfld 0x04000862
+  0x0b4218: ret
+  --------------------------------------------------
+  0x0b421d: ldarg.0
+  0x0b421e: ldarg.0
+  0x0b421f: ldfld 0x04000863
+  0x0b4224: ldarg.1
+  0x0b4225: call 0x0a00014c
+  0x0b422e: ldarg.0
+  0x0b422f: stfld 0x04000863
+  0x0b4234: ret
+  --------------------------------------------------
+  0x0b4239: ldarg.0
+  0x0b423a: ldarg.0
+  0x0b423b: ldfld 0x04000863
+  0x0b4240: ldarg.1
+  0x0b4241: call 0x0a00014d
+  0x0b424a: ldarg.0
+  0x0b424b: stfld 0x04000863
+  0x0b4250: ret
+  --------------------------------------------------
+  0x0b4255: ldarg.0
+  0x0b4256: ldarg.0
+  0x0b4257: ldfld 0x04000864
+  0x0b425c: ldarg.1
+  0x0b425d: call 0x0a00014c
+  0x0b4263: ldc.i4.m1
+  0x0b4266: ldarg.0
+  0x0b4267: stfld 0x04000864
+  0x0b426c: ret
+  --------------------------------------------------
+  0x0b4271: ldarg.0
+  0x0b4272: ldarg.0
+  0x0b4273: ldfld 0x04000864
+  0x0b4278: ldarg.1
+  0x0b4279: call 0x0a00014d
+  0x0b427f: ldc.i4.m1
+  0x0b4282: ldarg.0
+  0x0b4283: stfld 0x04000864
+  0x0b4288: ret
+  --------------------------------------------------
+  0x0b428d: ldarg.0
+  0x0b428e: ldarg.0
+  0x0b428f: ldfld 0x04000865
+  0x0b4294: ldarg.1
+  0x0b4295: call 0x0a00014c
+  0x0b429e: ldarg.0
+  0x0b429f: stfld 0x04000865
+  0x0b42a4: ret
+  --------------------------------------------------
+  0x0b42a9: ldarg.0
+  0x0b42aa: ldarg.0
+  0x0b42ab: ldfld 0x04000865
+  0x0b42b0: ldarg.1
+  0x0b42b1: call 0x0a00014d
+  0x0b42ba: ldarg.0
+  0x0b42bb: stfld 0x04000865
+  0x0b42c0: ret
+  --------------------------------------------------
+  0x0b42c5: ldarg.0
+  0x0b42c6: ldarg.0
+  0x0b42c7: ldfld 0x04000866
+  0x0b42cc: ldarg.1
+  0x0b42cd: call 0x0a00014c
+  0x0b42d6: ldarg.0
+  0x0b42d7: stfld 0x04000866
+  0x0b42dc: ret
+  --------------------------------------------------
+  0x0b42e1: ldarg.0
+  0x0b42e2: ldarg.0
+  0x0b42e3: ldfld 0x04000866
+  0x0b42e8: ldarg.1
+  0x0b42e9: call 0x0a00014d
+  0x0b42f2: ldarg.0
+  0x0b42f3: stfld 0x04000866
+  0x0b42f8: ret
+  --------------------------------------------------
+  0x0b42fd: ldarg.0
+  0x0b42fe: ldarg.0
+  0x0b42ff: ldfld 0x04000867
+  0x0b4304: ldarg.1
+  0x0b4305: call 0x0a00014c
+  0x0b430e: ldarg.0
+  0x0b430f: stfld 0x04000867
+  0x0b4314: ret
+  --------------------------------------------------
+  0x0b4319: ldarg.0
+  0x0b431a: ldarg.0
+  0x0b431b: ldfld 0x04000867
+  0x0b4320: ldarg.1
+  0x0b4321: call 0x0a00014d
+  0x0b432a: ldarg.0
+  0x0b432b: stfld 0x04000867
+  0x0b4330: ret
+  --------------------------------------------------
+  0x0b4335: ldarg.0
+  0x0b4336: ldarg.0
+  0x0b4337: ldfld 0x04000868
+  0x0b433c: ldarg.1
+  0x0b433d: call 0x0a00014c
+  0x0b4346: ldarg.0
+  0x0b4347: stfld 0x04000868
+  0x0b434c: ret
+  --------------------------------------------------
+  0x0b4351: ldarg.0
+  0x0b4352: ldarg.0
+  0x0b4353: ldfld 0x04000868
+  0x0b4358: ldarg.1
+  0x0b4359: call 0x0a00014d
+  0x0b4362: ldarg.0
+  0x0b4363: stfld 0x04000868
+  0x0b4368: ret
+  --------------------------------------------------
+  0x0b436d: ldarg.0
+  0x0b436e: ldarg.0
+  0x0b436f: ldfld 0x04000869
+  0x0b4374: ldarg.1
+  0x0b4375: call 0x0a00014c
+  0x0b437e: ldarg.0
+  0x0b437f: stfld 0x04000869
+  0x0b4384: ret
+  --------------------------------------------------
+  0x0b4389: ldarg.0
+  0x0b438a: ldarg.0
+  0x0b438b: ldfld 0x04000869
+  0x0b4390: ldarg.1
+  0x0b4391: call 0x0a00014d
+  0x0b439a: ldarg.0
+  0x0b439b: stfld 0x04000869
+  0x0b43a0: ret
+  --------------------------------------------------
+  0x0b43a5: ldarg.0
+  0x0b43a6: ldarg.0
+  0x0b43a7: ldfld 0x0400086a
+  0x0b43ac: ldarg.1
+  0x0b43ad: call 0x0a00014c
+  0x0b43b6: ldarg.0
+  0x0b43b7: stfld 0x0400086a
+  0x0b43bc: ret
+  --------------------------------------------------
+  0x0b43c1: ldarg.0
+  0x0b43c2: ldarg.0
+  0x0b43c3: ldfld 0x0400086a
+  0x0b43c8: ldarg.1
+  0x0b43c9: call 0x0a00014d
+  0x0b43d2: ldarg.0
+  0x0b43d3: stfld 0x0400086a
+  0x0b43d8: ret
+  --------------------------------------------------
+  0x0b43dd: ldarg.0
+  0x0b43de: ldarg.0
+  0x0b43df: ldfld 0x0400086b
+  0x0b43e4: ldarg.1
+  0x0b43e5: call 0x0a00014c
+  0x0b43ee: ldarg.0
+  0x0b43ef: stfld 0x0400086b
+  0x0b43f4: ret
+  --------------------------------------------------
+  0x0b43f9: ldarg.0
+  0x0b43fa: ldarg.0
+  0x0b43fb: ldfld 0x0400086b
+  0x0b4400: ldarg.1
+  0x0b4401: call 0x0a00014d
+  0x0b440a: ldarg.0
+  0x0b440b: stfld 0x0400086b
+  0x0b4410: ret
+  --------------------------------------------------
+  0x0b4415: ldarg.0
+  0x0b4416: ldarg.0
+  0x0b4417: ldfld 0x0400086c
+  0x0b441c: ldarg.1
+  0x0b441d: call 0x0a00014c
+  0x0b4423: ble.un.s -> 0x0b4426
+  0x0b4426: ldarg.0
+  0x0b4427: stfld 0x0400086c
+  0x0b442c: ret
+  --------------------------------------------------
+  0x0b4431: ldarg.0
+  0x0b4432: ldarg.0
+  0x0b4433: ldfld 0x0400086c
+  0x0b4438: ldarg.1
+  0x0b4439: call 0x0a00014d
+  0x0b443f: ble.un.s -> 0x0b4442
+  0x0b4442: ldarg.0
+  0x0b4443: stfld 0x0400086c
+  0x0b4448: ret
+  --------------------------------------------------
+  0x0b444d: ldarg.0
+  0x0b444e: ldarg.0
+  0x0b444f: ldfld 0x0400086d
+  0x0b4454: ldarg.1
+  0x0b4455: call 0x0a00014c
+  0x0b445b: ble -> 0x7d0d4461
+  0x0b4461: ldloc.2
+  0x0b4463: ldarg.2
+  0x0b4464: ret
+  --------------------------------------------------
+  0x0b4469: ldarg.0
+  0x0b446a: ldarg.0
+  0x0b446b: ldfld 0x0400086d
+  0x0b4470: ldarg.1
+  0x0b4471: call 0x0a00014d
+  0x0b4477: ble -> 0x7d0d447d
+  0x0b447d: ldloc.2
+  0x0b447f: ldarg.2
+  0x0b4480: ret
+  --------------------------------------------------
+  0x0b4485: ldarg.0
+  0x0b4486: ldarg.0
+  0x0b4487: ldfld 0x0400086e
+  0x0b448c: ldarg.1
+  0x0b448d: call 0x0a00014c
+  0x0b4493: ble.s -> 0x0b4496
+  0x0b4496: ldarg.0
+  0x0b4497: stfld 0x0400086e
+  0x0b449c: ret
+  --------------------------------------------------
+  0x0b44a1: ldarg.0
+  0x0b44a2: ldarg.0
+  0x0b44a3: ldfld 0x0400086e
+  0x0b44a8: ldarg.1
+  0x0b44a9: call 0x0a00014d
+  0x0b44af: ble.s -> 0x0b44b2
+  0x0b44b2: ldarg.0
+  0x0b44b3: stfld 0x0400086e
+  0x0b44b8: ret
+  --------------------------------------------------
+  0x0b44bd: ldarg.0
+  0x0b44be: ldarg.0
+  0x0b44bf: ldfld 0x0400086f
+  0x0b44c4: ldarg.1
+  0x0b44c5: call 0x0a00014c
+  0x0b44ce: ldarg.0
+  0x0b44cf: stfld 0x0400086f
+  0x0b44d4: ret
+  --------------------------------------------------
+  0x0b44d9: ldarg.0
+  0x0b44da: ldarg.0
+  0x0b44db: ldfld 0x0400086f
+  0x0b44e0: ldarg.1
+  0x0b44e1: call 0x0a00014d
+  0x0b44ea: ldarg.0
+  0x0b44eb: stfld 0x0400086f
+  0x0b44f0: ret
+  --------------------------------------------------
+  0x0b44f5: ldarg.0
+  0x0b44f6: ldarg.0
+  0x0b44f7: ldfld 0x04000870
+  0x0b44fc: ldarg.1
+  0x0b44fd: call 0x0a00014c
+  0x0b4506: ldarg.0
+  0x0b4507: stfld 0x04000870
+  0x0b450c: ret
+  --------------------------------------------------
+  0x0b4511: ldarg.0
+  0x0b4512: ldarg.0
+  0x0b4513: ldfld 0x04000870
+  0x0b4518: ldarg.1
+  0x0b4519: call 0x0a00014d
+  0x0b4522: ldarg.0
+  0x0b4523: stfld 0x04000870
+  0x0b4528: ret
+  --------------------------------------------------
+  0x0b452d: ldarg.0
+  0x0b452e: ldarg.0
+  0x0b452f: ldfld 0x04000871
+  0x0b4534: ldarg.1
+  0x0b4535: call 0x0a00014c
+  0x0b453e: ldarg.0
+  0x0b453f: stfld 0x04000871
+  0x0b4544: ret
+  --------------------------------------------------
+  0x0b4549: ldarg.0
+  0x0b454a: ldarg.0
+  0x0b454b: ldfld 0x04000871
+  0x0b4550: ldarg.1
+  0x0b4551: call 0x0a00014d
+  0x0b455a: ldarg.0
+  0x0b455b: stfld 0x04000871
+  0x0b4560: ret
+  --------------------------------------------------
+  0x0b4565: ldarg.0
+  0x0b4566: ldarg.0
+  0x0b4567: ldfld 0x04000872
+  0x0b456c: ldarg.1
+  0x0b456d: call 0x0a00014c
+  0x0b4573: bne.un.s -> 0x0b4575
+  0x0b4576: ldarg.0
+  0x0b4577: stfld 0x04000872
+  0x0b457c: ret
+  --------------------------------------------------
+  0x0b4581: ldarg.0
+  0x0b4582: ldarg.0
+  0x0b4583: ldfld 0x04000872
+  0x0b4588: ldarg.1
+  0x0b4589: call 0x0a00014d
+  0x0b458f: bne.un.s -> 0x0b4591
+  0x0b4592: ldarg.0
+  0x0b4593: stfld 0x04000872
+  0x0b4598: ret
+  --------------------------------------------------
+  0x0b459d: ldarg.0
+  0x0b459e: ldarg.0
+  0x0b459f: ldfld 0x04000873
+  0x0b45a4: ldarg.1
+  0x0b45a5: call 0x0a00014c
+  0x0b45af: stfld 0x04000873
+  0x0b45b4: ret
+  --------------------------------------------------
+  0x0b45b9: ldarg.0
+  0x0b45ba: ldarg.0
+  0x0b45bb: ldfld 0x04000873
+  0x0b45c0: ldarg.1
+  0x0b45c1: call 0x0a00014d
+  0x0b45cb: stfld 0x04000873
+  0x0b45d0: ret
+  --------------------------------------------------
+  0x0b45d5: ldarg.0
+  0x0b45d6: ldarg.0
+  0x0b45d7: ldfld 0x04000874
+  0x0b45dc: ldarg.1
+  0x0b45dd: call 0x0a00014c
+  0x0b45e3: blt.un -> 0x7d0d45e8
+  0x0b45e9: ldloc.2
+  0x0b45eb: ldarg.2
+  0x0b45ec: ret
+  --------------------------------------------------
+  0x0b45f1: ldarg.0
+  0x0b45f2: ldarg.0
+  0x0b45f3: ldfld 0x04000874
+  0x0b45f8: ldarg.1
+  0x0b45f9: call 0x0a00014d
+  0x0b45ff: blt.un -> 0x7d0d4604
+  0x0b4605: ldloc.2
+  0x0b4607: ldarg.2
+  0x0b4608: ret
+  --------------------------------------------------
+  0x0b460d: ldarg.0
+  0x0b460e: ldarg.0
+  0x0b460f: ldfld 0x04000875
+  0x0b4614: ldarg.1
+  0x0b4615: call 0x0a00014c
+  0x0b461f: stfld 0x04000875
+  0x0b4624: ret
+  --------------------------------------------------
+  0x0b4629: ldarg.0
+  0x0b462a: ldarg.0
+  0x0b462b: ldfld 0x04000875
+  0x0b4630: ldarg.1
+  0x0b4631: call 0x0a00014d
+  0x0b463b: stfld 0x04000875
+  0x0b4640: ret
+  --------------------------------------------------
+  0x0b4645: ldarg.0
+  0x0b4646: ldarg.0
+  0x0b4647: ldfld 0x04000876
+  0x0b464c: ldarg.1
+  0x0b464d: call 0x0a00014c
+  0x0b4656: ldarg.0
+  0x0b4657: stfld 0x04000876
+  0x0b465c: ret
+  --------------------------------------------------
+  0x0b4661: ldarg.0
+  0x0b4662: ldarg.0
+  0x0b4663: ldfld 0x04000876
+  0x0b4668: ldarg.1
+  0x0b4669: call 0x0a00014d
+  0x0b4672: ldarg.0
+  0x0b4673: stfld 0x04000876
+  0x0b4678: ret
+  --------------------------------------------------
+  0x0b467d: ldarg.0
+  0x0b467e: ldarg.0
+  0x0b467f: ldfld 0x04000877
+  0x0b4684: ldarg.1
+  0x0b4685: call 0x0a00014c
+  0x0b468e: ldarg.0
+  0x0b468f: stfld 0x04000877
+  0x0b4694: ret
+  --------------------------------------------------
+  0x0b4699: ldarg.0
+  0x0b469a: ldarg.0
+  0x0b469b: ldfld 0x04000877
+  0x0b46a0: ldarg.1
+  0x0b46a1: call 0x0a00014d
+  0x0b46aa: ldarg.0
+  0x0b46ab: stfld 0x04000877
+  0x0b46b0: ret
+  --------------------------------------------------
+  0x0b46b5: ldarg.0
+  0x0b46b6: ldarg.0
+  0x0b46b7: ldfld 0x04000878
+  0x0b46bc: ldarg.1
+  0x0b46bd: call 0x0a00014c
+  0x0b46c7: stfld 0x04000878
+  0x0b46cc: ret
+  --------------------------------------------------
+  0x0b46d1: ldarg.0
+  0x0b46d2: ldarg.0
+  0x0b46d3: ldfld 0x04000878
+  0x0b46d8: ldarg.1
+  0x0b46d9: call 0x0a00014d
+  0x0b46e3: stfld 0x04000878
+  0x0b46e8: ret
+  --------------------------------------------------
+  0x0b46ed: ldarg.0
+  0x0b46ee: ldarg.0
+  0x0b46ef: ldfld 0x04000879
+  0x0b46f4: ldarg.1
+  0x0b46f5: call 0x0a00014c
+  0x0b46fe: ldarg.0
+  0x0b46ff: stfld 0x04000879
+  0x0b4704: ret
+  --------------------------------------------------
+  0x0b4709: ldarg.0
+  0x0b470a: ldarg.0
+  0x0b470b: ldfld 0x04000879
+  0x0b4710: ldarg.1
+  0x0b4711: call 0x0a00014d
+  0x0b471a: ldarg.0
+  0x0b471b: stfld 0x04000879
+  0x0b4720: ret
+  --------------------------------------------------
+  0x0b4725: ldarg.0
+  0x0b4726: ldarg.0
+  0x0b4727: ldfld 0x0400087a
+  0x0b472c: ldarg.1
+  0x0b472d: call 0x0a00014c
+  0x0b4736: ldarg.0
+  0x0b4737: stfld 0x0400087a
+  0x0b473c: ret
+  --------------------------------------------------
+  0x0b4741: ldarg.0
+  0x0b4742: ldarg.0
+  0x0b4743: ldfld 0x0400087a
+  0x0b4748: ldarg.1
+  0x0b4749: call 0x0a00014d
+  0x0b4752: ldarg.0
+  0x0b4753: stfld 0x0400087a
+  0x0b4758: ret
+  --------------------------------------------------
+  0x0b475d: ldarg.0
+  0x0b475e: ldarg.0
+  0x0b475f: ldfld 0x0400087b
+  0x0b4764: ldarg.1
+  0x0b4765: call 0x0a00014c
+  0x0b476b: stloc.0
+  0x0b476e: ldarg.0
+  0x0b476f: stfld 0x0400087b
+  0x0b4774: ret
+  --------------------------------------------------
+  0x0b4779: ldarg.0
+  0x0b477a: ldarg.0
+  0x0b477b: ldfld 0x0400087b
+  0x0b4780: ldarg.1
+  0x0b4781: call 0x0a00014d
+  0x0b4787: stloc.0
+  0x0b478a: ldarg.0
+  0x0b478b: stfld 0x0400087b
+  0x0b4790: ret
+  --------------------------------------------------
+  0x0b4795: ldarg.0
+  0x0b4796: ldarg.0
+  0x0b4797: ldfld 0x0400087c
+  0x0b479c: ldarg.1
+  0x0b479d: call 0x0a00014c
+  0x0b47a3: blt.un.s -> 0x0b47a6
+  0x0b47a6: ldarg.0
+  0x0b47a7: stfld 0x0400087c
+  0x0b47ac: ret
+  --------------------------------------------------
+  0x0b47b1: ldarg.0
+  0x0b47b2: ldarg.0
+  0x0b47b3: ldfld 0x0400087c
+  0x0b47b8: ldarg.1
+  0x0b47b9: call 0x0a00014d
+  0x0b47bf: blt.un.s -> 0x0b47c2
+  0x0b47c2: ldarg.0
+  0x0b47c3: stfld 0x0400087c
+  0x0b47c8: ret
+  --------------------------------------------------
+  0x0b47cd: ldarg.0
+  0x0b47ce: ldarg.0
+  0x0b47cf: ldfld 0x0400087d
+  0x0b47d4: ldarg.1
+  0x0b47d5: call 0x0a00014c
+  0x0b47de: ldarg.0
+  0x0b47df: stfld 0x0400087d
+  0x0b47e4: ret
+  --------------------------------------------------
+  0x0b47e9: ldarg.0
+  0x0b47ea: ldarg.0
+  0x0b47eb: ldfld 0x0400087d
+  0x0b47f0: ldarg.1
+  0x0b47f1: call 0x0a00014d
+  0x0b47fa: ldarg.0
+  0x0b47fb: stfld 0x0400087d
+  0x0b4800: ret
+  --------------------------------------------------
+  0x0b4805: ldarg.0
+  0x0b4806: ldarg.0
+  0x0b4807: ldfld 0x0400087e
+  0x0b480c: ldarg.1
+  0x0b480d: call 0x0a00014c
+  0x0b4816: ldarg.0
+  0x0b4817: stfld 0x0400087e
+  0x0b481c: ret
+  --------------------------------------------------
+  0x0b4821: ldarg.0
+  0x0b4822: ldarg.0
+  0x0b4823: ldfld 0x0400087e
+  0x0b4828: ldarg.1
+  0x0b4829: call 0x0a00014d
+  0x0b4832: ldarg.0
+  0x0b4833: stfld 0x0400087e
+  0x0b4838: ret
+  --------------------------------------------------
+  0x0b483d: ldarg.0
+  0x0b483e: ldarg.0
+  0x0b483f: ldfld 0x0400087f
+  0x0b4844: ldarg.1
+  0x0b4845: call 0x0a00014c
+  0x0b484e: ldarg.0
+  0x0b484f: stfld 0x0400087f
+  0x0b4854: ret
+  --------------------------------------------------
+  0x0b4859: ldarg.0
+  0x0b485a: ldarg.0
+  0x0b485b: ldfld 0x0400087f
+  0x0b4860: ldarg.1
+  0x0b4861: call 0x0a00014d
+  0x0b486a: ldarg.0
+  0x0b486b: stfld 0x0400087f
+  0x0b4870: ret
+  --------------------------------------------------
+  0x0b4875: ldarg.0
+  0x0b4876: ldarg.0
+  0x0b4877: ldfld 0x04000880
+  0x0b487c: ldarg.1
+  0x0b487d: call 0x0a00014c
+  0x0b4886: ldarg.0
+  0x0b4887: stfld 0x04000880
+  0x0b488c: ret
+  --------------------------------------------------
+  0x0b4891: ldarg.0
+  0x0b4892: ldarg.0
+  0x0b4893: ldfld 0x04000880
+  0x0b4898: ldarg.1
+  0x0b4899: call 0x0a00014d
+  0x0b48a2: ldarg.0
+  0x0b48a3: stfld 0x04000880
+  0x0b48a8: ret
+  --------------------------------------------------
+  0x0b48ad: ldarg.0
+  0x0b48ae: ldarg.0
+  0x0b48af: ldfld 0x04000881
+  0x0b48b4: ldarg.1
+  0x0b48b5: call 0x0a00014c
+  0x0b48be: ldarg.0
+  0x0b48bf: stfld 0x04000881
+  0x0b48c4: ret
+  --------------------------------------------------
+  0x0b48c9: ldarg.0
+  0x0b48ca: ldarg.0
+  0x0b48cb: ldfld 0x04000881
+  0x0b48d0: ldarg.1
+  0x0b48d1: call 0x0a00014d
+  0x0b48da: ldarg.0
+  0x0b48db: stfld 0x04000881
+  0x0b48e0: ret
+  --------------------------------------------------
+  0x0b48e5: ldarg.0
+  0x0b48e6: ldarg.0
+  0x0b48e7: ldfld 0x04000882
+  0x0b48ec: ldarg.1
+  0x0b48ed: call 0x0a00014c
+  0x0b48f6: ldarg.0
+  0x0b48f7: stfld 0x04000882
+  0x0b48fc: ret
+  --------------------------------------------------
+  0x0b4901: ldarg.0
+  0x0b4902: ldarg.0
+  0x0b4903: ldfld 0x04000882
+  0x0b4908: ldarg.1
+  0x0b4909: call 0x0a00014d
+  0x0b4912: ldarg.0
+  0x0b4913: stfld 0x04000882
+  0x0b4918: ret
+  --------------------------------------------------
+  0x0b491d: ldarg.0
+  0x0b491e: ldarg.0
+  0x0b491f: ldfld 0x04000883
+  0x0b4924: ldarg.1
+  0x0b4925: call 0x0a00014c
+  0x0b492e: ldarg.0
+  0x0b492f: stfld 0x04000883
+  0x0b4934: ret
+  --------------------------------------------------
+  0x0b4939: ldarg.0
+  0x0b493a: ldarg.0
+  0x0b493b: ldfld 0x04000883
+  0x0b4940: ldarg.1
+  0x0b4941: call 0x0a00014d
+  0x0b494a: ldarg.0
+  0x0b494b: stfld 0x04000883
+  0x0b4950: ret
+  --------------------------------------------------
+  0x0b4955: ldarg.0
+  0x0b4956: ldarg.0
+  0x0b4957: ldfld 0x04000884
+  0x0b495c: ldarg.1
+  0x0b495d: call 0x0a00014c
+  0x0b4966: ldarg.0
+  0x0b4967: stfld 0x04000884
+  0x0b496c: ret
+  --------------------------------------------------
+  0x0b4971: ldarg.0
+  0x0b4972: ldarg.0
+  0x0b4973: ldfld 0x04000884
+  0x0b4978: ldarg.1
+  0x0b4979: call 0x0a00014d
+  0x0b4982: ldarg.0
+  0x0b4983: stfld 0x04000884
+  0x0b4988: ret
+  --------------------------------------------------
+  0x0b498d: ldarg.0
+  0x0b498e: ldarg.0
+  0x0b498f: ldfld 0x04000885
+  0x0b4994: ldarg.1
+  0x0b4995: call 0x0a00014c
+  0x0b499f: stfld 0x04000885
+  0x0b49a4: ret
+  --------------------------------------------------
+  0x0b49a9: ldarg.0
+  0x0b49aa: ldarg.0
+  0x0b49ab: ldfld 0x04000885
+  0x0b49b0: ldarg.1
+  0x0b49b1: call 0x0a00014d
+  0x0b49bb: stfld 0x04000885
+  0x0b49c0: ret
+  --------------------------------------------------
+  0x0b49c5: ldarg.0
+  0x0b49c6: ldarg.0
+  0x0b49c7: ldfld 0x04000886
+  0x0b49cc: ldarg.1
+  0x0b49cd: call 0x0a00014c
+  0x0b49d6: ldarg.0
+  0x0b49d7: stfld 0x04000886
+  0x0b49dc: ret
+  --------------------------------------------------
+  0x0b49e1: ldarg.0
+  0x0b49e2: ldarg.0
+  0x0b49e3: ldfld 0x04000886
+  0x0b49e8: ldarg.1
+  0x0b49e9: call 0x0a00014d
+  0x0b49f2: ldarg.0
+  0x0b49f3: stfld 0x04000886
+  0x0b49f8: ret
+  --------------------------------------------------
+  0x0b49fd: ldarg.0
+  0x0b49fe: ldarg.0
+  0x0b49ff: ldfld 0x04000887
+  0x0b4a04: ldarg.1
+  0x0b4a05: call 0x0a00014c
+  0x0b4a0b: add
+  0x0b4a0e: ldarg.0
+  0x0b4a0f: stfld 0x04000887
+  0x0b4a14: ret
+  --------------------------------------------------
+  0x0b4a19: ldarg.0
+  0x0b4a1a: ldarg.0
+  0x0b4a1b: ldfld 0x04000887
+  0x0b4a20: ldarg.1
+  0x0b4a21: call 0x0a00014d
+  0x0b4a27: add
+  0x0b4a2a: ldarg.0
+  0x0b4a2b: stfld 0x04000887
+  0x0b4a30: ret
+  --------------------------------------------------
+  0x0b4a35: ldarg.0
+  0x0b4a36: ldarg.0
+  0x0b4a37: ldfld 0x04000888
+  0x0b4a3c: ldarg.1
+  0x0b4a3d: call 0x0a00014c
+  0x0b4a46: ldarg.0
+  0x0b4a47: stfld 0x04000888
+  0x0b4a4c: ret
+  --------------------------------------------------
+  0x0b4a51: ldarg.0
+  0x0b4a52: ldarg.0
+  0x0b4a53: ldfld 0x04000888
+  0x0b4a58: ldarg.1
+  0x0b4a59: call 0x0a00014d
+  0x0b4a62: ldarg.0
+  0x0b4a63: stfld 0x04000888
+  0x0b4a68: ret
+  --------------------------------------------------
+  0x0b4a6d: ldarg.0
+  0x0b4a6e: ldarg.0
+  0x0b4a6f: ldfld 0x04000889
+  0x0b4a74: ldarg.1
+  0x0b4a75: call 0x0a00014c
+  0x0b4a7f: stfld 0x04000889
+  0x0b4a84: ret
+  --------------------------------------------------
+  0x0b4a89: ldarg.0
+  0x0b4a8a: ldarg.0
+  0x0b4a8b: ldfld 0x04000889
+  0x0b4a90: ldarg.1
+  0x0b4a91: call 0x0a00014d
+  0x0b4a9b: stfld 0x04000889
+  0x0b4aa0: ret
+  --------------------------------------------------
+  0x0b4aa5: ldarg.0
+  0x0b4aa6: ldarg.0
+  0x0b4aa7: ldfld 0x0400088a
+  0x0b4aac: ldarg.1
+  0x0b4aad: call 0x0a00014c
+  0x0b4ab3: ldc.i4.m1
+  0x0b4ab6: ldarg.0
+  0x0b4ab7: stfld 0x0400088a
+  0x0b4abc: ret
+  --------------------------------------------------
+  0x0b4ac1: ldarg.0
+  0x0b4ac2: ldarg.0
+  0x0b4ac3: ldfld 0x0400088a
+  0x0b4ac8: ldarg.1
+  0x0b4ac9: call 0x0a00014d
+  0x0b4acf: ldc.i4.m1
+  0x0b4ad2: ldarg.0
+  0x0b4ad3: stfld 0x0400088a
+  0x0b4ad8: ret
+  --------------------------------------------------
+  0x0b4add: ldarg.0
+  0x0b4ade: ldarg.0
+  0x0b4adf: ldfld 0x0400088b
+  0x0b4ae4: ldarg.1
+  0x0b4ae5: call 0x0a00014c
+  0x0b4aee: ldarg.0
+  0x0b4aef: stfld 0x0400088b
+  0x0b4af4: ret
+  --------------------------------------------------
+  0x0b4af9: ldarg.0
+  0x0b4afa: ldarg.0
+  0x0b4afb: ldfld 0x0400088b
+  0x0b4b00: ldarg.1
+  0x0b4b01: call 0x0a00014d
+  0x0b4b0a: ldarg.0
+  0x0b4b0b: stfld 0x0400088b
+  0x0b4b10: ret
+  --------------------------------------------------
+  0x0b4b15: ldarg.0
+  0x0b4b16: ldarg.0
+  0x0b4b17: ldfld 0x0400088c
+  0x0b4b1c: ldarg.1
+  0x0b4b1d: call 0x0a00014c
+  0x0b4b23: bge.s -> 0x0b4b26
+  0x0b4b26: ldarg.0
+  0x0b4b27: stfld 0x0400088c
+  0x0b4b2c: ret
+  --------------------------------------------------
+  0x0b4b31: ldarg.0
+  0x0b4b32: ldarg.0
+  0x0b4b33: ldfld 0x0400088c
+  0x0b4b38: ldarg.1
+  0x0b4b39: call 0x0a00014d
+  0x0b4b3f: bge.s -> 0x0b4b42
+  0x0b4b42: ldarg.0
+  0x0b4b43: stfld 0x0400088c
+  0x0b4b48: ret
+  --------------------------------------------------
+  0x0b4b4d: ldarg.0
+  0x0b4b4e: ldarg.0
+  0x0b4b4f: ldfld 0x0400088d
+  0x0b4b54: ldarg.1
+  0x0b4b55: call 0x0a00014c
+  0x0b4b5e: ldarg.0
+  0x0b4b5f: stfld 0x0400088d
+  0x0b4b64: ret
+  --------------------------------------------------
+  0x0b4b69: ldarg.0
+  0x0b4b6a: ldarg.0
+  0x0b4b6b: ldfld 0x0400088d
+  0x0b4b70: ldarg.1
+  0x0b4b71: call 0x0a00014d
+  0x0b4b7a: ldarg.0
+  0x0b4b7b: stfld 0x0400088d
+  0x0b4b80: ret
+  --------------------------------------------------
+  0x0b4b85: ldarg.0
+  0x0b4b86: ldarg.0
+  0x0b4b87: ldfld 0x0400088e
+  0x0b4b8c: ldarg.1
+  0x0b4b8d: call 0x0a00014c
+  0x0b4b93: ldarg.1
+  0x0b4b96: ldarg.0
+  0x0b4b97: stfld 0x0400088e
+  0x0b4b9c: ret
+  --------------------------------------------------
+  0x0b4ba1: ldarg.0
+  0x0b4ba2: ldarg.0
+  0x0b4ba3: ldfld 0x0400088e
+  0x0b4ba8: ldarg.1
+  0x0b4ba9: call 0x0a00014d
+  0x0b4baf: ldarg.1
+  0x0b4bb2: ldarg.0
+  0x0b4bb3: stfld 0x0400088e
+  0x0b4bb8: ret
+  --------------------------------------------------
+  0x0b4bbd: ldarg.0
+  0x0b4bbe: ldarg.0
+  0x0b4bbf: ldfld 0x0400088f
+  0x0b4bc4: ldarg.1
+  0x0b4bc5: call 0x0a00014c
+  0x0b4bcb: stloc.1
+  0x0b4bce: ldarg.0
+  0x0b4bcf: stfld 0x0400088f
+  0x0b4bd4: ret
+  --------------------------------------------------
+  0x0b4bd9: ldarg.0
+  0x0b4bda: ldarg.0
+  0x0b4bdb: ldfld 0x0400088f
+  0x0b4be0: ldarg.1
+  0x0b4be1: call 0x0a00014d
+  0x0b4be7: stloc.1
+  0x0b4bea: ldarg.0
+  0x0b4beb: stfld 0x0400088f
+  0x0b4bf0: ret
+  --------------------------------------------------
+  0x0b4bf5: ldarg.0
+  0x0b4bf6: ldfld 0x0400084e
+  0x0b4bfb: brtrue.s -> 0x0b4c09
+  0x0b4bfd: ldstr 'openPlayer'
+  0x0b4c02: ldc.i4.0
+  0x0b4c05: ldarg.2
+  0x0b4c07: stloc.0
+  0x0b4c09: ldarg.0
+  0x0b4c0a: ldfld 0x0400084e
+  0x0b4c0f: ldarg.1
+  0x0b4c10: callvirt 0x06001b18
+  0x0b4c15: ret
+  --------------------------------------------------
+  0x0b4c19: ldarg.0
+  0x0b4c1a: ldfld 0x0400084e
+  0x0b4c1f: brtrue.s -> 0x0b4c2d
+  0x0b4c21: ldstr 'close'
+  0x0b4c26: ldc.i4.0
+  0x0b4c29: ldarg.2
+  0x0b4c2b: stloc.0
+  0x0b4c2d: ldarg.0
+  0x0b4c2e: ldfld 0x0400084e
+  0x0b4c33: callvirt 0x06001af2
+  0x0b4c38: ret
+  --------------------------------------------------
+  0x0b4c3d: ldarg.0
+  0x0b4c3e: ldfld 0x0400084e
+  0x0b4c43: brtrue.s -> 0x0b4c51
+  0x0b4c45: ldstr 'launchURL'
+  0x0b4c4a: ldc.i4.0
+  0x0b4c4d: ldarg.2
+  0x0b4c4f: stloc.0
+  0x0b4c51: ldarg.0
+  0x0b4c52: ldfld 0x0400084e
+  0x0b4c57: ldarg.1
+  0x0b4c58: callvirt 0x06001afe
+  0x0b4c5d: ret
+  --------------------------------------------------
+  0x0b4c60: stloc.s V_48
+  0x0b4c62: ldarg.1
+  0x0b4c6b: ldloc.s V_2
+  0x0b4c6d: ldfld 0x0400084e
+  0x0b4c72: brtrue.s -> 0x0b4c80
+  0x0b4c74: ldstr 'newPlaylist'
+  0x0b4c79: ldc.i4.0
+  0x0b4c7c: ldarg.2
+  0x0b4c7e: stloc.0
+  0x0b4c80: ldarg.0
+  0x0b4c81: ldfld 0x0400084e
+  0x0b4c86: ldarg.1
+  0x0b4c87: ldarg.2
+  0x0b4c88: callvirt 0x06001b08
+  0x0b4c8d: stloc.0
+  0x0b4c8e: ldloc.0
+  0x0b4c8f: ret
+  --------------------------------------------------
+  0x0b4c90: stloc.s V_48
+  0x0b4c92: ldarg.0
+  0x0b4c9b: ldloc.s V_2
+  0x0b4c9d: ldfld 0x0400084e
+  0x0b4ca2: brtrue.s -> 0x0b4cb0
+  0x0b4ca4: ldstr 'newMedia'
+  0x0b4ca9: ldc.i4.0
+  0x0b4cac: ldarg.2
+  0x0b4cae: stloc.0
+  0x0b4cb0: ldarg.0
+  0x0b4cb1: ldfld 0x0400084e
+  0x0b4cb6: ldarg.1
+  0x0b4cb7: callvirt 0x06001b09
+  0x0b4cbc: stloc.0
+  0x0b4cbd: ldloc.0
+  0x0b4cbe: ret
+  --------------------------------------------------
+  0x0b4cc0: stloc.1
+  0x0b4cc1: bgt.s -> 0x0b4cc7
+  0x0b4cc4: bne.un.s -> 0x0b4cc6
+  0x0b4ccc: ldarg.0
+  0x0b4ccd: ldarg.0
+  0x0b4cd0: ldloc.0
+  0x0b4cd2: ldloc.0
+  0x0b4cd3: stfld 0x0400084f
+  0x0b4cd8: ldarg.0
+  0x0b4cd9: ldarg.0
+  0x0b4cda: ldfld 0x0400084e
+  0x0b4cdf: ldarg.0
+  0x0b4ce0: ldfld 0x0400084f
+  0x0b4ce9: ldarg.0
+  0x0b4cea: call 0x0a0001e6
+  0x0b4cf1: ldarg.2
+  0x0b4cf3: stloc.0
+  0x0b4cf4: stfld 0x04000850
+  0x0b4cfa: ldarg.1
+  0x0b4cfe: ret
+  --------------------------------------------------
+  0x0b4d08: bge.s -> 0x0b4d39
+  0x0b4d0b: ldarg.1
+  0x0b4d10: stloc.1
+  0x0b4d11: bgt.s -> 0x0b4d14
+  0x0b4d14: ldloc.s V_0
+  0x0b4d1c: ldarg.0
+  0x0b4d1d: ldfld 0x04000850
+  0x0b4d22: callvirt 0x0a0004ae
+  0x0b4d28: ldarg.1
+  0x0b4d2c: ret
+  --------------------------------------------------
+  0x0b4d38: stloc.3
+  0x0b4d39: stloc.3
+  0x0b4d3b: ldarg.1
+  0x0b4d40: stloc.1
+  0x0b4d41: bgt.s -> 0x0b4d45
+  0x0b4d44: ldc.i4.1
+  0x0b4d4c: ldarg.0
+  0x0b4d4d: ldarg.0
+  0x0b4d4e: call 0x0a0004af
+  0x0b4d57: ldarg.0
+  0x0b4d58: stfld 0x0400084e
+  0x0b4d5e: ldarg.1
+  0x0b4d62: ret
+  --------------------------------------------------
+  0x0b4d6c: stloc.s V_19
+  0x0b4d6f: ldarg.1
+  0x0b4d74: mul
+  0x0b4d75: ldarg.0
+  0x0b4d76: ldfld 0x04000851
+  0x0b4d7b: brfalse.s -> 0x0b4d8a
+  0x0b4d7d: ldarg.0
+  0x0b4d7e: ldfld 0x04000851
+  0x0b4d83: ldarg.1
+  0x0b4d84: ldarg.2
+  0x0b4d85: callvirt 0x060010f5
+  0x0b4d8a: ret
+  --------------------------------------------------
+  0x0b4d8c: mul
+  0x0b4d8d: ldarg.0
+  0x0b4d8e: ldfld 0x04000852
+  0x0b4d93: brfalse.s -> 0x0b4da2
+  0x0b4d95: ldarg.0
+  0x0b4d96: ldfld 0x04000852
+  0x0b4d9b: ldarg.1
+  0x0b4d9c: ldarg.2
+  0x0b4d9d: callvirt 0x0a0004b0
+  0x0b4da2: ret
+  --------------------------------------------------
+  0x0b4da4: mul
+  0x0b4da5: ldarg.0
+  0x0b4da6: ldfld 0x04000853
+  0x0b4dab: brfalse.s -> 0x0b4dba
+  0x0b4dad: ldarg.0
+  0x0b4dae: ldfld 0x04000853
+  0x0b4db3: ldarg.1
+  0x0b4db4: ldarg.2
+  0x0b4db5: callvirt 0x0a0004b0
+  0x0b4dba: ret
+  --------------------------------------------------
+  0x0b4dbc: mul
+  0x0b4dbd: ldarg.0
+  0x0b4dbe: ldfld 0x04000854
+  0x0b4dc3: brfalse.s -> 0x0b4dd2
+  0x0b4dc5: ldarg.0
+  0x0b4dc6: ldfld 0x04000854
+  0x0b4dcb: ldarg.1
+  0x0b4dcc: ldarg.2
+  0x0b4dcd: callvirt 0x0a0004b0
+  0x0b4dd2: ret
+  --------------------------------------------------
+  0x0b4dd4: mul
+  0x0b4dd5: ldarg.0
+  0x0b4dd6: ldfld 0x04000855
+  0x0b4ddb: brfalse.s -> 0x0b4dea
+  0x0b4ddd: ldarg.0
+  0x0b4dde: ldfld 0x04000855
+  0x0b4de3: ldarg.1
+  0x0b4de4: ldarg.2
+  0x0b4de5: callvirt 0x0a0004b0
+  0x0b4dea: ret
+  --------------------------------------------------
+  0x0b4dec: mul
+  0x0b4ded: ldarg.0
+  0x0b4dee: ldfld 0x04000856
+  0x0b4df3: brfalse.s -> 0x0b4e02
+  0x0b4df5: ldarg.0
+  0x0b4df6: ldfld 0x04000856
+  0x0b4dfb: ldarg.1
+  0x0b4dfc: ldarg.2
+  0x0b4dfd: callvirt 0x06000056
+  0x0b4e02: ret
+  --------------------------------------------------
+  0x0b4e04: mul
+  0x0b4e05: ldarg.0
+  0x0b4e06: ldfld 0x04000857
+  0x0b4e0b: brfalse.s -> 0x0b4e1a
+  0x0b4e0d: ldarg.0
+  0x0b4e0e: ldfld 0x04000857
+  0x0b4e13: ldarg.1
+  0x0b4e14: ldarg.2
+  0x0b4e15: callvirt 0x06000278
+  0x0b4e1a: ret
+  --------------------------------------------------
+  0x0b4e1c: mul
+  0x0b4e1d: ldarg.0
+  0x0b4e1e: ldfld 0x04000858
+  0x0b4e23: brfalse.s -> 0x0b4e32
+  0x0b4e25: ldarg.0
+  0x0b4e26: ldfld 0x04000858
+  0x0b4e2b: ldarg.1
+  0x0b4e2c: ldarg.2
+  0x0b4e2d: callvirt 0x06000719
+  0x0b4e32: ret
+  --------------------------------------------------
+  0x0b4e34: mul
+  0x0b4e35: ldarg.0
+  0x0b4e36: ldfld 0x04000859
+  0x0b4e3b: brfalse.s -> 0x0b4e4a
+  0x0b4e3d: ldarg.0
+  0x0b4e3e: ldfld 0x04000859
+  0x0b4e43: ldarg.1
+  0x0b4e44: ldarg.2
+  0x0b4e45: callvirt 0x06000086
+  0x0b4e4a: ret
+  --------------------------------------------------
+  0x0b4e4c: mul
+  0x0b4e4d: ldarg.0
+  0x0b4e4e: ldfld 0x0400085a
+  0x0b4e53: brfalse.s -> 0x0b4e62
+  0x0b4e55: ldarg.0
+  0x0b4e56: ldfld 0x0400085a
+  0x0b4e5b: ldarg.1
+  0x0b4e5c: ldarg.2
+  0x0b4e5d: callvirt 0x060002e6
+  0x0b4e62: ret
+  --------------------------------------------------
+  0x0b4e64: mul
+  0x0b4e65: ldarg.0
+  0x0b4e66: ldfld 0x0400085b
+  0x0b4e6b: brfalse.s -> 0x0b4e7a
+  0x0b4e6d: ldarg.0
+  0x0b4e6e: ldfld 0x0400085b
+  0x0b4e73: ldarg.1
+  0x0b4e74: ldarg.2
+  0x0b4e75: callvirt 0x0600008a
+  0x0b4e7a: ret
+  --------------------------------------------------
+  0x0b4e7c: mul
+  0x0b4e7d: ldarg.0
+  0x0b4e7e: ldfld 0x0400085c
+  0x0b4e83: brfalse.s -> 0x0b4e92
+  0x0b4e85: ldarg.0
+  0x0b4e86: ldfld 0x0400085c
+  0x0b4e8b: ldarg.1
+  0x0b4e8c: ldarg.2
+  0x0b4e8d: callvirt 0x0600027c
+  0x0b4e92: ret
+  --------------------------------------------------
+  0x0b4e94: mul
+  0x0b4e95: ldarg.0
+  0x0b4e96: ldfld 0x0400085d
+  0x0b4e9b: brfalse.s -> 0x0b4eaa
+  0x0b4e9d: ldarg.0
+  0x0b4e9e: ldfld 0x0400085d
+  0x0b4ea3: ldarg.1
+  0x0b4ea4: ldarg.2
+  0x0b4ea5: callvirt 0x060002e2
+  0x0b4eaa: ret
+  --------------------------------------------------
+  0x0b4eac: mul
+  0x0b4ead: ldarg.0
+  0x0b4eae: ldfld 0x0400085e
+  0x0b4eb3: brfalse.s -> 0x0b4ec2
+  0x0b4eb5: ldarg.0
+  0x0b4eb6: ldfld 0x0400085e
+  0x0b4ebb: ldarg.1
+  0x0b4ebc: ldarg.2
+  0x0b4ebd: callvirt 0x06000616
+  0x0b4ec2: ret
+  --------------------------------------------------
+  0x0b4ec4: mul
+  0x0b4ec5: ldarg.0
+  0x0b4ec6: ldfld 0x0400085f
+  0x0b4ecb: brfalse.s -> 0x0b4eda
+  0x0b4ecd: ldarg.0
+  0x0b4ece: ldfld 0x0400085f
+  0x0b4ed3: ldarg.1
+  0x0b4ed4: ldarg.2
+  0x0b4ed5: callvirt 0x06001272
+  0x0b4eda: ret
+  --------------------------------------------------
+  0x0b4edc: mul
+  0x0b4edd: ldarg.0
+  0x0b4ede: ldfld 0x04000860
+  0x0b4ee3: brfalse.s -> 0x0b4ef2
+  0x0b4ee5: ldarg.0
+  0x0b4ee6: ldfld 0x04000860
+  0x0b4eeb: ldarg.1
+  0x0b4eec: ldarg.2
+  0x0b4eed: callvirt 0x06001048
+  0x0b4ef2: ret
+  --------------------------------------------------
+  0x0b4ef4: mul
+  0x0b4ef5: ldarg.0
+  0x0b4ef6: ldfld 0x04000861
+  0x0b4efb: brfalse.s -> 0x0b4f0a
+  0x0b4efd: ldarg.0
+  0x0b4efe: ldfld 0x04000861
+  0x0b4f03: ldarg.1
+  0x0b4f04: ldarg.2
+  0x0b4f05: callvirt 0x06000f53
+  0x0b4f0a: ret
+  --------------------------------------------------
+  0x0b4f0c: mul
+  0x0b4f0d: ldarg.0
+  0x0b4f0e: ldfld 0x04000862
+  0x0b4f13: brfalse.s -> 0x0b4f22
+  0x0b4f15: ldarg.0
+  0x0b4f16: ldfld 0x04000862
+  0x0b4f1b: ldarg.1
+  0x0b4f1c: ldarg.2
+  0x0b4f1d: callvirt 0x060010fe
+  0x0b4f22: ret
+  --------------------------------------------------
+  0x0b4f24: mul
+  0x0b4f25: ldarg.0
+  0x0b4f26: ldfld 0x04000863
+  0x0b4f2b: brfalse.s -> 0x0b4f3a
+  0x0b4f2d: ldarg.0
+  0x0b4f2e: ldfld 0x04000863
+  0x0b4f33: ldarg.1
+  0x0b4f34: ldarg.2
+  0x0b4f35: callvirt 0x06000fb8
+  0x0b4f3a: ret
+  --------------------------------------------------
+  0x0b4f3c: mul
+  0x0b4f3d: ldarg.0
+  0x0b4f3e: ldfld 0x04000864
+  0x0b4f43: brfalse.s -> 0x0b4f52
+  0x0b4f45: ldarg.0
+  0x0b4f46: ldfld 0x04000864
+  0x0b4f4b: ldarg.1
+  0x0b4f4c: ldarg.2
+  0x0b4f4d: callvirt 0x06000079
+  0x0b4f52: ret
+  --------------------------------------------------
+  0x0b4f54: mul
+  0x0b4f55: ldarg.0
+  0x0b4f56: ldfld 0x04000865
+  0x0b4f5b: brfalse.s -> 0x0b4f6a
+  0x0b4f5d: ldarg.0
+  0x0b4f5e: ldfld 0x04000865
+  0x0b4f63: ldarg.1
+  0x0b4f64: ldarg.2
+  0x0b4f65: callvirt 0x060002ea
+  0x0b4f6a: ret
+  --------------------------------------------------
+  0x0b4f6c: mul
+  0x0b4f6d: ldarg.0
+  0x0b4f6e: ldfld 0x04000866
+  0x0b4f73: brfalse.s -> 0x0b4f82
+  0x0b4f75: ldarg.0
+  0x0b4f76: ldfld 0x04000866
+  0x0b4f7b: ldarg.1
+  0x0b4f7c: ldarg.2
+  0x0b4f7d: callvirt 0x060008fa
+  0x0b4f82: ret
+  --------------------------------------------------
+  0x0b4f84: mul
+  0x0b4f85: ldarg.0
+  0x0b4f86: ldfld 0x04000867
+  0x0b4f8b: brfalse.s -> 0x0b4f9a
+  0x0b4f8d: ldarg.0
+  0x0b4f8e: ldfld 0x04000867
+  0x0b4f93: ldarg.1
+  0x0b4f94: ldarg.2
+  0x0b4f95: callvirt 0x06000710
+  0x0b4f9a: ret
+  --------------------------------------------------
+  0x0b4f9c: mul
+  0x0b4f9d: ldarg.0
+  0x0b4f9e: ldfld 0x04000868
+  0x0b4fa3: brfalse.s -> 0x0b4fb2
+  0x0b4fa5: ldarg.0
+  0x0b4fa6: ldfld 0x04000868
+  0x0b4fab: ldarg.1
+  0x0b4fac: ldarg.2
+  0x0b4fad: callvirt 0x0600077d
+  0x0b4fb2: ret
+  --------------------------------------------------
+  0x0b4fb4: mul
+  0x0b4fb5: ldarg.0
+  0x0b4fb6: ldfld 0x04000869
+  0x0b4fbb: brfalse.s -> 0x0b4fca
+  0x0b4fbd: ldarg.0
+  0x0b4fbe: ldfld 0x04000869
+  0x0b4fc3: ldarg.1
+  0x0b4fc4: ldarg.2
+  0x0b4fc5: callvirt 0x06001307
+  0x0b4fca: ret
+  --------------------------------------------------
+  0x0b4fcc: mul
+  0x0b4fcd: ldarg.0
+  0x0b4fce: ldfld 0x0400086a
+  0x0b4fd3: brfalse.s -> 0x0b4fe2
+  0x0b4fd5: ldarg.0
+  0x0b4fd6: ldfld 0x0400086a
+  0x0b4fdb: ldarg.1
+  0x0b4fdc: ldarg.2
+  0x0b4fdd: callvirt 0x0600026c
+  0x0b4fe2: ret
+  --------------------------------------------------
+  0x0b4fe4: mul
+  0x0b4fe5: ldarg.0
+  0x0b4fe6: ldfld 0x0400086b
+  0x0b4feb: brfalse.s -> 0x0b4ffa
+  0x0b4fed: ldarg.0
+  0x0b4fee: ldfld 0x0400086b
+  0x0b4ff3: ldarg.1
+  0x0b4ff4: ldarg.2
+  0x0b4ff5: callvirt 0x06001398
+  0x0b4ffa: ret
+  --------------------------------------------------
+  0x0b4ffc: mul
+  0x0b4ffd: ldarg.0
+  0x0b4ffe: ldfld 0x0400086c
+  0x0b5003: brfalse.s -> 0x0b5012
+  0x0b5005: ldarg.0
+  0x0b5006: ldfld 0x0400086c
+  0x0b500b: ldarg.1
+  0x0b500c: ldarg.2
+  0x0b500d: callvirt 0x0600105f
+  0x0b5012: ret
+  --------------------------------------------------
+  0x0b5014: mul
+  0x0b5015: ldarg.0
+  0x0b5016: ldfld 0x0400086d
+  0x0b501b: brfalse.s -> 0x0b502a
+  0x0b501d: ldarg.0
+  0x0b501e: ldfld 0x0400086d
+  0x0b5023: ldarg.1
+  0x0b5024: ldarg.2
+  0x0b5025: callvirt 0x060010b1
+  0x0b502a: ret
+  --------------------------------------------------
+  0x0b502c: mul
+  0x0b502d: ldarg.0
+  0x0b502e: ldfld 0x0400086e
+  0x0b5033: brfalse.s -> 0x0b5042
+  0x0b5035: ldarg.0
+  0x0b5036: ldfld 0x0400086e
+  0x0b503b: ldarg.1
+  0x0b503c: ldarg.2
+  0x0b503d: callvirt 0x06001058
+  0x0b5042: ret
+  --------------------------------------------------
+  0x0b5044: mul
+  0x0b5045: ldarg.0
+  0x0b5046: ldfld 0x0400086f
+  0x0b504b: brfalse.s -> 0x0b505a
+  0x0b504d: ldarg.0
+  0x0b504e: ldfld 0x0400086f
+  0x0b5053: ldarg.1
+  0x0b5054: ldarg.2
+  0x0b5055: callvirt 0x060001b3
+  0x0b505a: ret
+  --------------------------------------------------
+  0x0b505c: mul
+  0x0b505d: ldarg.0
+  0x0b505e: ldfld 0x04000870
+  0x0b5063: brfalse.s -> 0x0b5072
+  0x0b5065: ldarg.0
+  0x0b5066: ldfld 0x04000870
+  0x0b506b: ldarg.1
+  0x0b506c: ldarg.2
+  0x0b506d: callvirt 0x06000610
+  0x0b5072: ret
+  --------------------------------------------------
+  0x0b5074: mul
+  0x0b5075: ldarg.0
+  0x0b5076: ldfld 0x04000871
+  0x0b507b: brfalse.s -> 0x0b508a
+  0x0b507d: ldarg.0
+  0x0b507e: ldfld 0x04000871
+  0x0b5083: ldarg.1
+  0x0b5084: ldarg.2
+  0x0b5085: callvirt 0x06000852
+  0x0b508a: ret
+  --------------------------------------------------
+  0x0b508c: mul
+  0x0b508d: ldarg.0
+  0x0b508e: ldfld 0x04000872
+  0x0b5093: brfalse.s -> 0x0b50a2
+  0x0b5095: ldarg.0
+  0x0b5096: ldfld 0x04000872
+  0x0b509b: ldarg.1
+  0x0b509c: ldarg.2
+  0x0b509d: callvirt 0x060001d9
+  0x0b50a2: ret
+  --------------------------------------------------
+  0x0b50a4: mul
+  0x0b50a5: ldarg.0
+  0x0b50a6: ldfld 0x04000873
+  0x0b50ab: brfalse.s -> 0x0b50ba
+  0x0b50ad: ldarg.0
+  0x0b50ae: ldfld 0x04000873
+  0x0b50b3: ldarg.1
+  0x0b50b4: ldarg.2
+  0x0b50b5: callvirt 0x0a0004b0
+  0x0b50ba: ret
+  --------------------------------------------------
+  0x0b50bc: mul
+  0x0b50bd: ldarg.0
+  0x0b50be: ldfld 0x04000874
+  0x0b50c3: brfalse.s -> 0x0b50d2
+  0x0b50c5: ldarg.0
+  0x0b50c6: ldfld 0x04000874
+  0x0b50cb: ldarg.1
+  0x0b50cc: ldarg.2
+  0x0b50cd: callvirt 0x0600021b
+  0x0b50d2: ret
+  --------------------------------------------------
+  0x0b50d4: mul
+  0x0b50d5: ldarg.0
+  0x0b50d6: ldfld 0x04000875
+  0x0b50db: brfalse.s -> 0x0b50ea
+  0x0b50dd: ldarg.0
+  0x0b50de: ldfld 0x04000875
+  0x0b50e3: ldarg.1
+  0x0b50e4: ldarg.2
+  0x0b50e5: callvirt 0x0a0004b0
+  0x0b50ea: ret
+  --------------------------------------------------
+  0x0b50ec: mul
+  0x0b50ed: ldarg.0
+  0x0b50ee: ldfld 0x04000876
+  0x0b50f3: brfalse.s -> 0x0b5102
+  0x0b50f5: ldarg.0
+  0x0b50f6: ldfld 0x04000876
+  0x0b50fb: ldarg.1
+  0x0b50fc: ldarg.2
+  0x0b50fd: callvirt 0x060007e6
+  0x0b5102: ret
+  --------------------------------------------------
+  0x0b5104: mul
+  0x0b5105: ldarg.0
+  0x0b5106: ldfld 0x04000877
+  0x0b510b: brfalse.s -> 0x0b511a
+  0x0b510d: ldarg.0
+  0x0b510e: ldfld 0x04000877
+  0x0b5113: ldarg.1
+  0x0b5114: ldarg.2
+  0x0b5115: callvirt 0x060013a0
+  0x0b511a: ret
+  --------------------------------------------------
+  0x0b511c: mul
+  0x0b511d: ldarg.0
+  0x0b511e: ldfld 0x04000878
+  0x0b5123: brfalse.s -> 0x0b5132
+  0x0b5125: ldarg.0
+  0x0b5126: ldfld 0x04000878
+  0x0b512b: ldarg.1
+  0x0b512c: ldarg.2
+  0x0b512d: callvirt 0x0a0004b0
+  0x0b5132: ret
+  --------------------------------------------------
+  0x0b5134: mul
+  0x0b5135: ldarg.0
+  0x0b5136: ldfld 0x04000879
+  0x0b513b: brfalse.s -> 0x0b514a
+  0x0b513d: ldarg.0
+  0x0b513e: ldfld 0x04000879
+  0x0b5143: ldarg.1
+  0x0b5144: ldarg.2
+  0x0b5145: callvirt 0x060001af
+  0x0b514a: ret
+  --------------------------------------------------
+  0x0b514c: mul
+  0x0b514d: ldarg.0
+  0x0b514e: ldfld 0x0400087a
+  0x0b5153: brfalse.s -> 0x0b5162
+  0x0b5155: ldarg.0
+  0x0b5156: ldfld 0x0400087a
+  0x0b515b: ldarg.1
+  0x0b515c: ldarg.2
+  0x0b515d: callvirt 0x0600015f
+  0x0b5162: ret
+  --------------------------------------------------
+  0x0b5164: mul
+  0x0b5165: ldarg.0
+  0x0b5166: ldfld 0x0400087b
+  0x0b516b: brfalse.s -> 0x0b517a
+  0x0b516d: ldarg.0
+  0x0b516e: ldfld 0x0400087b
+  0x0b5173: ldarg.1
+  0x0b5174: ldarg.2
+  0x0b5175: callvirt 0x0600005a
+  0x0b517a: ret
+  --------------------------------------------------
+  0x0b517c: mul
+  0x0b517d: ldarg.0
+  0x0b517e: ldfld 0x0400087c
+  0x0b5183: brfalse.s -> 0x0b5192
+  0x0b5185: ldarg.0
+  0x0b5186: ldfld 0x0400087c
+  0x0b518b: ldarg.1
+  0x0b518c: ldarg.2
+  0x0b518d: callvirt 0x06001063
+  0x0b5192: ret
+  --------------------------------------------------
+  0x0b5194: mul
+  0x0b5195: ldarg.0
+  0x0b5196: ldfld 0x0400087d
+  0x0b519b: brfalse.s -> 0x0b51aa
+  0x0b519d: ldarg.0
+  0x0b519e: ldfld 0x0400087d
+  0x0b51a3: ldarg.1
+  0x0b51a4: ldarg.2
+  0x0b51a5: callvirt 0x0600064f
+  0x0b51aa: ret
+  --------------------------------------------------
+  0x0b51ac: mul
+  0x0b51ad: ldarg.0
+  0x0b51ae: ldfld 0x0400087e
+  0x0b51b3: brfalse.s -> 0x0b51c2
+  0x0b51b5: ldarg.0
+  0x0b51b6: ldfld 0x0400087e
+  0x0b51bb: ldarg.1
+  0x0b51bc: ldarg.2
+  0x0b51bd: callvirt 0x06000239
+  0x0b51c2: ret
+  --------------------------------------------------
+  0x0b51c4: mul
+  0x0b51c5: ldarg.0
+  0x0b51c6: ldfld 0x0400087f
+  0x0b51cb: brfalse.s -> 0x0b51da
+  0x0b51cd: ldarg.0
+  0x0b51ce: ldfld 0x0400087f
+  0x0b51d3: ldarg.1
+  0x0b51d4: ldarg.2
+  0x0b51d5: callvirt 0x0600070c
+  0x0b51da: ret
+  --------------------------------------------------
+  0x0b51dc: mul
+  0x0b51dd: ldarg.0
+  0x0b51de: ldfld 0x04000880
+  0x0b51e3: brfalse.s -> 0x0b51f2
+  0x0b51e5: ldarg.0
+  0x0b51e6: ldfld 0x04000880
+  0x0b51eb: ldarg.1
+  0x0b51ec: ldarg.2
+  0x0b51ed: callvirt 0x06000fb4
+  0x0b51f2: ret
+  --------------------------------------------------
+  0x0b51f4: mul
+  0x0b51f5: ldarg.0
+  0x0b51f6: ldfld 0x04000881
+  0x0b51fb: brfalse.s -> 0x0b520a
+  0x0b51fd: ldarg.0
+  0x0b51fe: ldfld 0x04000881
+  0x0b5203: ldarg.1
+  0x0b5204: ldarg.2
+  0x0b5205: callvirt 0x060004ea
+  0x0b520a: ret
+  --------------------------------------------------
+  0x0b520c: mul
+  0x0b520d: ldarg.0
+  0x0b520e: ldfld 0x04000882
+  0x0b5213: brfalse.s -> 0x0b5222
+  0x0b5215: ldarg.0
+  0x0b5216: ldfld 0x04000882
+  0x0b521b: ldarg.1
+  0x0b521c: ldarg.2
+  0x0b521d: callvirt 0x060005d8
+  0x0b5222: ret
+  --------------------------------------------------
+  0x0b5224: mul
+  0x0b5225: ldarg.0
+  0x0b5226: ldfld 0x04000883
+  0x0b522b: brfalse.s -> 0x0b523a
+  0x0b522d: ldarg.0
+  0x0b522e: ldfld 0x04000883
+  0x0b5233: ldarg.1
+  0x0b5234: ldarg.2
+  0x0b5235: callvirt 0x0600024d
+  0x0b523a: ret
+  --------------------------------------------------
+  0x0b523c: mul
+  0x0b523d: ldarg.0
+  0x0b523e: ldfld 0x04000884
+  0x0b5243: brfalse.s -> 0x0b5252
+  0x0b5245: ldarg.0
+  0x0b5246: ldfld 0x04000884
+  0x0b524b: ldarg.1
+  0x0b524c: ldarg.2
+  0x0b524d: callvirt 0x060004d9
+  0x0b5252: ret
+  --------------------------------------------------
+  0x0b5254: mul
+  0x0b5255: ldarg.0
+  0x0b5256: ldfld 0x04000885
+  0x0b525b: brfalse.s -> 0x0b526a
+  0x0b525d: ldarg.0
+  0x0b525e: ldfld 0x04000885
+  0x0b5263: ldarg.1
+  0x0b5264: ldarg.2
+  0x0b5265: callvirt 0x0a0004b0
+  0x0b526a: ret
+  --------------------------------------------------
+  0x0b526c: mul
+  0x0b526d: ldarg.0
+  0x0b526e: ldfld 0x04000886
+  0x0b5273: brfalse.s -> 0x0b5282
+  0x0b5275: ldarg.0
+  0x0b5276: ldfld 0x04000886
+  0x0b527b: ldarg.1
+  0x0b527c: ldarg.2
+  0x0b527d: callvirt 0x0600139c
+  0x0b5282: ret
+  --------------------------------------------------
+  0x0b5284: mul
+  0x0b5285: ldarg.0
+  0x0b5286: ldfld 0x04000887
+  0x0b528b: brfalse.s -> 0x0b529a
+  0x0b528d: ldarg.0
+  0x0b528e: ldfld 0x04000887
+  0x0b5293: ldarg.1
+  0x0b5294: ldarg.2
+  0x0b5295: callvirt 0x06000253
+  0x0b529a: ret
+  --------------------------------------------------
+  0x0b529c: mul
+  0x0b529d: ldarg.0
+  0x0b529e: ldfld 0x04000888
+  0x0b52a3: brfalse.s -> 0x0b52b2
+  0x0b52a5: ldarg.0
+  0x0b52a6: ldfld 0x04000888
+  0x0b52ab: ldarg.1
+  0x0b52ac: ldarg.2
+  0x0b52ad: callvirt 0x060007ef
+  0x0b52b2: ret
+  --------------------------------------------------
+  0x0b52b4: mul
+  0x0b52b5: ldarg.0
+  0x0b52b6: ldfld 0x04000889
+  0x0b52bb: brfalse.s -> 0x0b52ca
+  0x0b52bd: ldarg.0
+  0x0b52be: ldfld 0x04000889
+  0x0b52c3: ldarg.1
+  0x0b52c4: ldarg.2
+  0x0b52c5: callvirt 0x0a0004b0
+  0x0b52ca: ret
+  --------------------------------------------------
+  0x0b52cc: mul
+  0x0b52cd: ldarg.0
+  0x0b52ce: ldfld 0x0400088a
+  0x0b52d3: brfalse.s -> 0x0b52e2
+  0x0b52d5: ldarg.0
+  0x0b52d6: ldfld 0x0400088a
+  0x0b52db: ldarg.1
+  0x0b52dc: ldarg.2
+  0x0b52dd: callvirt 0x06000f4f
+  0x0b52e2: ret
+  --------------------------------------------------
+  0x0b52e4: mul
+  0x0b52e5: ldarg.0
+  0x0b52e6: ldfld 0x0400088b
+  0x0b52eb: brfalse.s -> 0x0b52fa
+  0x0b52ed: ldarg.0
+  0x0b52ee: ldfld 0x0400088b
+  0x0b52f3: ldarg.1
+  0x0b52f4: ldarg.2
+  0x0b52f5: callvirt 0x060010fa
+  0x0b52fa: ret
+  --------------------------------------------------
+  0x0b52fc: mul
+  0x0b52fd: ldarg.0
+  0x0b52fe: ldfld 0x0400088c
+  0x0b5303: brfalse.s -> 0x0b5312
+  0x0b5305: ldarg.0
+  0x0b5306: ldfld 0x0400088c
+  0x0b530b: ldarg.1
+  0x0b530c: ldarg.2
+  0x0b530d: callvirt 0x06001053
+  0x0b5312: ret
+  --------------------------------------------------
+  0x0b5314: mul
+  0x0b5315: ldarg.0
+  0x0b5316: ldfld 0x0400088d
+  0x0b531b: brfalse.s -> 0x0b532a
+  0x0b531d: ldarg.0
+  0x0b531e: ldfld 0x0400088d
+  0x0b5323: ldarg.1
+  0x0b5324: ldarg.2
+  0x0b5325: callvirt 0x0600130b
+  0x0b532a: ret
+  --------------------------------------------------
+  0x0b532c: mul
+  0x0b532d: ldarg.0
+  0x0b532e: ldfld 0x0400088e
+  0x0b5333: brfalse.s -> 0x0b5342
+  0x0b5335: ldarg.0
+  0x0b5336: ldfld 0x0400088e
+  0x0b533b: ldarg.1
+  0x0b533c: ldarg.2
+  0x0b533d: callvirt 0x06000002
+  0x0b5342: ret
+  --------------------------------------------------
+  0x0b5344: mul
+  0x0b5345: ldarg.0
+  0x0b5346: ldfld 0x0400088f
+  0x0b534b: brfalse.s -> 0x0b535a
+  0x0b534d: ldarg.0
+  0x0b534e: ldfld 0x0400088f
+  0x0b5353: ldarg.1
+  0x0b5354: ldarg.2
+  0x0b5355: callvirt 0x0600005e
+  0x0b535a: ret
+  --------------------------------------------------
+  0x0b535c: ldarg.1
+  0x0b535d: bgt.s -> 0x0b5362
+  0x0b5368: ldarg.0
+  0x0b5369: call 0x0a000003
+  0x0b536e: ldarg.0
+  0x0b536f: ldarg.0
+  0x0b5372: ldloc.1
+  0x0b5376: ldloc.0
+  0x0b5378: ldarg.2
+  0x0b537b: stloc.0
+  0x0b537c: call 0x0a000005
+  0x0b5381: ldarg.0
+  0x0b5382: ldarg.0
+  0x0b5385: ldloc.1
+  0x0b5389: ldloc.0
+  0x0b538b: ldloc.0
+  0x0b538e: stloc.0
+  0x0b538f: call 0x0a000007
+  0x0b5394: ldarg.0
+  0x0b5397: ldarg.0
+  0x0b5399: stloc.0
+  0x0b539a: stfld 0x040008b6
+  0x0b539f: ldarg.0
+  0x0b53a2: ldarg.0
+  0x0b53a4: stloc.0
+  0x0b53a5: stfld 0x040008b7
+  0x0b53aa: ldarg.0
+  0x0b53ad: ldarg.0
+  0x0b53af: stloc.0
+  0x0b53b0: stfld 0x040008b8
+  0x0b53b5: ldarg.0
+  0x0b53b8: ldarg.0
+  0x0b53ba: stloc.0
+  0x0b53bb: stfld 0x040008b9
+  0x0b53c0: ldarg.0
+  0x0b53c3: ldarg.0
+  0x0b53c5: stloc.0
+  0x0b53c6: stfld 0x040008ba
+  0x0b53cb: ldarg.0
+  0x0b53ce: ldarg.0
+  0x0b53d0: stloc.0
+  0x0b53d1: stfld 0x040008bb
+  0x0b53d6: ldarg.0
+  0x0b53d7: callvirt 0x0600121c
+  0x0b53dc: ret
+  --------------------------------------------------
+  0x0b53e0: beq.s -> 0x0b5455
+  0x0b53e5: stloc.0
+  0x0b53e8: ldloc.2
+  0x0b53ea: ldarg.2
+  0x0b53eb: ret
+  --------------------------------------------------
+  0x0b53ec: stloc.1
+  0x0b53ed: bgt.s -> 0x0b53f1
+  0x0b53f8: ldarg.1
+  0x0b53f9: brfalse.s -> 0x0b540e
+  0x0b53fb: ldarg.0
+  0x0b53fc: ldfld 0x04000890
+  0x0b5401: brfalse.s -> 0x0b540e
+  0x0b5403: ldarg.0
+  0x0b5404: ldfld 0x04000890
+  0x0b5409: callvirt 0x0a00000b
+  0x0b540f: ldloc.2
+  0x0b5410: ldarg.0
+  0x0b5411: ldarg.1
+  0x0b5412: call 0x0a00000c
+  0x0b5418: ret
+  --------------------------------------------------
+  0x0b5420: ldarg.0
+  0x0b5424: ldc.i4.2
+  0x0b5425: ldc.i4.2
+  0x0b5427: ldloc.2
+  0x0b542c: stloc.s V_48
+  0x0b542e: ldloc.0
+  0x0b5431: ldc.i4.0
+  0x0b5437: ldloc.s V_2
+  0x0b543a: ldarg.s A_0
+  0x0b543d: stloc.0
+  0x0b543e: stfld 0x04000890
+  0x0b5443: ldarg.0
+  0x0b5448: stloc.0
+  0x0b5449: callvirt 0x0600121e
+  0x0b544e: ldarg.0
+  0x0b5453: stloc.0
+  0x0b5454: callvirt 0x06001220
+  0x0b5459: ldarg.0
+  0x0b545e: stloc.0
+  0x0b545f: callvirt 0x06001222
+  0x0b5464: ldarg.0
+  0x0b5469: stloc.0
+  0x0b546a: callvirt 0x06001224
+  0x0b546f: ldarg.0
+  0x0b5472: ldarg.2
+  0x0b5474: stloc.0
+  0x0b5475: callvirt 0x06001226
+  0x0b547a: ldarg.0
+  0x0b547b: ldarg.0
+  0x0b547c: ldfld 0x04000890
+  0x0b5482: stloc.s V_0
+  0x0b5485: stloc.0
+  0x0b5486: callvirt 0x06001228
+  0x0b548b: ldarg.0
+  0x0b548d: ldc.i4.m1
+  0x0b5490: stloc.0
+  0x0b5491: callvirt 0x0600122a
+  0x0b5496: ldarg.0
+  0x0b5498: ldc.i4.m1
+  0x0b549b: stloc.0
+  0x0b549c: callvirt 0x0600122c
+  0x0b54a1: ldarg.0
+  0x0b54a3: ldc.i4.m1
+  0x0b54a6: stloc.0
+  0x0b54a7: callvirt 0x0600122e
+  0x0b54ac: ldarg.0
+  0x0b54b1: stloc.0
+  0x0b54b2: callvirt 0x06001230
+  0x0b54b7: ldarg.0
+  0x0b54bc: stloc.0
+  0x0b54bd: callvirt 0x06001232
+  0x0b54c2: ldarg.0
+  0x0b54c7: stloc.0
+  0x0b54c8: callvirt 0x06001234
+  0x0b54cd: ldarg.0
+  0x0b54d2: stloc.0
+  0x0b54d3: callvirt 0x06001236
+  0x0b54d8: ldarg.0
+  0x0b54dd: stloc.0
+  0x0b54de: callvirt 0x06001238
+  0x0b54e3: ldarg.0
+  0x0b54e8: stloc.0
+  0x0b54e9: callvirt 0x0600123a
+  0x0b54ee: ldarg.0
+  0x0b54f3: stloc.0
+  0x0b54f4: callvirt 0x0600123c
+  0x0b54f9: ldarg.0
+  0x0b54fe: stloc.0
+  0x0b54ff: callvirt 0x0600123e
+  0x0b5504: ldarg.0
+  0x0b5507: ldarg.2
+  0x0b5509: stloc.0
+  0x0b550a: callvirt 0x06001240
+  0x0b550f: ldarg.0
+  0x0b5514: stloc.0
+  0x0b5515: callvirt 0x06001242
+  0x0b551a: ldarg.0
+  0x0b551f: stloc.0
+  0x0b5520: callvirt 0x06001244
+  0x0b5525: ldarg.0
+  0x0b5528: ldarg.2
+  0x0b552a: stloc.0
+  0x0b552b: callvirt 0x06001246
+  0x0b5530: ldarg.0
+  0x0b5533: ldarg.2
+  0x0b5535: stloc.0
+  0x0b5536: callvirt 0x06001248
+  0x0b553b: ldarg.0
+  0x0b5540: stloc.0
+  0x0b5541: callvirt 0x06001252
+  0x0b5546: ldarg.0
+  0x0b554b: stloc.0
+  0x0b554c: callvirt 0x0600124e
+  0x0b5551: ldarg.0
+  0x0b5556: stloc.0
+  0x0b5557: callvirt 0x06001250
+  0x0b555c: ldarg.0
+  0x0b5561: stloc.0
+  0x0b5562: callvirt 0x0600124a
+  0x0b5567: ldarg.0
+  0x0b556c: stloc.0
+  0x0b556d: callvirt 0x0600124c
+  0x0b5572: ldarg.0
+  0x0b5575: ldarg.2
+  0x0b5577: stloc.0
+  0x0b5578: callvirt 0x06001254
+  0x0b557d: ldarg.0
+  0x0b5580: ldarg.2
+  0x0b5582: stloc.0
+  0x0b5583: callvirt 0x06001256
+  0x0b5588: ldarg.0
+  0x0b558d: stloc.0
+  0x0b558e: callvirt 0x06001258
+  0x0b5593: ldarg.0
+  0x0b5598: stloc.0
+  0x0b5599: callvirt 0x0600125a
+  0x0b559e: ldarg.0
+  0x0b55a3: stloc.0
+  0x0b55a4: callvirt 0x0600125c
+  0x0b55a9: ldarg.0
+  0x0b55ac: ldarg.2
+  0x0b55ae: stloc.0
+  0x0b55af: callvirt 0x0600125e
+  0x0b55b4: ldarg.0
+  0x0b55b9: stloc.0
+  0x0b55ba: callvirt 0x06001260
+  0x0b55bf: ldarg.0
+  0x0b55c0: callvirt 0x0600123f
+  0x0b55c5: callvirt 0x0a000017
+  0x0b55ca: ldarg.0
+  0x0b55cb: callvirt 0x06001245
+  0x0b55d0: callvirt 0x0a000017
+  0x0b55d5: ldarg.0
+  0x0b55d6: callvirt 0x06001247
+  0x0b55db: callvirt 0x0a000016
+  0x0b55e0: ldarg.0
+  0x0b55e1: callvirt 0x06001253
+  0x0b55e6: callvirt 0x0a000016
+  0x0b55eb: ldarg.0
+  0x0b55ec: callvirt 0x06001255
+  0x0b55f1: callvirt 0x0a000016
+  0x0b55f6: ldarg.0
+  0x0b55f7: callvirt 0x0600125d
+  0x0b55fc: callvirt 0x0a000017
+  0x0b5601: ldarg.0
+  0x0b5602: callvirt 0x0a000016
+  0x0b5607: ldarg.0
+  0x0b5608: callvirt 0x0600121d
+  0x0b560d: ldc.i4.1
+  0x0b560e: callvirt 0x0a0000cf
+  0x0b5613: ldarg.0
+  0x0b5614: callvirt 0x0600121d
+  0x0b5619: ldstr 'Tahoma'
+  0x0b5621: ldarg.2
+  0x0b5622: bge.un -> 0x73216f3e
+  0x0b5627: ldc.i4.7
+  0x0b562a: stloc.0
+  0x0b562b: callvirt 0x0a00003d
+  0x0b5630: ldarg.0
+  0x0b5631: callvirt 0x0600121d
+  0x0b5638: ldc.i4.s 70
+  0x0b563a: ldc.i4.s 20
+  0x0b563c: call 0x0a000021
+  0x0b5641: ldloc.0
+  0x0b5642: callvirt 0x0a000022
+  0x0b5647: ldarg.0
+  0x0b5648: callvirt 0x0600121d
+  0x0b564d: ldstr 'Label2'
+  0x0b5652: callvirt 0x0a000023
+  0x0b5657: ldarg.0
+  0x0b5658: callvirt 0x0600121d
+  0x0b565f: ldc.i4.s 49
+  0x0b5661: ldc.i4.s 13
+  0x0b5663: call 0x0a000024
+  0x0b5668: ldloc.1
+  0x0b5669: callvirt 0x0a000025
+  0x0b566e: ldarg.0
+  0x0b566f: callvirt 0x0600121d
+  0x0b5674: ldc.i4.1
+  0x0b5675: callvirt 0x0a000026
+  0x0b567a: ldarg.0
+  0x0b567b: callvirt 0x0600121d
+  0x0b5680: ldstr 'Gain dB'
+  0x0b5685: callvirt 0x0a0000d1
+  0x0b568a: ldarg.0
+  0x0b568b: callvirt 0x0600121f
+  0x0b5690: ldc.i4.1
+  0x0b5691: callvirt 0x0a0000cf
+  0x0b5696: ldarg.0
+  0x0b5697: callvirt 0x0600121f
+  0x0b569c: ldstr 'Tahoma'
+  0x0b56a4: ldarg.2
+  0x0b56a5: bge.un -> 0x73216fc1
+  0x0b56aa: ldc.i4.7
+  0x0b56ad: stloc.0
+  0x0b56ae: callvirt 0x0a00003d
+  0x0b56b3: ldarg.0
+  0x0b56b4: callvirt 0x0600121f
+  0x0b56bb: ldc.i4.s 10
+  0x0b56bd: ldc.i4.s 20
+  0x0b56bf: call 0x0a000021
+  0x0b56c4: ldloc.0
+  0x0b56c5: callvirt 0x0a000022
+  0x0b56ca: ldarg.0
+  0x0b56cb: callvirt 0x0600121f
+  0x0b56d0: ldstr 'Label3'
+  0x0b56d5: callvirt 0x0a000023
+  0x0b56da: ldarg.0
+  0x0b56db: callvirt 0x0600121f
+  0x0b56e2: ldc.i4.s 49
+  0x0b56e4: ldc.i4.s 13
+  0x0b56e6: call 0x0a000024
+  0x0b56eb: ldloc.1
+  0x0b56ec: callvirt 0x0a000025
+  0x0b56f1: ldarg.0
+  0x0b56f2: callvirt 0x0600121f
+  0x0b56f7: ldc.i4.2
+  0x0b56f8: callvirt 0x0a000026
+  0x0b56fd: ldarg.0
+  0x0b56fe: callvirt 0x0600121f
+  0x0b5703: ldstr 'Freq Hz'
+  0x0b5708: callvirt 0x0a0000d1
+  0x0b570d: ldarg.0
+  0x0b570e: callvirt 0x06001221
+  0x0b5713: call 0x0a000019
+  0x0b5718: callvirt 0x0a0001d5
+  0x0b571d: ldarg.0
+  0x0b571e: callvirt 0x06001221
+  0x0b5723: ldc.i4.1
+  0x0b5724: callvirt 0x0a0000d3
+  0x0b5729: ldarg.0
+  0x0b572a: callvirt 0x06001221
+  0x0b572f: ldstr 'Verdana'
+  0x0b5737: ldc.i4.6
+  0x0b5738: bge.un -> 0x73217054
+  0x0b573d: ldc.i4.7
+  0x0b5740: stloc.0
+  0x0b5741: callvirt 0x0a0000d4
+  0x0b5746: ldarg.0
+  0x0b5747: callvirt 0x06001221
+  0x0b574c: ldc.i4.1
+  0x0b574d: callvirt 0x0a0000d5
+  0x0b5752: ldarg.0
+  0x0b5753: callvirt 0x06001221
+  0x0b5758: ldc.i4.s 16
+  0x0b575a: callvirt 0x0a000257
+  0x0b575f: ldarg.0
+  0x0b5760: callvirt 0x06001221
+  0x0b5765: callvirt 0x0a000101
+  0x0b576a: ldc.i4.7
+  0x0b576c: ldarg.3
+  0x0b5770: stloc.2
+  0x0b5771: ldloc.2
+  0x0b5772: ldc.i4.0
+  0x0b5773: ldstr '0*'
+  0x0b5779: ldloc.2
+  0x0b577a: ldc.i4.1
+  0x0b577b: ldstr '+1'
+  0x0b5781: ldloc.2
+  0x0b5782: ldc.i4.2
+  0x0b5783: ldstr '+2'
+  0x0b5789: ldloc.2
+  0x0b578a: ldc.i4.3
+  0x0b578b: ldstr '+3'
+  0x0b5791: ldloc.2
+  0x0b5792: ldc.i4.4
+  0x0b5793: ldstr '+4'
+  0x0b5799: ldloc.2
+  0x0b579a: ldc.i4.5
+  0x0b579b: ldstr '+5'
+  0x0b57a1: ldloc.2
+  0x0b57a2: ldc.i4.6
+  0x0b57a3: ldstr '- 6'
+  0x0b57a9: ldloc.2
+  0x0b57aa: callvirt 0x0a0002d4
+  0x0b57af: ldarg.0
+  0x0b57b0: callvirt 0x06001221
+  0x0b57b7: ldc.i4.s 79
+  0x0b57b9: ldc.i4.s 36
+  0x0b57bb: call 0x0a000021
+  0x0b57c0: ldloc.0
+  0x0b57c1: callvirt 0x0a000022
+  0x0b57c6: ldarg.0
+  0x0b57c7: callvirt 0x06001221
+  0x0b57cc: ldstr 'ListBox7'
+  0x0b57d1: callvirt 0x0a000023
+  0x0b57d6: ldarg.0
+  0x0b57d7: callvirt 0x06001221
+  0x0b57de: ldc.i4.s 30
+  0x0b57e0: ldc.i4.s 114
+  0x0b57e2: call 0x0a000024
+  0x0b57e7: ldloc.1
+  0x0b57e8: callvirt 0x0a000025
+  0x0b57ed: ldarg.0
+  0x0b57ee: callvirt 0x06001221
+  0x0b57f3: ldc.i4.s 60
+  0x0b57f5: callvirt 0x0a000026
+  0x0b57fa: ldarg.0
+  0x0b57fb: callvirt 0x06001223
+  0x0b5800: call 0x0a000019
+  0x0b5805: callvirt 0x0a0001d5
+  0x0b580a: ldarg.0
+  0x0b580b: callvirt 0x06001223
+  0x0b5810: ldc.i4.1
+  0x0b5811: callvirt 0x0a0000d3
+  0x0b5816: ldarg.0
+  0x0b5817: callvirt 0x06001223
+  0x0b581c: ldstr 'Verdana'
+  0x0b5824: ldc.i4.6
+  0x0b5825: bge.un -> 0x73217141
+  0x0b582a: ldc.i4.7
+  0x0b582d: stloc.0
+  0x0b582e: callvirt 0x0a0000d4
+  0x0b5833: ldarg.0
+  0x0b5834: callvirt 0x06001223
+  0x0b5839: ldc.i4.1
+  0x0b583a: callvirt 0x0a0000d5
+  0x0b583f: ldarg.0
+  0x0b5840: callvirt 0x06001223
+  0x0b5845: ldc.i4.s 16
+  0x0b5847: callvirt 0x0a000257
+  0x0b584c: ldarg.0
+  0x0b584d: callvirt 0x06001223
+  0x0b5852: callvirt 0x0a000101
+  0x0b5857: ldc.i4.8
+  0x0b5859: ldarg.3
+  0x0b585d: stloc.2
+  0x0b585e: ldloc.2
+  0x0b585f: ldc.i4.0
+  0x0b5860: ldstr '25'
+  0x0b5866: ldloc.2
+  0x0b5867: ldc.i4.1
+  0x0b5868: ldstr '50'
+  0x0b586e: ldloc.2
+  0x0b586f: ldc.i4.2
+  0x0b5870: ldstr '75*'
+  0x0b5876: ldloc.2
+  0x0b5877: ldc.i4.3
+  0x0b5878: ldstr '100'
+  0x0b587e: ldloc.2
+  0x0b587f: ldc.i4.4
+  0x0b5880: ldstr '125'
+  0x0b5886: ldloc.2
+  0x0b5887: ldc.i4.5
+  0x0b5888: ldstr '150'
+  0x0b588e: ldloc.2
+  0x0b588f: ldc.i4.6
+  0x0b5890: ldstr '175'
+  0x0b5896: ldloc.2
+  0x0b5897: ldc.i4.7
+  0x0b5898: ldstr '200'
+  0x0b589e: ldloc.2
+  0x0b589f: callvirt 0x0a0002d4
+  0x0b58a4: ldarg.0
+  0x0b58a5: callvirt 0x06001223
+  0x0b58ac: ldc.i4.s 14
+  0x0b58ae: ldc.i4.s 36
+  0x0b58b0: call 0x0a000021
+  0x0b58b5: ldloc.0
+  0x0b58b6: callvirt 0x0a000022
+  0x0b58bb: ldarg.0
+  0x0b58bc: callvirt 0x06001223
+  0x0b58c1: ldstr 'ListBox1'
+  0x0b58c6: callvirt 0x0a000023
+  0x0b58cb: ldarg.0
+  0x0b58cc: callvirt 0x06001223
+  0x0b58d3: ldc.i4.s 38
+  0x0b58d5: ldc.i4 130
+  0x0b58da: call 0x0a000024
+  0x0b58df: ldloc.1
+  0x0b58e0: callvirt 0x0a000025
+  0x0b58e5: ldarg.0
+  0x0b58e6: callvirt 0x06001223
+  0x0b58eb: ldc.i4.s 61
+  0x0b58ed: callvirt 0x0a000026
+  0x0b58f2: ldarg.0
+  0x0b58f3: callvirt 0x06001225
+  0x0b58fa: ldc.i4 502
+  0x0b58ff: ldc.i4.s 92
+  0x0b5901: call 0x0a000021
+  0x0b5906: ldloc.0
+  0x0b5907: callvirt 0x0a000022
+  0x0b590c: ldarg.0
+  0x0b590d: callvirt 0x06001225
+  0x0b5912: ldc.i4.s 127
+  0x0b5914: callvirt 0x0a000494
+  0x0b5919: ldarg.0
+  0x0b591a: callvirt 0x06001225
+  0x0b591f: ldstr 'ProgressBar1'
+  0x0b5924: callvirt 0x0a000023
+  0x0b5929: ldarg.0
+  0x0b592a: callvirt 0x06001225
+  0x0b5931: ldc.i4 393
+  0x0b5936: ldc.i4.s 12
+  0x0b5938: call 0x0a000024
+  0x0b593d: ldloc.1
+  0x0b593e: callvirt 0x0a000025
+  0x0b5943: ldarg.0
+  0x0b5944: callvirt 0x06001225
+  0x0b5949: ldc.i4.1
+  0x0b594a: callvirt 0x0a0004b5
+  0x0b594f: ldarg.0
+  0x0b5950: callvirt 0x06001225
+  0x0b5955: ldc.i4.1
+  0x0b5956: callvirt 0x0a0004b6
+  0x0b595b: ldarg.0
+  0x0b595c: callvirt 0x06001225
+  0x0b5961: ldc.i4.s 62
+  0x0b5963: callvirt 0x0a000026
+  0x0b5968: ldarg.0
+  0x0b5969: callvirt 0x06001227
+  0x0b596e: ldc.i4.1
+  0x0b596f: callvirt 0x0a000042
+  0x0b5974: ldarg.0
+  0x0b5975: callvirt 0x06001227
+  0x0b597a: ldc.i4.s 10
+  0x0b597c: callvirt 0x0a00002e
+  0x0b5981: ldarg.0
+  0x0b5982: callvirt 0x06001229
+  0x0b5989: ldc.i4 502
+  0x0b598e: ldc.i4.s 124
+  0x0b5990: call 0x0a000021
+  0x0b5995: ldloc.0
+  0x0b5996: callvirt 0x0a000022
+  0x0b599b: ldarg.0
+  0x0b599c: callvirt 0x06001229
+  0x0b59a1: ldstr 'Button1'
+  0x0b59a6: callvirt 0x0a000023
+  0x0b59ab: ldarg.0
+  0x0b59ac: callvirt 0x06001229
+  0x0b59b3: ldc.i4.s 100
+  0x0b59b5: ldc.i4.s 20
+  0x0b59b7: call 0x0a000024
+  0x0b59bc: ldloc.1
+  0x0b59bd: callvirt 0x0a000025
+  0x0b59c2: ldarg.0
+  0x0b59c3: callvirt 0x06001229
+  0x0b59c8: ldc.i4.s 63
+  0x0b59ca: callvirt 0x0a000026
+  0x0b59cf: ldarg.0
+  0x0b59d0: callvirt 0x06001229
+  0x0b59d5: ldstr 'Learn Soft'
+  0x0b59da: callvirt 0x0a00003f
+  0x0b59df: ldarg.0
+  0x0b59e0: callvirt 0x06001229
+  0x0b59e5: ldc.i4.1
+  0x0b59e6: callvirt 0x0a000041
+  0x0b59eb: ldarg.0
+  0x0b59ec: callvirt 0x0600122b
+  0x0b59f3: ldc.i4 648
+  0x0b59f8: ldc.i4.s 124
+  0x0b59fa: call 0x0a000021
+  0x0b59ff: ldloc.0
+  0x0b5a00: callvirt 0x0a000022
+  0x0b5a05: ldarg.0
+  0x0b5a06: callvirt 0x0600122b
+  0x0b5a0b: ldstr 'Button2'
+  0x0b5a10: callvirt 0x0a000023
+  0x0b5a15: ldarg.0
+  0x0b5a16: callvirt 0x0600122b
+  0x0b5a1d: ldc.i4.s 100
+  0x0b5a1f: ldc.i4.s 20
+  0x0b5a21: call 0x0a000024
+  0x0b5a26: ldloc.1
+  0x0b5a27: callvirt 0x0a000025
+  0x0b5a2c: ldarg.0
+  0x0b5a2d: callvirt 0x0600122b
+  0x0b5a32: ldc.i4.s 64
+  0x0b5a34: callvirt 0x0a000026
+  0x0b5a39: ldarg.0
+  0x0b5a3a: callvirt 0x0600122b
+  0x0b5a3f: ldstr 'Learn Medium'
+  0x0b5a44: callvirt 0x0a00003f
+  0x0b5a49: ldarg.0
+  0x0b5a4a: callvirt 0x0600122b
+  0x0b5a4f: ldc.i4.1
+  0x0b5a50: callvirt 0x0a000041
+  0x0b5a55: ldarg.0
+  0x0b5a56: callvirt 0x0600122d
+  0x0b5a5d: ldc.i4 794
+  0x0b5a62: ldc.i4.s 124
+  0x0b5a64: call 0x0a000021
+  0x0b5a69: ldloc.0
+  0x0b5a6a: callvirt 0x0a000022
+  0x0b5a6f: ldarg.0
+  0x0b5a70: callvirt 0x0600122d
+  0x0b5a75: ldstr 'Button3'
+  0x0b5a7a: callvirt 0x0a000023
+  0x0b5a7f: ldarg.0
+  0x0b5a80: callvirt 0x0600122d
+  0x0b5a87: ldc.i4.s 100
+  0x0b5a89: ldc.i4.s 20
+  0x0b5a8b: call 0x0a000024
+  0x0b5a90: ldloc.1
+  0x0b5a91: callvirt 0x0a000025
+  0x0b5a96: ldarg.0
+  0x0b5a97: callvirt 0x0600122d
+  0x0b5a9c: ldc.i4.s 65
+  0x0b5a9e: callvirt 0x0a000026
+  0x0b5aa3: ldarg.0
+  0x0b5aa4: callvirt 0x0600122d
+  0x0b5aa9: ldstr 'Learn Hard'
+  0x0b5aae: callvirt 0x0a00003f
+  0x0b5ab3: ldarg.0
+  0x0b5ab4: callvirt 0x0600122d
+  0x0b5ab9: ldc.i4.1
+  0x0b5aba: callvirt 0x0a000041
+  0x0b5abf: ldarg.0
+  0x0b5ac0: callvirt 0x0600122f
+  0x0b5ac7: ldc.i4 502
+  0x0b5acc: ldc.i4 165
+  0x0b5ad1: call 0x0a000021
+  0x0b5ad6: ldloc.0
+  0x0b5ad7: callvirt 0x0a000022
+  0x0b5adc: ldarg.0
+  0x0b5add: callvirt 0x0600122f
+  0x0b5ae2: ldstr 'TextBox1'
+  0x0b5ae7: callvirt 0x0a000023
+  0x0b5aec: ldarg.0
+  0x0b5aed: callvirt 0x0600122f
+  0x0b5af4: ldc.i4.s 100
+  0x0b5af6: ldc.i4.s 20
+  0x0b5af8: call 0x0a000024
+  0x0b5afd: ldloc.1
+  0x0b5afe: callvirt 0x0a000025
+  0x0b5b03: ldarg.0
+  0x0b5b04: callvirt 0x0600122f
+  0x0b5b09: ldc.i4.s 66
+  0x0b5b0b: callvirt 0x0a000026
+  0x0b5b10: ldarg.0
+  0x0b5b11: callvirt 0x06001231
+  0x0b5b18: ldc.i4 648
+  0x0b5b1d: ldc.i4 165
+  0x0b5b22: call 0x0a000021
+  0x0b5b27: ldloc.0
+  0x0b5b28: callvirt 0x0a000022
+  0x0b5b2d: ldarg.0
+  0x0b5b2e: callvirt 0x06001231
+  0x0b5b33: ldstr 'TextBox2'
+  0x0b5b38: callvirt 0x0a000023
+  0x0b5b3d: ldarg.0
+  0x0b5b3e: callvirt 0x06001231
+  0x0b5b45: ldc.i4.s 100
+  0x0b5b47: ldc.i4.s 20
+  0x0b5b49: call 0x0a000024
+  0x0b5b4e: ldloc.1
+  0x0b5b4f: callvirt 0x0a000025
+  0x0b5b54: ldarg.0
+  0x0b5b55: callvirt 0x06001231
+  0x0b5b5a: ldc.i4.s 67
+  0x0b5b5c: callvirt 0x0a000026
+  0x0b5b61: ldarg.0
+  0x0b5b62: callvirt 0x06001233
+  0x0b5b69: ldc.i4 794
+  0x0b5b6e: ldc.i4 165
+  0x0b5b73: call 0x0a000021
+  0x0b5b78: ldloc.0
+  0x0b5b79: callvirt 0x0a000022
+  0x0b5b7e: ldarg.0
+  0x0b5b7f: callvirt 0x06001233
+  0x0b5b84: ldstr 'TextBox3'
+  0x0b5b89: callvirt 0x0a000023
+  0x0b5b8e: ldarg.0
+  0x0b5b8f: callvirt 0x06001233
+  0x0b5b96: ldc.i4.s 100
+  0x0b5b98: ldc.i4.s 20
+  0x0b5b9a: call 0x0a000024
+  0x0b5b9f: ldloc.1
+  0x0b5ba0: callvirt 0x0a000025
+  0x0b5ba5: ldarg.0
+  0x0b5ba6: callvirt 0x06001233
+  0x0b5bab: ldc.i4.s 68
+  0x0b5bad: callvirt 0x0a000026
+  0x0b5bb2: ldarg.0
+  0x0b5bb3: callvirt 0x06001235
+  0x0b5bba: ldc.i4 794
+  0x0b5bbf: ldc.i4 191
+  0x0b5bc4: call 0x0a000021
+  0x0b5bc9: ldloc.0
+  0x0b5bca: callvirt 0x0a000022
+  0x0b5bcf: ldarg.0
+  0x0b5bd0: callvirt 0x06001235
+  0x0b5bd5: ldstr 'TextBox6'
+  0x0b5bda: callvirt 0x0a000023
+  0x0b5bdf: ldarg.0
+  0x0b5be0: callvirt 0x06001235
+  0x0b5be7: ldc.i4.s 100
+  0x0b5be9: ldc.i4.s 20
+  0x0b5beb: call 0x0a000024
+  0x0b5bf0: ldloc.1
+  0x0b5bf1: callvirt 0x0a000025
+  0x0b5bf6: ldarg.0
+  0x0b5bf7: callvirt 0x06001235
+  0x0b5bfc: ldc.i4.s 71
+  0x0b5bfe: callvirt 0x0a000026
+  0x0b5c03: ldarg.0
+  0x0b5c04: callvirt 0x06001237
+  0x0b5c0b: ldc.i4 648
+  0x0b5c10: ldc.i4 191
+  0x0b5c15: call 0x0a000021
+  0x0b5c1a: ldloc.0
+  0x0b5c1b: callvirt 0x0a000022
+  0x0b5c20: ldarg.0
+  0x0b5c21: callvirt 0x06001237
+  0x0b5c26: ldstr 'TextBox5'
+  0x0b5c2b: callvirt 0x0a000023
+  0x0b5c30: ldarg.0
+  0x0b5c31: callvirt 0x06001237
+  0x0b5c38: ldc.i4.s 100
+  0x0b5c3a: ldc.i4.s 20
+  0x0b5c3c: call 0x0a000024
+  0x0b5c41: ldloc.1
+  0x0b5c42: callvirt 0x0a000025
+  0x0b5c47: ldarg.0
+  0x0b5c48: callvirt 0x06001237
+  0x0b5c4d: ldc.i4.s 70
+  0x0b5c4f: callvirt 0x0a000026
+  0x0b5c54: ldarg.0
+  0x0b5c55: callvirt 0x06001239
+  0x0b5c5c: ldc.i4 502
+  0x0b5c61: ldc.i4 191
+  0x0b5c66: call 0x0a000021
+  0x0b5c6b: ldloc.0
+  0x0b5c6c: callvirt 0x0a000022
+  0x0b5c71: ldarg.0
+  0x0b5c72: callvirt 0x06001239
+  0x0b5c77: ldstr 'TextBox4'
+  0x0b5c7c: callvirt 0x0a000023
+  0x0b5c81: ldarg.0
+  0x0b5c82: callvirt 0x06001239
+  0x0b5c89: ldc.i4.s 100
+  0x0b5c8b: ldc.i4.s 20
+  0x0b5c8d: call 0x0a000024
+  0x0b5c92: ldloc.1
+  0x0b5c93: callvirt 0x0a000025
+  0x0b5c98: ldarg.0
+  0x0b5c99: callvirt 0x06001239
+  0x0b5c9e: ldc.i4.s 69
+  0x0b5ca0: callvirt 0x0a000026
+  0x0b5ca5: ldarg.0
+  0x0b5ca6: callvirt 0x0600123b
+  0x0b5cab: ldc.i4.1
+  0x0b5cac: callvirt 0x0a0000cf
+  0x0b5cb1: ldarg.0
+  0x0b5cb2: callvirt 0x0600123b
+  0x0b5cb7: ldstr 'Tahoma'
+  0x0b5cbf: ldarg.2
+  0x0b5cc0: bge.un -> 0x732175dc
+  0x0b5cc5: ldc.i4.7
+  0x0b5cc8: stloc.0
+  0x0b5cc9: callvirt 0x0a00003d
+  0x0b5cce: ldarg.0
+  0x0b5ccf: callvirt 0x0600123b
+  0x0b5cd6: ldc.i4 413
+  0x0b5cdb: ldc.i4 169
+  0x0b5ce0: call 0x0a000021
+  0x0b5ce5: ldloc.0
+  0x0b5ce6: callvirt 0x0a000022
+  0x0b5ceb: ldarg.0
+  0x0b5cec: callvirt 0x0600123b
+  0x0b5cf1: ldstr 'Label6'
+  0x0b5cf6: callvirt 0x0a000023
+  0x0b5cfb: ldarg.0
+  0x0b5cfc: callvirt 0x0600123b
+  0x0b5d03: ldc.i4.s 74
+  0x0b5d05: ldc.i4.s 13
+  0x0b5d07: call 0x0a000024
+  0x0b5d0c: ldloc.1
+  0x0b5d0d: callvirt 0x0a000025
+  0x0b5d12: ldarg.0
+  0x0b5d13: callvirt 0x0600123b
+  0x0b5d18: ldc.i4.s 72
+  0x0b5d1a: callvirt 0x0a000026
+  0x0b5d1f: ldarg.0
+  0x0b5d20: callvirt 0x0600123b
+  0x0b5d25: ldstr 'WHITE KEYS'
+  0x0b5d2a: callvirt 0x0a0000d1
+  0x0b5d2f: ldarg.0
+  0x0b5d30: callvirt 0x0600123d
+  0x0b5d35: ldc.i4.1
+  0x0b5d36: callvirt 0x0a0000cf
+  0x0b5d3b: ldarg.0
+  0x0b5d3c: callvirt 0x0600123d
+  0x0b5d41: ldstr 'Tahoma'
+  0x0b5d49: ldarg.2
+  0x0b5d4a: bge.un -> 0x73217666
+  0x0b5d4f: ldc.i4.7
+  0x0b5d52: stloc.0
+  0x0b5d53: callvirt 0x0a00003d
+  0x0b5d58: ldarg.0
+  0x0b5d59: callvirt 0x0600123d
+  0x0b5d60: ldc.i4 413
+  0x0b5d65: ldc.i4 194
+  0x0b5d6a: call 0x0a000021
+  0x0b5d6f: ldloc.0
+  0x0b5d70: callvirt 0x0a000022
+  0x0b5d75: ldarg.0
+  0x0b5d76: callvirt 0x0600123d
+  0x0b5d7b: ldstr 'Label7'
+  0x0b5d80: callvirt 0x0a000023
+  0x0b5d85: ldarg.0
+  0x0b5d86: callvirt 0x0600123d
+  0x0b5d8d: ldc.i4.s 72
+  0x0b5d8f: ldc.i4.s 13
+  0x0b5d91: call 0x0a000024
+  0x0b5d96: ldloc.1
+  0x0b5d97: callvirt 0x0a000025
+  0x0b5d9c: ldarg.0
+  0x0b5d9d: callvirt 0x0600123d
+  0x0b5da2: ldc.i4.s 73
+  0x0b5da4: callvirt 0x0a000026
+  0x0b5da9: ldarg.0
+  0x0b5daa: callvirt 0x0600123d
+  0x0b5daf: ldstr 'BLACK KEYS'
+  0x0b5db4: callvirt 0x0a0000d1
+  0x0b5db9: ldarg.0
+  0x0b5dba: callvirt 0x0600123f
+  0x0b5dc1: ldc.i4.s 22
+  0x0b5dc3: ldc.i4.s 49
+  0x0b5dc5: call 0x0a000021
+  0x0b5dca: ldloc.0
+  0x0b5dcb: callvirt 0x0a000022
+  0x0b5dd0: ldarg.0
+  0x0b5dd1: callvirt 0x0600123f
+  0x0b5dd6: ldc.i4.s 127
+  0x0b5dd8: callvirt 0x0a0004b7
+  0x0b5ddd: ldarg.0
+  0x0b5dde: callvirt 0x0600123f
+  0x0b5de3: ldstr 'TrackBarGain1'
+  0x0b5de8: callvirt 0x0a000023
+  0x0b5ded: ldarg.0
+  0x0b5dee: callvirt 0x0600123f
+  0x0b5df3: ldc.i4.1
+  0x0b5df4: callvirt 0x0a0004b8
+  0x0b5df9: ldarg.0
+  0x0b5dfa: callvirt 0x0600123f
+  0x0b5e01: ldc.i4.s 42
+  0x0b5e03: ldc.i4 191
+  0x0b5e08: call 0x0a000024
+  0x0b5e0d: ldloc.1
+  0x0b5e0e: callvirt 0x0a000025
+  0x0b5e13: ldarg.0
+  0x0b5e14: callvirt 0x0600123f
+  0x0b5e19: ldc.i4.s 74
+  0x0b5e1b: callvirt 0x0a000026
+  0x0b5e20: ldarg.0
+  0x0b5e21: callvirt 0x0600123f
+  0x0b5e26: ldc.i4.5
+  0x0b5e27: callvirt 0x0a0004b9
+  0x0b5e2c: ldarg.0
+  0x0b5e2d: callvirt 0x0600123f
+  0x0b5e32: ldc.i4.3
+  0x0b5e33: callvirt 0x0a0004ba
+  0x0b5e38: ldarg.0
+  0x0b5e39: callvirt 0x06001241
+  0x0b5e3e: ldc.i4.1
+  0x0b5e3f: callvirt 0x0a0000cf
+  0x0b5e44: ldarg.0
+  0x0b5e45: callvirt 0x06001241
+  0x0b5e4a: ldstr 'Tahoma'
+  0x0b5e52: ldarg.2
+  0x0b5e53: bge.un -> 0x7321776f
+  0x0b5e58: ldc.i4.7
+  0x0b5e5b: stloc.0
+  0x0b5e5c: callvirt 0x0a00003d
+  0x0b5e61: ldarg.0
+  0x0b5e62: callvirt 0x06001241
+  0x0b5e69: ldc.i4.s 11
+  0x0b5e6b: ldc.i4.s 24
+  0x0b5e6d: call 0x0a000021
+  0x0b5e72: ldloc.0
+  0x0b5e73: callvirt 0x0a000022
+  0x0b5e78: ldarg.0
+  0x0b5e79: callvirt 0x06001241
+  0x0b5e7e: ldstr 'Label8'
+  0x0b5e83: callvirt 0x0a000023
+  0x0b5e88: ldarg.0
+  0x0b5e89: callvirt 0x06001241
+  0x0b5e90: ldc.i4.s 60
+  0x0b5e92: ldc.i4.s 13
+  0x0b5e94: call 0x0a000024
+  0x0b5e99: ldloc.1
+  0x0b5e9a: callvirt 0x0a000025
+  0x0b5e9f: ldarg.0
+  0x0b5ea0: callvirt 0x06001241
+  0x0b5ea5: ldc.i4.s 75
+  0x0b5ea7: callvirt 0x0a000026
+  0x0b5eac: ldarg.0
+  0x0b5ead: callvirt 0x06001241
+  0x0b5eb2: ldstr 'MIDI IN 1'
+  0x0b5eb7: callvirt 0x0a0000d1
+  0x0b5ebc: ldarg.0
+  0x0b5ebd: callvirt 0x06001243
+  0x0b5ec2: ldc.i4.1
+  0x0b5ec3: callvirt 0x0a0000cf
+  0x0b5ec8: ldarg.0
+  0x0b5ec9: callvirt 0x06001243
+  0x0b5ece: ldstr 'Tahoma'
+  0x0b5ed6: ldarg.2
+  0x0b5ed7: bge.un -> 0x732177f3
+  0x0b5edc: ldc.i4.7
+  0x0b5edf: stloc.0
+  0x0b5ee0: callvirt 0x0a00003d
+  0x0b5ee5: ldarg.0
+  0x0b5ee6: callvirt 0x06001243
+  0x0b5eed: ldc.i4.s 103
+  0x0b5eef: ldc.i4.s 24
+  0x0b5ef1: call 0x0a000021
+  0x0b5ef6: ldloc.0
+  0x0b5ef7: callvirt 0x0a000022
+  0x0b5efc: ldarg.0
+  0x0b5efd: callvirt 0x06001243
+  0x0b5f02: ldstr 'Label9'
+  0x0b5f07: callvirt 0x0a000023
+  0x0b5f0c: ldarg.0
+  0x0b5f0d: callvirt 0x06001243
+  0x0b5f14: ldc.i4.s 60
+  0x0b5f16: ldc.i4.s 13
+  0x0b5f18: call 0x0a000024
+  0x0b5f1d: ldloc.1
+  0x0b5f1e: callvirt 0x0a000025
+  0x0b5f23: ldarg.0
+  0x0b5f24: callvirt 0x06001243
+  0x0b5f29: ldc.i4.s 76
+  0x0b5f2b: callvirt 0x0a000026
+  0x0b5f30: ldarg.0
+  0x0b5f31: callvirt 0x06001243
+  0x0b5f36: ldstr 'MIDI IN 2'
+  0x0b5f3b: callvirt 0x0a0000d1
+  0x0b5f40: ldarg.0
+  0x0b5f41: callvirt 0x06001245
+  0x0b5f48: ldc.i4.s 114
+  0x0b5f4a: ldc.i4.s 49
+  0x0b5f4c: call 0x0a000021
+  0x0b5f51: ldloc.0
+  0x0b5f52: callvirt 0x0a000022
+  0x0b5f57: ldarg.0
+  0x0b5f58: callvirt 0x06001245
+  0x0b5f5d: ldc.i4.s 127
+  0x0b5f5f: callvirt 0x0a0004b7
+  0x0b5f64: ldarg.0
+  0x0b5f65: callvirt 0x06001245
+  0x0b5f6a: ldstr 'TrackBarGain2'
+  0x0b5f6f: callvirt 0x0a000023
+  0x0b5f74: ldarg.0
+  0x0b5f75: callvirt 0x06001245
+  0x0b5f7a: ldc.i4.1
+  0x0b5f7b: callvirt 0x0a0004b8
+  0x0b5f80: ldarg.0
+  0x0b5f81: callvirt 0x06001245
+  0x0b5f88: ldc.i4.s 42
+  0x0b5f8a: ldc.i4 191
+  0x0b5f8f: call 0x0a000024
+  0x0b5f94: ldloc.1
+  0x0b5f95: callvirt 0x0a000025
+  0x0b5f9a: ldarg.0
+  0x0b5f9b: callvirt 0x06001245
+  0x0b5fa0: ldc.i4.s 77
+  0x0b5fa2: callvirt 0x0a000026
+  0x0b5fa7: ldarg.0
+  0x0b5fa8: callvirt 0x06001245
+  0x0b5fad: ldc.i4.5
+  0x0b5fae: callvirt 0x0a0004b9
+  0x0b5fb3: ldarg.0
+  0x0b5fb4: callvirt 0x06001245
+  0x0b5fb9: ldc.i4.3
+  0x0b5fba: callvirt 0x0a0004ba
+  0x0b5fbf: ldarg.0
+  0x0b5fc0: callvirt 0x06001247
+  0x0b5fc5: callvirt 0x0a000032
+  0x0b5fca: ldarg.0
+  0x0b5fcb: callvirt 0x06001251
+  0x0b5fd0: callvirt 0x0a000033
+  0x0b5fd5: ldarg.0
+  0x0b5fd6: callvirt 0x06001247
+  0x0b5fdb: callvirt 0x0a000032
+  0x0b5fe0: ldarg.0
+  0x0b5fe1: callvirt 0x0600124d
+  0x0b5fe6: callvirt 0x0a000033
+  0x0b5feb: ldarg.0
+  0x0b5fec: callvirt 0x06001247
+  0x0b5ff1: callvirt 0x0a000032
+  0x0b5ff6: ldarg.0
+  0x0b5ff7: callvirt 0x0600124f
+  0x0b5ffc: callvirt 0x0a000033
+  0x0b6001: ldarg.0
+  0x0b6002: callvirt 0x06001247
+  0x0b6007: callvirt 0x0a000032
+  0x0b600c: ldarg.0
+  0x0b600d: callvirt 0x06001249
+  0x0b6012: callvirt 0x0a000033
+  0x0b6017: ldarg.0
+  0x0b6018: callvirt 0x06001247
+  0x0b601d: callvirt 0x0a000032
+  0x0b6022: ldarg.0
+  0x0b6023: callvirt 0x0600124b
+  0x0b6028: callvirt 0x0a000033
+  0x0b602d: ldarg.0
+  0x0b602e: callvirt 0x06001247
+  0x0b6033: callvirt 0x0a000032
+  0x0b6038: ldarg.0
+  0x0b6039: callvirt 0x06001245
+  0x0b603e: callvirt 0x0a000033
+  0x0b6043: ldarg.0
+  0x0b6044: callvirt 0x06001247
+  0x0b6049: callvirt 0x0a000032
+  0x0b604e: ldarg.0
+  0x0b604f: callvirt 0x06001241
+  0x0b6054: callvirt 0x0a000033
+  0x0b6059: ldarg.0
+  0x0b605a: callvirt 0x06001247
+  0x0b605f: callvirt 0x0a000032
+  0x0b6064: ldarg.0
+  0x0b6065: callvirt 0x06001243
+  0x0b606a: callvirt 0x0a000033
+  0x0b606f: ldarg.0
+  0x0b6070: callvirt 0x06001247
+  0x0b6075: callvirt 0x0a000032
+  0x0b607a: ldarg.0
+  0x0b607b: callvirt 0x0600123f
+  0x0b6080: callvirt 0x0a000033
+  0x0b6085: ldarg.0
+  0x0b6086: callvirt 0x06001247
+  0x0b608b: ldstr 'Tahoma'
+  0x0b6093: ldarg.2
+  0x0b6094: bge.un -> 0x732179b0
+  0x0b6099: ldc.i4.7
+  0x0b609c: stloc.0
+  0x0b609d: callvirt 0x0a00003d
+  0x0b60a2: ldarg.0
+  0x0b60a3: callvirt 0x06001247
+  0x0b60aa: ldc.i4 147
+  0x0b60af: ldc.i4.s 9
+  0x0b60b1: call 0x0a000021
+  0x0b60b6: ldloc.0
+  0x0b60b7: callvirt 0x0a000022
+  0x0b60bc: ldarg.0
+  0x0b60bd: callvirt 0x06001247
+  0x0b60c2: ldstr 'GroupBox1'
+  0x0b60c7: callvirt 0x0a000023
+  0x0b60cc: ldarg.0
+  0x0b60cd: callvirt 0x06001247
+  0x0b60d4: ldc.i4 173
+  0x0b60d9: ldc.i4 253
+  0x0b60de: call 0x0a000024
+  0x0b60e3: ldloc.1
+  0x0b60e4: callvirt 0x0a000025
+  0x0b60e9: ldarg.0
+  0x0b60ea: callvirt 0x06001247
+  0x0b60ef: ldc.i4.s 78
+  0x0b60f1: callvirt 0x0a000026
+  0x0b60f6: ldarg.0
+  0x0b60f7: callvirt 0x06001247
+  0x0b60fc: ldc.i4.0
+  0x0b60fd: callvirt 0x0a0004bb
+  0x0b6102: ldarg.0
+  0x0b6103: callvirt 0x06001247
+  0x0b6108: ldstr 'MIDI INPUT GAIN'
+  0x0b610d: callvirt 0x0a0004bc
+  0x0b6112: ldarg.0
+  0x0b6113: callvirt 0x06001251
+  0x0b6118: ldc.i4.1
+  0x0b6119: callvirt 0x0a0000cf
+  0x0b611e: ldarg.0
+  0x0b611f: callvirt 0x06001251
+  0x0b6124: ldstr 'Tahoma'
+  0x0b612c: ldarg.2
+  0x0b612d: bge.un -> 0x73217a49
+  0x0b6132: ldc.i4.7
+  0x0b6135: stloc.0
+  0x0b6136: callvirt 0x0a00003d
+  0x0b613b: ldarg.0
+  0x0b613c: callvirt 0x06001251
+  0x0b6141: call 0x0a0000de
+  0x0b6146: callvirt 0x0a00003e
+  0x0b614b: ldarg.0
+  0x0b614c: callvirt 0x06001251
+  0x0b6153: ldc.i4.s 83
+  0x0b6155: ldc.i4.s 71
+  0x0b6157: call 0x0a000021
+  0x0b615c: ldloc.0
+  0x0b615d: callvirt 0x0a000022
+  0x0b6162: ldarg.0
+  0x0b6163: callvirt 0x06001251
+  0x0b6168: ldstr 'Label14'
+  0x0b616d: callvirt 0x0a000023
+  0x0b6172: ldarg.0
+  0x0b6173: callvirt 0x06001251
+  0x0b617a: ldc.i4.s 14
+  0x0b617c: ldc.i4 143
+  0x0b6181: call 0x0a000024
+  0x0b6186: ldloc.1
+  0x0b6187: callvirt 0x0a000025
+  0x0b618c: ldarg.0
+  0x0b618d: callvirt 0x06001251
+  0x0b6192: ldc.i4.s 82
+  0x0b6194: callvirt 0x0a000026
+  0x0b6199: ldarg.0
+  0x0b619a: callvirt 0x06001251
+  0x0b619f: ldstr '|\r\n|\r\n|\r\n|\r\n|\r\n|\r\n|\r\n|\r\n|\r\n|\r\n|'
+  0x0b61a4: callvirt 0x0a0000d1
+  0x0b61a9: ldarg.0
+  0x0b61aa: callvirt 0x0600124d
+  0x0b61af: ldstr 'Tahoma'
+  0x0b61b7: ldarg.2
+  0x0b61b8: bge.un -> 0x73217ad4
+  0x0b61bd: ldc.i4.7
+  0x0b61c0: stloc.0
+  0x0b61c1: callvirt 0x0a00003d
+  0x0b61c6: ldarg.0
+  0x0b61c7: callvirt 0x0600124d
+  0x0b61ce: ldc.i4.s 111
+  0x0b61d0: ldc.i4 232
+  0x0b61d5: call 0x0a000021
+  0x0b61da: ldloc.0
+  0x0b61db: callvirt 0x0a000022
+  0x0b61e0: ldarg.0
+  0x0b61e1: callvirt 0x0600124d
+  0x0b61e6: ldstr 'Label13'
+  0x0b61eb: callvirt 0x0a000023
+  0x0b61f0: ldarg.0
+  0x0b61f1: callvirt 0x0600124d
+  0x0b61f8: ldc.i4.s 40
+  0x0b61fa: ldc.i4.s 13
+  0x0b61fc: call 0x0a000024
+  0x0b6201: ldloc.1
+  0x0b6202: callvirt 0x0a000025
+  0x0b6207: ldarg.0
+  0x0b6208: callvirt 0x0600124d
+  0x0b620d: ldc.i4.s 81
+  0x0b620f: callvirt 0x0a000026
+  0x0b6214: ldarg.0
+  0x0b6215: callvirt 0x0600124d
+  0x0b621a: ldstr '+ 0'
+  0x0b621f: callvirt 0x0a0000d1
+  0x0b6224: ldarg.0
+  0x0b6225: callvirt 0x0600124d
+  0x0b622a: ldc.i4.2
+  0x0b622b: callvirt 0x0a0001c6
+  0x0b6230: ldarg.0
+  0x0b6231: callvirt 0x0600124f
+  0x0b6236: ldstr 'Tahoma'
+  0x0b623e: ldarg.2
+  0x0b623f: bge.un -> 0x73217b5b
+  0x0b6244: ldc.i4.7
+  0x0b6247: stloc.0
+  0x0b6248: callvirt 0x0a00003d
+  0x0b624d: ldarg.0
+  0x0b624e: callvirt 0x0600124f
+  0x0b6255: ldc.i4.s 19
+  0x0b6257: ldc.i4 232
+  0x0b625c: call 0x0a000021
+  0x0b6261: ldloc.0
+  0x0b6262: callvirt 0x0a000022
+  0x0b6267: ldarg.0
+  0x0b6268: callvirt 0x0600124f
+  0x0b626d: ldstr 'Label12'
+  0x0b6272: callvirt 0x0a000023
+  0x0b6277: ldarg.0
+  0x0b6278: callvirt 0x0600124f
+  0x0b627f: ldc.i4.s 40
+  0x0b6281: ldc.i4.s 13
+  0x0b6283: call 0x0a000024
+  0x0b6288: ldloc.1
+  0x0b6289: callvirt 0x0a000025
+  0x0b628e: ldarg.0
+  0x0b628f: callvirt 0x0600124f
+  0x0b6294: ldc.i4.s 80
+  0x0b6296: callvirt 0x0a000026
+  0x0b629b: ldarg.0
+  0x0b629c: callvirt 0x0600124f
+  0x0b62a1: ldstr '+ 0'
+  0x0b62a6: callvirt 0x0a0000d1
+  0x0b62ab: ldarg.0
+  0x0b62ac: callvirt 0x0600124f
+  0x0b62b1: ldc.i4.2
+  0x0b62b2: callvirt 0x0a0001c6
+  0x0b62b7: ldarg.0
+  0x0b62b8: callvirt 0x06001249
+  0x0b62bd: ldc.i4.1
+  0x0b62be: callvirt 0x0a0000cf
+  0x0b62c3: ldarg.0
+  0x0b62c4: callvirt 0x06001249
+  0x0b62c9: ldstr 'Tahoma'
+  0x0b62d1: ldarg.2
+  0x0b62d2: bge.un -> 0x73217bee
+  0x0b62d7: ldc.i4.7
+  0x0b62da: stloc.0
+  0x0b62db: callvirt 0x0a00003d
+  0x0b62e0: ldarg.0
+  0x0b62e1: callvirt 0x06001249
+  0x0b62e6: call 0x0a0000de
+  0x0b62eb: callvirt 0x0a00003e
+  0x0b62f0: ldarg.0
+  0x0b62f1: callvirt 0x06001249
+  0x0b62f8: ldc.i4.s 68
+  0x0b62fa: ldc.i4.s 54
+  0x0b62fc: call 0x0a000021
+  0x0b6301: ldloc.0
+  0x0b6302: callvirt 0x0a000022
+  0x0b6307: ldarg.0
+  0x0b6308: callvirt 0x06001249
+  0x0b630d: ldstr 'Label11'
+  0x0b6312: callvirt 0x0a000023
+  0x0b6317: ldarg.0
+  0x0b6318: callvirt 0x06001249
+  0x0b631f: ldc.i4.s 40
+  0x0b6321: ldc.i4.s 13
+  0x0b6323: call 0x0a000024
+  0x0b6328: ldloc.1
+  0x0b6329: callvirt 0x0a000025
+  0x0b632e: ldarg.0
+  0x0b632f: callvirt 0x06001249
+  0x0b6334: ldc.i4.s 79
+  0x0b6336: callvirt 0x0a000026
+  0x0b633b: ldarg.0
+  0x0b633c: callvirt 0x06001249
+  0x0b6341: ldstr '+ 127'
+  0x0b6346: callvirt 0x0a0000d1
+  0x0b634b: ldarg.0
+  0x0b634c: callvirt 0x0600124b
+  0x0b6351: ldc.i4.1
+  0x0b6352: callvirt 0x0a0000cf
+  0x0b6357: ldarg.0
+  0x0b6358: callvirt 0x0600124b
+  0x0b635d: ldstr 'Tahoma'
+  0x0b6365: ldarg.2
+  0x0b6366: bge.un -> 0x73217c82
+  0x0b636b: ldc.i4.7
+  0x0b636e: stloc.0
+  0x0b636f: callvirt 0x0a00003d
+  0x0b6374: ldarg.0
+  0x0b6375: callvirt 0x0600124b
+  0x0b637a: call 0x0a0000de
+  0x0b637f: callvirt 0x0a00003e
+  0x0b6384: ldarg.0
+  0x0b6385: callvirt 0x0600124b
+  0x0b638c: ldc.i4.s 74
+  0x0b638e: ldc.i4 220
+  0x0b6393: call 0x0a000021
+  0x0b6398: ldloc.0
+  0x0b6399: callvirt 0x0a000022
+  0x0b639e: ldarg.0
+  0x0b639f: callvirt 0x0600124b
+  0x0b63a4: ldstr 'Label10'
+  0x0b63a9: callvirt 0x0a000023
+  0x0b63ae: ldarg.0
+  0x0b63af: callvirt 0x0600124b
+  0x0b63b6: ldc.i4.s 26
+  0x0b63b8: ldc.i4.s 13
+  0x0b63ba: call 0x0a000024
+  0x0b63bf: ldloc.1
+  0x0b63c0: callvirt 0x0a000025
+  0x0b63c5: ldarg.0
+  0x0b63c6: callvirt 0x0600124b
+  0x0b63cb: ldc.i4.s 78
+  0x0b63cd: callvirt 0x0a000026
+  0x0b63d2: ldarg.0
+  0x0b63d3: callvirt 0x0600124b
+  0x0b63d8: ldstr '+ 0'
+  0x0b63dd: callvirt 0x0a0000d1
+  0x0b63e2: ldarg.0
+  0x0b63e3: callvirt 0x06001253
+  0x0b63e8: callvirt 0x0a000032
+  0x0b63ed: ldarg.0
+  0x0b63ee: callvirt 0x06001223
+  0x0b63f3: callvirt 0x0a000033
+  0x0b63f8: ldarg.0
+  0x0b63f9: callvirt 0x06001253
+  0x0b63fe: callvirt 0x0a000032
+  0x0b6403: ldarg.0
+  0x0b6404: callvirt 0x0600121d
+  0x0b6409: callvirt 0x0a000033
+  0x0b640e: ldarg.0
+  0x0b640f: callvirt 0x06001253
+  0x0b6414: callvirt 0x0a000032
+  0x0b6419: ldarg.0
+  0x0b641a: callvirt 0x0600121f
+  0x0b641f: callvirt 0x0a000033
+  0x0b6424: ldarg.0
+  0x0b6425: callvirt 0x06001253
+  0x0b642a: callvirt 0x0a000032
+  0x0b642f: ldarg.0
+  0x0b6430: callvirt 0x06001221
+  0x0b6435: callvirt 0x0a000033
+  0x0b643a: ldarg.0
+  0x0b643b: callvirt 0x06001253
+  0x0b6440: ldstr 'Tahoma'
+  0x0b6448: ldarg.2
+  0x0b6449: bge.un -> 0x73217d65
+  0x0b644e: ldc.i4.7
+  0x0b6451: stloc.0
+  0x0b6452: callvirt 0x0a00003d
+  0x0b6457: ldarg.0
+  0x0b6458: callvirt 0x06001253
+  0x0b645f: ldc.i4.s 12
+  0x0b6461: ldc.i4.s 9
+  0x0b6463: call 0x0a000021
+  0x0b6468: ldloc.0
+  0x0b6469: callvirt 0x0a000022
+  0x0b646e: ldarg.0
+  0x0b646f: callvirt 0x06001253
+  0x0b6474: ldstr 'GroupBox2'
+  0x0b6479: callvirt 0x0a000023
+  0x0b647e: ldarg.0
+  0x0b647f: callvirt 0x06001253
+  0x0b6486: ldc.i4.s 127
+  0x0b6488: ldc.i4 179
+  0x0b648d: call 0x0a000024
+  0x0b6492: ldloc.1
+  0x0b6493: callvirt 0x0a000025
+  0x0b6498: ldarg.0
+  0x0b6499: callvirt 0x06001253
+  0x0b649e: ldc.i4.s 79
+  0x0b64a0: callvirt 0x0a000026
+  0x0b64a5: ldarg.0
+  0x0b64a6: callvirt 0x06001253
+  0x0b64ab: ldc.i4.0
+  0x0b64ac: callvirt 0x0a0004bb
+  0x0b64b1: ldarg.0
+  0x0b64b2: callvirt 0x06001253
+  0x0b64b7: ldstr 'BASS BOOST'
+  0x0b64bc: callvirt 0x0a0004bc
+  0x0b64c1: ldarg.0
+  0x0b64c2: callvirt 0x06001255
+  0x0b64c7: callvirt 0x0a000032
+  0x0b64cc: ldarg.0
+  0x0b64cd: callvirt 0x06001257
+  0x0b64d2: callvirt 0x0a000033
+  0x0b64d7: ldarg.0
+  0x0b64d8: callvirt 0x06001255
+  0x0b64dd: callvirt 0x0a000032
+  0x0b64e2: ldarg.0
+  0x0b64e3: callvirt 0x06001259
+  0x0b64e8: callvirt 0x0a000033
+  0x0b64ed: ldarg.0
+  0x0b64ee: callvirt 0x06001255
+  0x0b64f3: callvirt 0x0a000032
+  0x0b64f8: ldarg.0
+  0x0b64f9: callvirt 0x0600125b
+```
+
+## 4. Mapa Completo de Strings e Variacoes Korg Pa (`0x003E00..0x00DE00` e `0x091A00..0x098000`)
+```
+  0x003e06: ldstr 'Fill In 3U'
+  0x003e18: ldstr 'Ending 1'
+  0x003e2a: ldstr 'Ending 2'
+  0x003e3c: ldstr 'Ending 3'
+  0x003e4e: ldstr 'Ending 4'
+  0x003f59: ldstr ' - STOP - Please send this style to styleexpert@varranger.fr'
+  0x0040f7: ldstr ' - STOP - Please send this style to styleexpert@varranger.fr'
+  0x0044a9: ldstr 'Verdana'
+  0x0044ec: ldstr 'Label6'
+  0x004520: ldstr 'MIDI IN :'
+  0x00454c: ldstr 'Verdana'
+  0x004592: ldstr 'Label5'
+  0x0045c9: ldstr 'MIDI OUT :'
+  0x0045e9: ldstr 'Verdana'
+  0x004642: ldstr 'Button1'
+  0x004679: ldstr 'START'
+  0x0046a1: ldstr 'Verdana'
+  0x0046e4: ldstr 'ListBox2'
+  0x00472a: ldstr 'Verdana'
+  0x00476a: ldstr 'ListBox1'
+  0x0047c0: ldstr 'Verdana'
+  0x004804: ldstr 'Label1'
+  0x00483b: ldstr '(Full Keyboard - channel 1)'
+  0x0048b8: ldstr 'ComboBox1'
+  0x00490b: ldstr 'Verdana'
+  0x004952: ldstr 'Label3'
+  0x004986: ldstr 'Optional'
+  0x0049eb: ldstr 'CheckBox1'
+  0x004a65: ldstr 'Label7'
+  0x004af0: ldstr 'CheckBox2'
+  0x004b27: ldstr 'Connect MIDI IN To MIDI OUT (MIDI THRU)'
+  0x004bbc: ldstr 'ComboBox2'
+  0x004c0f: ldstr 'Verdana'
+  0x004c56: ldstr 'Label8'
+  0x004c8a: ldstr 'Optional'
+  0x004cc2: ldstr 'Verdana'
+  0x004d09: ldstr 'CheckBox3'
+  0x004dab: ldstr '1'
+  0x004db3: ldstr '2'
+  0x004dbb: ldstr '3'
+  0x004dc3: ldstr '4'
+  0x004dcb: ldstr '5'
+  0x004dd3: ldstr '6'
+  0x004ddb: ldstr '7'
+  0x004de3: ldstr '8'
+  0x004deb: ldstr '9'
+  0x004df4: ldstr '10'
+  0x004dfd: ldstr '11'
+  0x004e06: ldstr '12'
+  0x004e0f: ldstr '13'
+  0x004e18: ldstr '14'
+  0x004e21: ldstr '15'
+  0x004e2a: ldstr '16'
+  0x004e56: ldstr 'ComboBox3'
+  0x004eec: ldstr '1'
+  0x004ef4: ldstr '2'
+  0x004efc: ldstr '3'
+  0x004f04: ldstr '4'
+  0x004f0c: ldstr '5'
+  0x004f14: ldstr '6'
+  0x004f1c: ldstr '7'
+  0x004f24: ldstr '8'
+  0x004f2c: ldstr '9'
+  0x004f35: ldstr '10'
+  0x004f3e: ldstr '11'
+  0x004f47: ldstr '12'
+  0x004f50: ldstr '13'
+  0x004f59: ldstr '14'
+  0x004f62: ldstr '15'
+  0x004f6b: ldstr '16'
+  0x004f9a: ldstr 'ComboBox4'
+  0x005030: ldstr '1'
+  0x005038: ldstr '2'
+  0x005040: ldstr '3'
+  0x005048: ldstr '4'
+  0x005050: ldstr '5'
+  0x005058: ldstr '6'
+  0x005060: ldstr '7'
+  0x005068: ldstr '8'
+  0x005070: ldstr '9'
+  0x005079: ldstr '10'
+  0x005082: ldstr '11'
+  0x00508b: ldstr '12'
+  0x005094: ldstr '13'
+  0x00509d: ldstr '14'
+  0x0050a6: ldstr '15'
+  0x0050af: ldstr '16'
+  0x0050de: ldstr 'ComboBox5'
+  0x00513f: ldstr 'Verdana'
+  0x005195: ldstr 'Label9'
+  0x0051c9: ldstr 'Right :'
+  0x005206: ldstr 'Verdana'
+  0x00525c: ldstr 'Label10'
+  0x005290: ldstr 'Left :'
+  0x0052cd: ldstr 'Verdana'
+  0x005326: ldstr 'Label11'
+  0x00535a: ldstr 'Bass :'
+  0x0053c1: ldstr 'Label12'
+  0x005425: ldstr 'Verdana'
+  0x00547b: ldstr 'Label13'
+  0x0054af: ldstr 'MIDI ACCORDION'
+  0x0054ec: ldstr 'Verdana'
+  0x005545: ldstr 'Label14'
+  0x005579: ldstr 'Channels :'
+  0x0055b1: ldstr 'Verdana'
+  0x0055f8: ldstr 'GM'
+  0x005600: ldstr 'GM2'
+  0x005608: ldstr 'GS'
+  0x005610: ldstr 'XG'
+  0x005618: ldstr 'KETRON SD2'
+  0x005620: ldstr 'KETRON SD4'
+  0x00564b: ldstr 'ComboBox6'
+  0x00569b: ldstr 'Verdana'
+  0x0056e2: ldstr 'Label15'
+  0x005716: ldstr 'Optional'
+  0x005793: ldstr 'ComboBox8'
+  0x005803: ldstr 'Label2'
+  0x005873: ldstr 'Label17'
+  0x0058e3: ldstr 'Label4'
+  0x005935: ldstr 'Verdana'
+  0x00598b: ldstr 'Label16'
+  0x0059bf: ldstr 'JOYSTICK :'
+  0x0059eb: ldstr 'Verdana'
+  0x005a41: ldstr 'Label18'
+  0x005a75: ldstr '3rd MIDI IN :'
+  0x005aa1: ldstr 'Verdana'
+  0x005af7: ldstr 'Label19'
+  0x005b2b: ldstr '2nd MIDI IN :'
+  0x005b57: ldstr 'Verdana'
+  0x005bb0: ldstr 'Label20'
+  0x005be4: ldstr 'Play Notes'
+  0x005c10: ldstr 'Verdana'
+  0x005c69: ldstr 'Label21'
+  0x005c9d: ldstr '2nd MIDI OUT :'
+  0x005cc9: ldstr 'Verdana'
+  0x005d13: ldstr 'Label22'
+  0x005d47: ldstr 'Optional'
+  0x005dd7: ldstr 'ComboBox7'
+  0x005e45: ldstr 'Verdana'
+  0x005e8c: ldstr 'GM'
+  0x005e94: ldstr 'GM2'
+  0x005e9c: ldstr 'GS'
+  0x005ea4: ldstr 'XG'
+  0x005eac: ldstr 'KETRON SD2'
+  0x005eb4: ldstr 'KETRON SD4'
+  0x005ee3: ldstr 'ComboBox9'
+  0x005f4e: ldstr 'Verdana'
+  0x005f95: ldstr 'GM'
+  0x005f9d: ldstr 'GM2'
+  0x005fa5: ldstr 'GS'
+  0x005fad: ldstr 'XG'
+  0x005fb5: ldstr 'KETRON SD2'
+  0x005fbd: ldstr 'KETRON SD4'
+  0x005fec: ldstr 'ComboBox10'
+  0x00603c: ldstr 'Verdana'
+  0x006095: ldstr 'Label23'
+  0x0060c9: ldstr '3rd MIDI OUT :'
+  0x0060f5: ldstr 'Verdana'
+  0x00613f: ldstr 'Label24'
+  0x006173: ldstr 'Optional'
+  0x006203: ldstr 'ComboBox11'
+  0x006256: ldstr 'Verdana'
+  0x0062a0: ldstr 'Label25'
+  0x0062d4: ldstr 'Send Clock'
+  0x00632d: ldstr 'CheckBox4'
+  0x006389: ldstr 'Verdana'
+  0x0063d3: ldstr 'Label26'
+  0x006407: ldstr 'Send Clock'
+  0x006460: ldstr 'CheckBox5'
+  0x0064bc: ldstr 'Verdana'
+  0x006506: ldstr 'Label27'
+  0x00653a: ldstr 'Send Clock'
+  0x006593: ldstr 'CheckBox6'
+  0x00692d: ldstr 'Verdana'
+  0x00695a: ldstr 'Options'
+  0x00696c: ldstr 'MIDI PORTS SELECT'
+  0x007101: ldstr 'GM'
+  0x007109: ldstr 'GM2'
+  0x007111: ldstr 'GS'
+  0x007119: ldstr 'XG'
+  0x007121: ldstr 'KETRON SD2'
+  0x007129: ldstr 'KETRON SD4'
+  0x007149: ldstr 'GM'
+  0x007151: ldstr 'GM2'
+  0x007159: ldstr 'GS'
+  0x007161: ldstr 'XG'
+  0x007169: ldstr 'KETRON SD2'
+  0x007171: ldstr 'KETRON SD4'
+  0x007191: ldstr 'GM'
+  0x007199: ldstr 'GM2'
+  0x0071a1: ldstr 'GS'
+  0x0071a9: ldstr 'XG'
+  0x0071b1: ldstr 'KETRON SD2'
+  0x0071b9: ldstr 'KETRON SD4'
+  0x007240: ldstr '--- NONE ---'
+  0x007256: ldstr '--- NONE ---'
+  0x00727d: ldstr 'vArranger Software Synthesizer'
+  0x007293: ldstr '--- NONE ---'
+  0x007569: ldstr 'NONE'
+  0x0075ef: ldstr 'NONE'
+  0x0078b8: ldstr 'KETRON SD2'
+  0x0078ca: ldstr 'KETRON SD4'
+  0x0078dc: ldstr 'GM2'
+  0x0078ee: ldstr 'GM'
+  0x007900: ldstr 'GS'
+  0x007912: ldstr 'XG'
+  0x007952: ldstr 'KETRON SD2'
+  0x007964: ldstr 'KETRON SD4'
+  0x007976: ldstr 'GM2'
+  0x007988: ldstr 'GM'
+  0x00799a: ldstr 'GS'
+  0x0079ac: ldstr 'XG'
+  0x0079ec: ldstr 'KETRON SD2'
+  0x0079fe: ldstr 'KETRON SD4'
+  0x007a10: ldstr 'GM2'
+  0x007a22: ldstr 'GM'
+  0x007a34: ldstr 'GS'
+  0x007a46: ldstr 'XG'
+  0x007ca6: ldstr 'Please select MIDI IN PORT'
+  0x007cc2: ldstr 'Please select MIDI OUT PORT'
+  0x007d52: ldstr "Please don't select the same Midi Input more than one time."
+  0x007dc1: ldstr "Please don't select the same Midi Accordion Channel more than one time."
+  0x007e51: ldstr "Please don't select the same Midi Output more than one time."
+  0x007e6d: ldstr 'NONE'
+  0x007e81: ldstr 'Settings'
+  0x007e89: ldstr 'Midi IN'
+  0x007eac: ldstr 'NONE'
+  0x007ec0: ldstr 'Settings'
+  0x007ec8: ldstr 'Midi OUT'
+  0x007eff: ldstr 'Settings'
+  0x007f07: ldstr 'Midi OUT 2'
+  0x007f3e: ldstr 'Settings'
+  0x007f46: ldstr 'Midi OUT 3'
+  0x007f7d: ldstr 'Settings'
+  0x007f85: ldstr 'Midi IN 2'
+  0x007fbc: ldstr 'Settings'
+  0x007fc4: ldstr 'Midi IN 3'
+  0x007ffb: ldstr 'Settings'
+  0x008003: ldstr 'Joystick'
+  0x008025: ldstr 'Settings'
+  0x00802d: ldstr 'Midi IN 2 LEFT'
+  0x008035: ldstr '1'
+  0x00804a: ldstr 'Settings'
+  0x008052: ldstr 'Midi IN 2 LEFT'
+  0x00805a: ldstr '0'
+  0x00807a: ldstr 'Settings'
+  0x008082: ldstr 'Midi THRU'
+  0x00808a: ldstr '1'
+  0x00809f: ldstr 'Settings'
+  0x0080a7: ldstr 'Midi THRU'
+  0x0080af: ldstr '0'
+  0x0080cf: ldstr 'Settings'
+  0x0080d7: ldstr 'Midi IN Accordeon'
+  0x0080df: ldstr '1'
+  0x0080f4: ldstr 'Settings'
+  0x0080fc: ldstr 'Midi IN Accordeon'
+  0x008104: ldstr '0'
+  0x008124: ldstr 'Settings'
+  0x00812c: ldstr 'MidiClock1'
+  0x008134: ldstr '1'
+  0x008149: ldstr 'Settings'
+  0x008151: ldstr 'MidiClock1'
+  0x008159: ldstr '0'
+  0x008179: ldstr 'Settings'
+  0x008181: ldstr 'MidiClock2'
+  0x008189: ldstr '1'
+  0x00819e: ldstr 'Settings'
+  0x0081a6: ldstr 'MidiClock2'
+  0x0081ae: ldstr '0'
+  0x0081ce: ldstr 'Settings'
+  0x0081d6: ldstr 'MidiClock3'
+  0x0081de: ldstr '1'
+  0x0081f3: ldstr 'Settings'
+  0x0081fb: ldstr 'MidiClock3'
+  0x008203: ldstr '0'
+  0x008216: ldstr 'Settings'
+  0x00821e: ldstr 'Midi Accordeon Right'
+  0x00824b: ldstr 'Settings'
+  0x008253: ldstr 'Midi Accordeon Left'
+  0x008280: ldstr 'Settings'
+  0x008288: ldstr 'Midi Accordeon Bass'
+  0x0082c4: ldstr 'KETRON SD2'
+  0x0082d2: ldstr 'Settings'
+  0x0082da: ldstr 'MidiOutModel'
+  0x0082e2: ldstr '1'
+  0x0082fc: ldstr 'KETRON SD4'
+  0x00830a: ldstr 'Settings'
+  0x008312: ldstr 'MidiOutModel'
+  0x00831a: ldstr '2'
+  0x008334: ldstr 'GM2'
+  0x008342: ldstr 'Settings'
+  0x00834a: ldstr 'MidiOutModel'
+  0x008352: ldstr '3'
+  0x00836c: ldstr 'GM'
+  0x00837a: ldstr 'Settings'
+  0x008382: ldstr 'MidiOutModel'
+  0x00838a: ldstr '4'
+  0x0083a1: ldstr 'GS'
+  0x0083af: ldstr 'Settings'
+  0x0083b7: ldstr 'MidiOutModel'
+  0x0083bf: ldstr '5'
+  0x0083d6: ldstr 'XG'
+  0x0083e4: ldstr 'Settings'
+  0x0083ec: ldstr 'MidiOutModel'
+  0x0083f4: ldstr '6'
+  0x008416: ldstr 'KETRON SD2'
+  0x008424: ldstr 'Settings'
+  0x00842c: ldstr 'MidiOutModel2'
+  0x008434: ldstr '1'
+  0x00844e: ldstr 'KETRON SD4'
+  0x00845c: ldstr 'Settings'
+  0x008464: ldstr 'MidiOutModel2'
+  0x00846c: ldstr '2'
+  0x008486: ldstr 'GM2'
+  0x008494: ldstr 'Settings'
+  0x00849c: ldstr 'MidiOutModel2'
+  0x0084a4: ldstr '3'
+  0x0084be: ldstr 'GM'
+  0x0084cc: ldstr 'Settings'
+  0x0084d4: ldstr 'MidiOutModel2'
+  0x0084dc: ldstr '4'
+  0x0084f3: ldstr 'GS'
+  0x008501: ldstr 'Settings'
+  0x008509: ldstr 'MidiOutModel2'
+  0x008511: ldstr '5'
+  0x008528: ldstr 'XG'
+  0x008536: ldstr 'Settings'
+  0x00853e: ldstr 'MidiOutModel2'
+  0x008546: ldstr '6'
+  0x008568: ldstr 'KETRON SD2'
+  0x008576: ldstr 'Settings'
+  0x00857e: ldstr 'MidiOutModel3'
+  0x008586: ldstr '1'
+  0x0085a0: ldstr 'KETRON SD4'
+  0x0085ae: ldstr 'Settings'
+  0x0085b6: ldstr 'MidiOutModel3'
+  0x0085be: ldstr '2'
+  0x0085d8: ldstr 'GM2'
+  0x0085e6: ldstr 'Settings'
+  0x0085ee: ldstr 'MidiOutModel3'
+  0x0085f6: ldstr '3'
+  0x008610: ldstr 'GM'
+  0x00861e: ldstr 'Settings'
+  0x008626: ldstr 'MidiOutModel3'
+  0x00862e: ldstr '4'
+  0x008645: ldstr 'GS'
+  0x008653: ldstr 'Settings'
+  0x00865b: ldstr 'MidiOutModel3'
+  0x008663: ldstr '5'
+  0x00867a: ldstr 'XG'
+  0x008688: ldstr 'Settings'
+  0x008690: ldstr 'MidiOutModel3'
+  0x008698: ldstr '6'
+  0x0088f2: ldstr 'The MIDI THRU MODE will allow you to insert vArranger² into your existing MIDI chain.\r\n\r\nIn this mode, you will be able to control the sound module, but you will loose the realtime live instrument.\r\n\r\nAre you sure you want to use this mode?'
+  0x00896e: ldstr 'vArrangerToSynth1'
+  0x008daa: ldstr 'Verdana'
+  0x008ded: ldstr 'Label1'
+  0x008e20: ldstr 'SONG NAME'
+  0x008e40: ldstr 'Verdana'
+  0x008e74: ldstr 'TextBox1'
+  0x008ec6: ldstr 'Verdana'
+  0x008f09: ldstr 'Label2'
+  0x008f3c: ldstr 'FOLDER'
+  0x008f4c: ldstr 'Verdana'
+  0x008f8c: ldstr 'ComboBox1'
+  0x008fe8: ldstr 'Verdana'
+  0x009032: ldstr 'Button1'
+  0x009065: ldstr 'CANCEL'
+  0x0090a7: ldstr 'Verdana'
+  0x0090ee: ldstr 'Button2'
+  0x009121: ldstr 'SAVE'
+  0x009182: ldstr 'TextBox2'
+  0x0091e2: ldstr 'TextBox3'
+  0x009249: ldstr 'Tahoma'
+  0x009283: ldstr 'CheckBox1'
+  0x0092b7: ldstr 'MUSIC FILE'
+  0x009314: ldstr 'CheckBox2'
+  0x009348: ldstr 'LYRICS/SHEET MUSIC FILE'
+  0x00938c: ldstr 'Verdana'
+  0x0093d3: ldstr 'CheckBox3'
+  0x00940a: ldstr 'MASTER VOLUME'
+  0x009442: ldstr 'Verdana'
+  0x009486: ldstr 'CheckBox4'
+  0x0094bd: ldstr 'RIGHT/LEFT HAND SOUND'
+  0x0094f5: ldstr 'Verdana'
+  0x00953c: ldstr 'CheckBox5'
+  0x009573: ldstr 'RIGHT/LEFT HAND VOLUME'
+  0x0095ab: ldstr 'Verdana'
+  0x0095f2: ldstr 'CheckBox6'
+  0x009629: ldstr 'MY SOUNDS BAR'
+  0x009661: ldstr 'Verdana'
+  0x0096a8: ldstr 'CheckBox7'
+  0x0096dc: ldstr 'TRANSPOSE'
+  0x009714: ldstr 'Verdana'
+  0x009757: ldstr 'Label3'
+  0x00978e: ldstr 'REGISTRATION OPTIONS'
+  0x0097ba: ldstr 'Verdana'
+  0x009801: ldstr 'CheckBox8'
+  0x009838: ldstr 'ARRANGER SECTION'
+  0x009864: ldstr 'Verdana'
+  0x0098ab: ldstr 'CheckBox9'
+  0x0098e2: ldstr 'MANUAL BASS - TO LOWEST FULL KEYBOARD - 2ND VOICE'
+  0x00991a: ldstr 'Verdana'
+  0x009961: ldstr 'CheckBox10'
+  0x009998: ldstr 'RIGHT/ LEFT OCTAVE'
+  0x0099d0: ldstr 'Verdana'
+  0x009a14: ldstr 'CheckBox11'
+  0x009a48: ldstr 'SAVE ALL :'
+  0x009a80: ldstr 'Verdana'
+  0x009ac7: ldstr 'CheckBox12'
+  0x009afe: ldstr 'SONG CHORDS'
+  0x009b36: ldstr 'Verdana'
+  0x009b7d: ldstr 'CheckBox13'
+  0x009bb4: ldstr '12 ASSIGNABLES CONTROLLERS'
+  0x009d7c: ldstr 'SaveSong'
+  0x009d8e: ldstr 'Save Song'
+  0x00a10e: ldstr '\x01'
+  0x00a12f: ldstr '\x01'
+  0x00a150: ldstr '\x01'
+  0x00a171: ldstr '\x01'
+  0x00a194: ldstr '\x01'
+  0x00a1b7: ldstr '\x01'
+  0x00a1da: ldstr '\x01'
+  0x00a1fd: ldstr '\x01'
+  0x00a220: ldstr '\x01'
+  0x00a23e: ldstr '\x02'
+  0x00a27b: ldstr '\x03'
+  0x00a2e7: ldstr '\x01'
+  0x00a308: ldstr '\x01'
+  0x00a329: ldstr '\x01'
+  0x00a34a: ldstr '\x01'
+  0x00a36d: ldstr '\x01'
+  0x00a390: ldstr '\x01'
+  0x00a3b3: ldstr '\x01'
+  0x00a3d6: ldstr '\x01'
+  0x00a3f9: ldstr '\x01'
+  0x00a417: ldstr '\x02'
+  0x00a454: ldstr '\x02'
+  0x00a49f: ldstr ';'
+  0x00a555: ldstr '000'
+  0x00a571: ldstr '000'
+  0x00a58d: ldstr '000'
+  0x00a5b7: ldstr ' '
+  0x00a5cd: ldstr 'X'
+  0x00a5d2: ldstr '-'
+  0x00a5fb: ldstr ' '
+  0x00a611: ldstr 'X'
+  0x00a616: ldstr '-'
+  0x00a644: ldstr ' '
+  0x00a65a: ldstr 'X'
+  0x00a65f: ldstr '-'
+  0x00a88e: ldstr '000'
+  0x00a8d7: ldstr '000'
+  0x00a925: ldstr '000'
+  0x00a960: ldstr ' '
+  0x00a97d: ldstr 'X'
+  0x00a982: ldstr '-'
+  0x00a9b2: ldstr ' '
+  0x00a9cf: ldstr 'X'
+  0x00a9d4: ldstr '-'
+  0x00aa09: ldstr ' '
+  0x00aa26: ldstr 'X'
+  0x00aa2b: ldstr '-'
+  0x00add5: ldstr '/'
+  0x00ae18: ldstr 'Main'
+  0x00ae38: ldstr 'Intro'
+  0x00ae58: ldstr 'Ending'
+  0x00ae78: ldstr 'Fill In'
+  0x00ae96: ldstr '/'
+  0x00aea8: ldstr '   /'
+  0x00aeb8: ldstr '/'
+  0x00aee2: ldstr 'N/'
+  0x00af0b: ldstr 'N/'
+  0x00af3c: ldstr '255'
+  0x00af4c: ldstr '255255255'
+  0x00af64: ldstr 'N/N/N/N/N/N/N/N/'
+  0x00af73: ldstr 'NN/'
+  0x00afb7: ldstr '/'
+  0x00b004: ldstr 'Song name empty.'
+  0x00b038: ldstr '_'
+  0x00b072: ldstr 'Song folder empty.'
+  0x00b0af: ldstr '_'
+  0x00b101: ldstr '-'
+  0x00b143: ldstr 'File Not Found.\r\n'
+  0x00b185: ldstr '\\'
+  0x00b1d6: ldstr 'This file already exists. Do you want to overwrite it?'
+  0x00b202: ldstr '\\'
+  0x00b22e: ldstr '\\'
+  0x00b259: ldstr '13\t'
+  0x00b280: ldstr '\t'
+  0x00b2a2: ldstr '\t'
+  0x00b2cf: ldstr '\t'
+  0x00b309: ldstr '\t'
+  0x00b343: ldstr '\t'
+  0x00b37d: ldstr '\t'
+  0x00b3b6: ldstr '\t'
+  0x00b3ef: ldstr '\t'
+  0x00b428: ldstr '\t'
+  0x00b456: ldstr '\t'
+  0x00b478: ldstr '\t'
+  0x00b49a: ldstr '\t'
+  0x00b4bc: ldstr '\t'
+  0x00b4de: ldstr '\t'
+  0x00b523: ldstr '\t'
+  0x00b549: ldstr 'STY\t'
+  0x00b571: ldstr 'OFF\t'
+  0x00b5a8: ldstr '\t'
+  0x00b5b8: ldstr '-\t-\t'
+  0x00b602: ldstr '\t'
+  0x00b62b: ldstr '\t'
+  0x00b642: ldstr '-\t-\t'
+  0x00b69a: ldstr '/'
+  0x00b6d3: ldstr '\t'
+  0x00b6e3: ldstr '-\t'
+  0x00b712: ldstr '\t'
+  0x00b722: ldstr '-\t'
+  0x00b751: ldstr '\t'
+  0x00b761: ldstr '-\t'
+  0x00b7a6: ldstr '\t'
+  0x00b7ca: ldstr '\t'
+  0x00b7e1: ldstr '-\t-\t'
+  0x00b80e: ldstr '1'
+  0x00b813: ldstr '0'
+  0x00b822: ldstr '\t'
+  0x00b83b: ldstr '1'
+  0x00b840: ldstr '0'
+  0x00b84f: ldstr '\t'
+  0x00b868: ldstr '1'
+  0x00b86d: ldstr '0'
+  0x00b87c: ldstr '\t'
+  0x00b895: ldstr '1'
+  0x00b89a: ldstr '0'
+  0x00b8a9: ldstr '\t'
+  0x00b8be: ldstr '-\t-\t-\t-\t'
+  0x00b908: ldstr '\t'
+  0x00b931: ldstr '\t'
+  0x00b948: ldstr '-\t-\t'
+  0x00b975: ldstr '\t'
+  0x00b9aa: ldstr '1'
+  0x00b9af: ldstr '0'
+  0x00b9be: ldstr '\t'
+  0x00b9f8: ldstr '1'
+  0x00b9fd: ldstr '0'
+  0x00ba0c: ldstr '\t'
+  0x00ba48: ldstr '\t'
+  0x00ba7f: ldstr '\t'
+  0x00baad: ldstr '\t'
+  0x00babd: ldstr '-\t'
+  0x00bada: ldstr '1'
+  0x00badf: ldstr '0'
+  0x00baee: ldstr '\t'
+  0x00bb4b: ldstr '/'
+  0x00bb84: ldstr '\t'
+  0x00bb94: ldstr '-\t'
+  0x00bbbc: ldstr '1'
+  0x00bbc1: ldstr '0'
+  0x00bbd0: ldstr '\t'
+  0x00bc03: ldstr '\t'
+  0x00bc16: ldstr '-\t'
+  0x00bc6e: ldstr '6\t'
+  0x00bc88: ldstr '\t'
+  0x00bcaa: ldstr '\t'
+  0x00bcc0: ldstr '\t'
+  0x00bce2: ldstr '\t'
+  0x00bd04: ldstr '\t'
+  0x00bd26: ldstr '\t'
+  0x00bd48: ldstr '\t'
+  0x00bd6a: ldstr '\t'
+  0x00bdaf: ldstr '\t'
+  0x00bdd5: ldstr 'STY\t'
+  0x00bdfd: ldstr 'OFF\t'
+  0x00be34: ldstr '\t'
+  0x00be44: ldstr '-\t-\t'
+  0x00be8e: ldstr '\t'
+  0x00beb7: ldstr '\t'
+  0x00bece: ldstr '-\t-\t'
+  0x00bf26: ldstr '/'
+  0x00bf5f: ldstr '\t'
+  0x00bf6f: ldstr '-\t'
+  0x00bf9e: ldstr '\t'
+  0x00bfae: ldstr '-\t'
+  0x00bfdd: ldstr '\t'
+  0x00bfed: ldstr '-\t'
+  0x00c032: ldstr '\t'
+  0x00c056: ldstr '\t'
+  0x00c06d: ldstr '-\t-\t'
+  0x00c09a: ldstr '1'
+  0x00c09f: ldstr '0'
+  0x00c0ae: ldstr '\t'
+  0x00c0c7: ldstr '1'
+  0x00c0cc: ldstr '0'
+  0x00c0db: ldstr '\t'
+  0x00c0f4: ldstr '1'
+  0x00c0f9: ldstr '0'
+  0x00c108: ldstr '\t'
+  0x00c121: ldstr '1'
+  0x00c126: ldstr '0'
+  0x00c135: ldstr '\t'
+  0x00c14a: ldstr '-\t-\t-\t-\t'
+  0x00c194: ldstr '\t'
+  0x00c1bd: ldstr '\t'
+  0x00c1d4: ldstr '-\t-\t'
+  0x00c1fe: ldstr '\t'
+  0x00c235: ldstr '\t'
+  0x00c26b: ldstr '\t'
+  0x00c2a1: ldstr '\t'
+  0x00c2cf: ldstr '\t'
+  0x00c2df: ldstr '-\t'
+  0x00c2fc: ldstr '1'
+  0x00c301: ldstr '0'
+  0x00c310: ldstr '\t'
+  0x00c36d: ldstr '/'
+  0x00c3a6: ldstr '\t'
+  0x00c3b6: ldstr '-\t'
+  0x00c3d7: ldstr '\t'
+  0x00c3ea: ldstr '-\t'
+  0x00c409: ldstr '2\t'
+  0x00c42b: ldstr '\t'
+  0x00c44e: ldstr '\t'
+  0x00c471: ldstr '\t'
+  0x00c494: ldstr '\t'
+  0x00c4b7: ldstr '\t'
+  0x00c4da: ldstr '\t'
+  0x00c4fd: ldstr '\t'
+  0x00c520: ldstr '\t'
+  0x00c543: ldstr '\t'
+  0x00c565: ldstr '\t'
+  0x00c587: ldstr '\t'
+  0x00c5a9: ldstr '\t'
+  0x00c5cb: ldstr '\t'
+  0x00c5ed: ldstr '\t'
+  0x00c632: ldstr '\t'
+  0x00c658: ldstr 'STY\t'
+  0x00c680: ldstr 'OFF\t'
+  0x00c6b7: ldstr '\t'
+  0x00c6c7: ldstr '-\t-\t'
+  0x00c711: ldstr '\t'
+  0x00c73a: ldstr '\t'
+  0x00c751: ldstr '-\t-\t'
+  0x00c7a9: ldstr '/'
+  0x00c7e2: ldstr '\t'
+  0x00c7f2: ldstr '-\t'
+  0x00c821: ldstr '\t'
+  0x00c831: ldstr '-\t'
+  0x00c860: ldstr '\t'
+  0x00c870: ldstr '-\t'
+  0x00c89d: ldstr '1'
+  0x00c8a2: ldstr '0'
+  0x00c8b1: ldstr '\t'
+  0x00c8ca: ldstr '1'
+  0x00c8cf: ldstr '0'
+  0x00c8de: ldstr '\t'
+  0x00c8f7: ldstr '1'
+  0x00c8fc: ldstr '0'
+  0x00c90b: ldstr '\t'
+  0x00c924: ldstr '1'
+  0x00c929: ldstr '0'
+  0x00c938: ldstr '\t'
+  0x00c94d: ldstr '-\t-\t-\t-\t'
+  0x00c997: ldstr '\t'
+  0x00c9c0: ldstr '\t'
+  0x00c9d7: ldstr '-\t-\t'
+  0x00ca2f: ldstr '/'
+  0x00ca68: ldstr '\t'
+  0x00ca78: ldstr '-\t'
+  0x00ca99: ldstr '\t'
+  0x00caa9: ldstr '-\t'
+  0x00cabd: ldstr '\t'
+  0x00cae0: ldstr '2'
+  0x00cc6b: ldstr '-'
+  0x00cca0: ldstr '-'
+  0x00ccd5: ldstr '-'
+  0x00cd0a: ldstr '-'
+  0x00cd96: ldstr '-'
+  0x00cdfe: ldstr '-'
+  0x00ce33: ldstr '-'
+  0x00cea7: ldstr '-'
+  0x00cf0f: ldstr '-'
+  0x00cf77: ldstr '-'
+  0x00cfcb: ldstr '-'
+  0x00cffd: ldstr '-'
+  0x00d02f: ldstr '-'
+  0x00d061: ldstr '-'
+  0x00d093: ldstr '-'
+  0x00d0c5: ldstr '-'
+  0x00d0f7: ldstr '-'
+  0x00d14e: ldstr '-'
+  0x00d1ce: ldstr '-'
+  0x00d201: ldstr '-'
+  0x00d235: ldstr '-'
+  0x00d269: ldstr '-'
+  0x00d29d: ldstr '-'
+  0x00d2d1: ldstr '-'
+  0x00d305: ldstr '-'
+  0x00d339: ldstr '-'
+  0x00d371: ldstr '-'
+  0x00d3c0: ldstr '-'
+  0x00d6c8: ldstr 'Label4'
+  0x00d741: ldstr 'Label2'
+  0x00d7b8: ldstr 'Label1'
+  0x00d800: ldstr 'Verdana'
+  0x00d856: ldstr 'Label3'
+  0x00d8e1: ldstr 'Drawbar'
+  0x00dd64: ldstr '8\r\n7\r\n6\r\n5\r\n4\r\n3\r\n2\r\n1'
+--- BLOCO 0x091A00..0x098000 ---
+  0x091a0b: ldstr 'Fill In 3U'
+  0x091a18: ldstr 'Fill In 3U'
+  0x091a31: ldstr 'Fill In 3D'
+  0x091a3e: ldstr 'Fill In 3D'
+  0x091a7c: ldstr 'Fill In'
+  0x091a99: ldstr 'Intro'
+  0x091de5: ldstr 'F0 26 7B 0A 7F '
+  0x091deb: ldstr 'F7'
+  0x091e00: ldstr 'F0 26 7B 0A 7F '
+  0x091e06: ldstr 'F7'
+  0x091e1b: ldstr 'F0 26 7B 0A 7F '
+  0x091e21: ldstr 'F7'
+  0x091e38: ldstr '20 '
+  0x091e3e: ldstr '40 '
+  0x091f22: ldstr 'Arabic'
+  0x091f55: ldstr 'Arabic'
+  0x092594: ldstr 'Auxer'
+  0x0925de: ldstr 'Auxer'
+  0x092628: ldstr 'Auxer'
+  0x092672: ldstr 'Auxer'
+  0x0926bc: ldstr 'Auxer'
+  0x092706: ldstr 'Auxer'
+  0x0927f7: ldstr 'Count In'
+  0x092827: ldstr 'Main'
+  0x09282c: ldstr 'Arrange'
+  0x09283e: ldstr 'RIFF'
+  0x092843: ldstr 'D'
+  0x092855: ldstr 'Fill In Break'
+  0x09285a: ldstr 'Break'
+  0x09286c: ldstr 'Fill In'
+  0x092871: ldstr 'Fill'
+  0x092883: ldstr 'Ending To End'
+  0x092888: ldstr 'To End'
+  0x09289a: ldstr 'MAJ'
+  0x0928a9: ldstr 'MIN'
+  0x0928b9: ldstr '7TH'
+  0x0928e3: ldstr ' MAJ'
+  0x0928eb: ldstr ' MIN'
+  0x0928f3: ldstr ' 7TH'
+  0x092907: ldstr 'Arrange A MAJ'
+  0x09293d: ldstr 'Arrange A MIN'
+  0x092973: ldstr 'Arrange A 7TH'
+  0x0929a9: ldstr 'Arrange B MAJ'
+  0x0929df: ldstr 'Arrange B MIN'
+  0x092a14: ldstr 'Arrange B 7TH'
+  0x092a49: ldstr 'Arrange C MAJ'
+  0x092a7e: ldstr 'Arrange C MIN'
+  0x092ab3: ldstr 'Arrange C 7TH'
+  0x092ae8: ldstr 'Arrange D MAJ'
+  0x092b4a: ldstr 'Arrange D MIN'
+  0x092bac: ldstr 'Arrange D 7TH'
+  0x092c0e: ldstr 'Fill 1 MAJ'
+  0x092c42: ldstr 'Fill 1 MIN'
+  0x092c76: ldstr 'Fill 1 7TH'
+  0x092caa: ldstr 'Fill 2 MAJ'
+  0x092cde: ldstr 'Fill 2 MIN'
+  0x092d11: ldstr 'Fill 2 7TH'
+  0x092d44: ldstr 'Fill 3 MAJ'
+  0x092d77: ldstr 'Fill 3 MIN'
+  0x092daa: ldstr 'Fill 3 7TH'
+  0x092ddd: ldstr 'Break MAJ'
+  0x092e10: ldstr 'Break MIN'
+  0x092e43: ldstr 'Break 7TH'
+  0x092e76: ldstr 'Intro 1 MAJ'
+  0x092eac: ldstr 'Intro 1 MIN'
+  0x092ee2: ldstr 'Intro 1 7TH'
+  0x092f18: ldstr 'Intro 2 MAJ'
+  0x092f4e: ldstr 'Intro 2 MIN'
+  0x092f83: ldstr 'Intro 2 7TH'
+  0x092fb8: ldstr 'Intro 3 MAJ'
+  0x092fed: ldstr 'Intro 3 MIN'
+  0x093022: ldstr 'Intro 3 7TH'
+  0x093057: ldstr 'Ending 1 MAJ'
+  0x09308d: ldstr 'Ending 1 MIN'
+  0x0930c3: ldstr 'Ending 1 7TH'
+  0x0930f9: ldstr 'Ending 2 MAJ'
+  0x093130: ldstr 'Ending 2 MIN'
+  0x093166: ldstr 'Ending 2 7TH'
+  0x09319c: ldstr 'Ending 3 MAJ'
+  0x0931d2: ldstr 'Ending 3 MIN'
+  0x093208: ldstr 'Ending 3 7TH'
+  0x09323e: ldstr 'To End MAJ'
+  0x09326e: ldstr 'To End MIN'
+  0x09329e: ldstr 'To End 7TH'
+  0x093367: ldstr 'Count In'
+  0x093397: ldstr 'Main'
+  0x09339c: ldstr 'Arrange'
+  0x0933ae: ldstr 'RIFF'
+  0x0933b3: ldstr 'D'
+  0x0933c5: ldstr 'Fill In Break'
+  0x0933ca: ldstr 'Break'
+  0x0933dc: ldstr 'Fill In'
+  0x0933e1: ldstr 'Fill'
+  0x0933f3: ldstr 'Ending To End'
+  0x0933f8: ldstr 'To End'
+  0x09340a: ldstr 'MAJ'
+  0x093419: ldstr 'MIN'
+  0x093429: ldstr '7TH'
+  0x093453: ldstr ' MAJ'
+  0x09345b: ldstr ' MIN'
+  0x093463: ldstr ' 7TH'
+  0x093477: ldstr 'Arrange A MAJ'
+  0x09349c: ldstr 'Arrange A MIN'
+  0x0934c1: ldstr 'Arrange A 7TH'
+  0x0934e6: ldstr 'Arrange B MAJ'
+  0x09350b: ldstr 'Arrange B MIN'
+  0x09352f: ldstr 'Arrange B 7TH'
+  0x093553: ldstr 'Arrange C MAJ'
+  0x093577: ldstr 'Arrange C MIN'
+  0x09359b: ldstr 'Arrange C 7TH'
+  0x0935bf: ldstr 'Arrange D MAJ'
+  0x0935e3: ldstr 'Arrange D MIN'
+  0x093607: ldstr 'Arrange D 7TH'
+  0x09362b: ldstr 'Fill 1 MAJ'
+  0x09364e: ldstr 'Fill 1 MIN'
+  0x093671: ldstr 'Fill 1 7TH'
+  0x093694: ldstr 'Fill 2 MAJ'
+  0x0936b7: ldstr 'Fill 2 MIN'
+  0x0936d9: ldstr 'Fill 2 7TH'
+  0x0936fb: ldstr 'Fill 3 MAJ'
+  0x09371d: ldstr 'Fill 3 MIN'
+  0x09373f: ldstr 'Fill 3 7TH'
+  0x093761: ldstr 'Break MAJ'
+  0x093783: ldstr 'Break MIN'
+  0x0937a5: ldstr 'Break 7TH'
+  0x0937c7: ldstr 'Intro 1 MAJ'
+  0x0937ec: ldstr 'Intro 1 MIN'
+  0x093811: ldstr 'Intro 1 7TH'
+  0x093836: ldstr 'Intro 2 MAJ'
+  0x09385b: ldstr 'Intro 2 MIN'
+  0x09387f: ldstr 'Intro 2 7TH'
+  0x0938a3: ldstr 'Intro 3 MAJ'
+  0x0938c7: ldstr 'Intro 3 MIN'
+  0x0938eb: ldstr 'Intro 3 7TH'
+  0x09390f: ldstr 'Ending 1 MAJ'
+  0x093934: ldstr 'Ending 1 MIN'
+  0x093959: ldstr 'Ending 1 7TH'
+  0x09397e: ldstr 'Ending 2 MAJ'
+  0x0939a4: ldstr 'Ending 2 MIN'
+  0x0939c9: ldstr 'Ending 2 7TH'
+  0x0939ee: ldstr 'Ending 3 MAJ'
+  0x093a13: ldstr 'Ending 3 MIN'
+  0x093a35: ldstr 'Ending 3 7TH'
+  0x093a57: ldstr 'To End MAJ'
+  0x093a76: ldstr 'To End MIN'
+  0x093a95: ldstr 'To End 7TH'
+  0x093b25: ldstr 'Count In'
+  0x093c21: ldstr 'Main'
+  0x093c26: ldstr 'Arrange'
+  0x093c38: ldstr 'RIFF'
+  0x093c3d: ldstr 'D'
+  0x093c4f: ldstr 'Fill In Break'
+  0x093c54: ldstr 'Break'
+  0x093c66: ldstr 'Fill In'
+  0x093c6b: ldstr 'Fill'
+  0x093c7d: ldstr 'Ending To End'
+  0x093c82: ldstr 'To End'
+  0x093c98: ldstr 'Arrange A'
+  0x093cb0: ldstr 'Arrange B'
+  0x093cc8: ldstr 'Arrange C'
+  0x093ce0: ldstr 'Arrange D'
+  0x093cf5: ldstr 'Intro 1'
+  0x093d0a: ldstr 'Intro 2'
+  0x093d1f: ldstr 'Intro 3'
+  0x093d34: ldstr 'Ending 1'
+  0x093d49: ldstr 'Ending 2'
+  0x093d5f: ldstr 'Ending 3'
+  0x093dd4: ldstr '00:05'
+  0x093e4a: ldstr 'StartUp'
+  0x093e53: ldstr 'ImageScreenLeft'
+  0x093eeb: ldstr '00:04'
+  0x094079: ldstr '00:03'
+  0x0940cd: ldstr '00:02'
+  0x094118: ldstr '00:01'
+  0x094168: ldstr '/'
+  0x094194: ldstr 'StartUp'
+  0x09419d: ldstr 'DefaultFavBar'
+  0x094203: ldstr '/'
+  0x09422f: ldstr 'StartUp'
+  0x094238: ldstr 'DefaultFavBarL'
+  0x09428a: ldstr 'temp.rtf'
+  0x0942ae: ldstr 'temp.rtf'
+  0x0942c6: ldstr '00:00'
+  0x0944b7: ldstr 'StartUp'
+  0x0944bf: ldstr 'DefaultRightSoundIDGroup'
+  0x094555: ldstr ' 1 - '
+  0x09456a: ldstr ' midi messages not processed'
+  0x0945ba: ldstr ' 2 - '
+  0x0945cf: ldstr ' midi messages not processed'
+  0x09461f: ldstr ' 3 - '
+  0x094634: ldstr ' midi messages not processed'
+  0x094693: ldstr 'RESTART'
+  0x0946a7: ldstr 'Fill In'
+  0x0946b8: ldstr 'Main'
+  0x0946f1: ldstr 'Count In'
+  0x094dc3: ldstr 'Main A'
+  0x094dda: ldstr 'Main B'
+  0x094df1: ldstr 'Main C'
+  0x094e08: ldstr 'Main D'
+  0x094e1c: ldstr 'Main RIFF'
+  0x09542f: ldstr 'Main A'
+  0x095446: ldstr 'Main B'
+  0x09545d: ldstr 'Main C'
+  0x095474: ldstr 'Main D'
+  0x095488: ldstr 'Main RIFF'
+  0x0972f7: ldstr 'OFF'
+  0x09730a: ldstr 'LESLIE SLW'
+  0x09731d: ldstr 'DISTO'
+  0x097330: ldstr 'CHORUS'
+  0x097343: ldstr 'DELAY'
+  0x097356: ldstr 'LESLIE FST'
+  0x097412: ldstr 'LESLIE FT'
+  0x097426: ldstr 'LESLIE FST'
+  0x097439: ldstr 'LESLIE SL'
+  0x09744d: ldstr 'LESLIE SLW'
+  0x097460: ldstr '---'
+  0x097474: ldstr 'OFF'
+  0x0979ce: ldstr 'parent'
+  0x0979e2: ldstr 'Controls'
+  0x0979f4: ldstr 'parent'
+  0x097a0c: ldstr 'Controls'
+  0x097a28: ldstr 'IndexOf'
+  0x097a97: ldstr 'parent'
+  0x097aa6: ldstr 'Controls'
+  0x097ab7: ldstr 'IndexOf'
+  0x097af8: ldstr 'Button1'
+  0x097b0d: ldstr 'Button13'
+  0x097b2a: ldstr 'Button22'
+  0x097e33: ldstr 'FADE IN'
+  0x097e67: ldstr 'FADE OUT'
+  0x097ee1: ldstr 'FADE IN'
+  0x097ef5: ldstr 'FADE OUT'
+  0x097f0e: ldstr 'FADE IN'
+  0x097f7c: ldstr 'FADE OUT'
+  0x097faf: ldstr 'FADE IN'
+```
+
+## 5. Classificador de Familia de Acorde `0x04000665` (`0=MAJ`, `1=MIN`, `2=7TH`) e Chaveamento em Tempo Real
+```
+--- 0x078980..0x078A80 ---
+  0x078980: ldloc.0
+  0x078982: ldarg.2
+  0x078983: ldarg.0
+  0x078984: ldc.i4.0
+  0x078986: stfld 0x0400068e
+  0x07898b: ldarg.0
+  0x07898c: callvirt 0x06000d09
+  0x078991: ldarg.0
+  0x078992: ldc.i4.0
+  0x078993: stfld 0x04000696
+  0x078998: ldarg.0
+  0x078999: ldc.i4.m1
+  0x07899a: stfld 0x04000697
+  0x07899f: ldarg.0
+  0x0789a0: ldc.i4.s 56
+  0x0789a2: ldc.i4.0
+  0x0789a3: ldc.i4.0
+  0x0789a8: stloc.0
+  0x0789a9: callvirt 0x06000c13
+  0x0789ae: ldarg.0
+  0x0789af: callvirt 0x06000d07
+  0x0789b4: ldarg.0
+  0x0789b9: stloc.0
+  0x0789ba: stfld 0x04000691
+  0x0789bf: ldarg.0
+  0x0789c0: ldfld 0x04000694
+  0x0789c5: ldstr 'Main'
+  0x0789ca: ldc.i4.0
+  0x0789cb: call 0x0a0000c4
+  0x0789d0: ldc.i4.0
+  0x0789d1: bne.un.s -> 0x078a03
+  0x0789d3: ldarg.0
+  0x0789d4: ldarg.0
+  0x0789d5: ldfld 0x04000693
+  0x0789de: stloc.0
+  0x0789df: ldc.i4.0
+  0x0789e0: call 0x0a00005f
+  0x0789e5: ldc.i4.0
+  0x0789e8: ldarg.0
+  0x0789e9: ldfld 0x04000695
+  0x0789ee: ldarg.0
+  0x0789ef: ldfld 0x04000693
+  0x0789f4: call 0x0a0000b9
+  0x0789f9: call 0x0a000132
+  0x0789fe: stfld 0x04000694
+  0x078a03: ldarg.0
+  0x078a08: stloc.0
+  0x078a09: stfld 0x04000693
+  0x078a0e: ldarg.0
+  0x078a0f: ldc.i4.m1
+  0x078a10: stfld currentChordRoot
+  0x078a15: ldarg.0
+  0x078a16: ldc.i4.m1
+  0x078a17: stfld currentChordType
+  0x078a1c: ldarg.0
+  0x078a1d: ldc.i4.0
+  0x078a1e: stfld chordFamily_MAJ0_MIN1_7TH2
+  0x078a23: ldarg.0
+  0x078a24: ldc.i4.s 9
+  0x078a26: ldc.i4.0
+  0x078a27: ldc.i4.0
+  0x078a2c: stloc.0
+  0x078a2d: callvirt 0x06000c13
+  0x078a32: ldarg.0
+  0x078a33: ldc.i4.s 10
+  0x078a35: ldc.i4.0
+  0x078a36: ldc.i4.0
+  0x078a3b: stloc.0
+  0x078a3c: callvirt 0x06000c13
+  0x078a41: ldarg.0
+  0x078a42: ldc.i4.s 11
+  0x078a44: ldc.i4.0
+  0x078a45: ldc.i4.0
+  0x078a4a: stloc.0
+  0x078a4b: callvirt 0x06000c13
+  0x078a50: ldarg.0
+  0x078a51: ldfld 0x040006d5
+  0x078a56: ldc.i4.1
+  0x078a57: bne.un -> 0x078e58
+  0x078a5c: ldarg.0
+  0x078a5d: ldc.i4.0
+  0x078a5e: stfld 0x0400069e
+  0x078a63: ldarg.0
+  0x078a64: ldc.i4.0
+  0x078a65: stfld 0x0400069f
+  0x078a6a: ldarg.0
+  0x078a6b: ldc.i4.0
+  0x078a6c: stfld 0x040006a0
+  0x078a71: ldarg.0
+  0x078a72: ldfld styleEngineType
+  0x078a77: ldc.i4.1
+  0x078a78: bne.un.s -> 0x078a83
+  0x078a7a: ldarg.0
+  0x078a7b: callvirt 0x06000c09
+--- 0x086200..0x086460 ---
+  0x086200: stloc.0
+  0x086202: stloc.0
+  0x086204: stloc.0
+  0x086205: call 0x0a000124
+  0x08620a: ldc.i4.0
+  0x08620c: stloc.1
+  0x08620e: stloc.0
+  0x086210: stloc.1
+  0x086211: call 0x0a000125
+  0x086216: ldarg.0
+  0x086217: ldfld 0x040006dc
+  0x08621d: ldloc.1
+  0x08621e: callvirt 0x0a00037c
+  0x086224: stloc.2
+  0x086226: stloc.1
+  0x086227: brfalse.s -> 0x086230
+  0x08622a: stloc.0
+  0x08622b: call 0x0a000128
+  0x086231: ldc.i4.0
+  0x086232: ldarg.0
+  0x086233: ldfld 0x040006dc
+  0x086238: callvirt 0x0a00037d
+  0x08623d: ldc.i4.1
+  0x086240: ldloc.0
+  0x086242: ldloc.1
+  0x086243: br.s -> 0x0861eb
+  0x086247: ldfld 0x040003a5
+  0x08624c: ldarg.0
+  0x08624d: ldfld chordFamily_MAJ0_MIN1_7TH2
+  0x086252: bne.un -> 0x08635f
+  0x086258: stloc.2
+  0x08625a: ldc.i4.m1
+  0x08625b: ldarg.2
+  0x08625e: ldarg.0
+  0x086260: stloc.2
+  0x086261: ldc.i4 200
+  0x086266: stfld 0x04000700
+  0x08626c: stloc.2
+  0x08626f: ldfld 0x040003a0
+  0x086274: stfld 0x04000701
+  0x08627a: stloc.2
+  0x08627d: ldfld 0x040003a5
+  0x086283: stfld 0x04000703
+  0x086288: ldarg.0
+  0x086289: ldfld 0x040006dc
+  0x08628e: callvirt 0x0a000356
+  0x086294: stloc.3
+  0x086296: stloc.3
+  0x086297: call 0x0a000124
+  0x08629c: ldc.i4.0
+  0x0862a0: stloc.3
+  0x0862a3: call 0x0a000125
+  0x0862a8: ldarg.0
+  0x0862a9: ldfld 0x040006dc
+  0x0862af: stloc.2
+  0x0862b0: callvirt 0x0a00037e
+  0x0862bc: brfalse.s -> 0x0862c5
+  0x0862bf: stloc.3
+  0x0862c0: call 0x0a000128
+  0x0862c8: ldfld 0x0400039f
+  0x0862cd: ldc.i4.s 9
+  0x0862cf: bne.un -> 0x08635f
+  0x0862d6: ldfld 0x040003a5
+  0x0862db: ldarg.0
+  0x0862dc: ldfld chordFamily_MAJ0_MIN1_7TH2
+  0x0862e1: bne.un.s -> 0x08635f
+  0x0862e6: ldc.i4.m1
+  0x0862e7: ldarg.2
+  0x0862ea: ldarg.0
+  0x0862ef: ldfld 0x040003a1
+  0x0862f4: stfld 0x04000700
+  0x0862fd: ldfld 0x040003a0
+  0x086302: stfld 0x04000701
+  0x08630b: ldfld 0x040003a5
+  0x086311: stfld 0x04000703
+  0x08631a: ldfld 0x040003a2
+  0x08631f: stfld 0x04000702
+  0x086324: ldarg.0
+  0x086325: ldfld 0x040006dc
+  0x08632a: callvirt 0x0a000356
+  0x086333: call 0x0a000124
+  0x086338: ldc.i4.0
+  0x08633f: call 0x0a000125
+  0x086344: ldarg.0
+  0x086345: ldfld 0x040006dc
+  0x08634c: callvirt 0x0a00037e
+  0x086352: stloc.2
+  0x086355: brfalse.s -> 0x08635e
+  0x086359: call 0x0a000128
+  0x086361: ldfld 0x0400039f
+  0x086366: ldc.i4.8
+  0x086367: bne.un -> 0x08640e
+  0x08636c: br -> 0x0863fa
+  0x086371: ldarg.0
+  0x086372: ldfld 0x040006dc
+  0x086379: callvirt 0x0a00037b
+  0x08637f: ldloc.3
+  0x086381: ldloc.3
+  0x086382: ldfld 0x04000701
+  0x086389: ldfld 0x040003a0
+  0x08638e: bne.un.s -> 0x0863b1
+  0x086390: ldarg.0
+  0x086391: ldfld 0x040006dc
+  0x086398: callvirt 0x0a00037b
+  0x08639e: ldloc.2
+  0x0863a0: ldloc.2
+  0x0863a1: ldfld 0x04000700
+  0x0863a8: ldfld 0x040003a1
+  0x0863ad: bne.un.s -> 0x0863b1
+  0x0863af: br.s -> 0x0863bf
+  0x0863b3: ldc.i4.1
+  0x0863bb: ble.s -> 0x086371
+  0x0863bd: br.s -> 0x08640e
+  0x0863bf: ldarg.0
+  0x0863c0: ldfld 0x040006dc
+  0x0863c5: callvirt 0x0a000356
+  0x0863ce: call 0x0a000124
+  0x0863d3: ldc.i4.0
+  0x0863d5: ldc.i4.m1
+  0x0863d9: ldc.i4.m1
+  0x0863da: call 0x0a000125
+  0x0863df: ldarg.0
+  0x0863e0: ldfld 0x040006dc
+  0x0863e7: callvirt 0x0a00037c
+  0x0863ed: stloc.2
+  0x0863ef: ldc.i4.m1
+  0x0863f0: brfalse.s -> 0x0863f9
+  0x0863f4: call 0x0a000128
+  0x0863fa: ldc.i4.0
+  0x0863fb: ldarg.0
+  0x0863fc: ldfld 0x040006dc
+  0x086401: callvirt 0x0a00037d
+  0x086406: ldc.i4.1
+  0x08640c: br.s -> 0x0863b7
+  0x086410: ldfld 0x040003a5
+  0x086415: ldarg.0
+  0x086416: ldfld chordFamily_MAJ0_MIN1_7TH2
+  0x08641b: bne.un -> 0x0867e7
+  0x086420: ldarg.0
+  0x086421: ldc.i4.4
+  0x086424: ldfld 0x040003a0
+  0x086429: callvirt 0x06000c0b
+  0x08642f: ldc.i4.0
+  0x086432: ldfld 0x0400039f
+  0x086437: ldc.i4 143
+  0x08643c: bne.un.s -> 0x086474
+  0x08643e: ldarg.0
+  0x08643f: ldfld 0x040005e0
+  0x086444: ldarg.0
+  0x086446: ldc.i4.0
+  0x086447: callvirt 0x06000cf3
+  0x08644d: brfalse.s -> 0x086474
+  0x08644f: ldarg.0
+  0x086450: ldfld 0x040005e0
+  0x086455: ldarg.0
+  0x086457: ldc.i4.0
+  0x086458: callvirt 0x06000cf3
+  0x08645d: ldc.i4.0
+  0x08645f: ldarg.0
+--- 0x08A440..0x08A560 ---
+  0x08a47c: br -> 0x08a560
+  0x08a481: ldarg.0
+  0x08a482: ldc.i4.1
+  0x08a483: stfld chordFamily_MAJ0_MIN1_7TH2
+  0x08a488: ldarg.0
+  0x08a490: ldloc.2
+  0x08a491: bne.un -> 0x6cc1f98
+  0x08a497: ldarg.2
+  0x08a4a0: ldloc.2
+  0x08a4a3: call 0x0a00032a
+  0x08a4b1: blt -> 0x2bff0f
+  0x08a4bc: bne.un -> 0x71cd19
+  0x08a4c2: stloc.0
+  0x08a4c4: stfld 0x040006c3
+  0x08a4c9: br -> 0x08a560
+  0x08a4ce: ldarg.0
+  0x08a4cf: ldc.i4.2
+  0x08a4d0: stfld chordFamily_MAJ0_MIN1_7TH2
+  0x08a4d5: ldarg.0
+  0x08a4dd: ldloc.2
+  0x08a4de: bne.un -> 0x6cc1fe5
+  0x08a4e4: ldarg.2
+  0x08a4ed: ldloc.2
+  0x08a4f0: call 0x0a00032a
+  0x08a4fe: blt -> 0x2bff5c
+  0x08a509: blt -> 0x71cd66
+  0x08a50f: stloc.0
+  0x08a511: stfld 0x040006c3
+  0x08a516: br.s -> 0x08a560
+  0x08a518: ldarg.0
+  0x08a519: ldc.i4.0
+  0x08a51a: stfld chordFamily_MAJ0_MIN1_7TH2
+  0x08a51f: ldarg.0
+  0x08a527: ldloc.2
+  0x08a528: bne.un -> 0x6cc202f
+  0x08a52e: ldarg.2
+  0x08a537: ldloc.2
+  0x08a53a: call 0x0a00032a
+  0x08a548: blt -> 0x2bffa6
+  0x08a552: ldloc.2
+  0x08a553: bne.un -> 0x71cdb0
+  0x08a559: stloc.0
+  0x08a55b: stfld 0x040006c3
+```

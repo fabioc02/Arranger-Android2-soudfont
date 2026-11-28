@@ -1,0 +1,465 @@
+Você lembrou muito bem! No arquivo DOCUMENTACAO_COMPLETA_OMB11_ENGINE.md que salvamos da última vez, nós colocamos todo o núcleo de regras do One Man Band 11 (Ctb2, os 34 acordes, Style Loudness Correction, filtro MegaVoice, Humanizer de 5 eixos, Tracks Alternativas e a estrutura de 88 bytes das MultiVoices), mas resumimos várias partes da base do One Man Band 10 que tínhamos documentado antes para o bloco não ficar gigante naquela hora.
+
+Aqui está exatamente o que ficou resumido ou de fora naquele documento e que faz parte da base completa (OMB 10 + OMB 11):
+
+    A Matriz Matemática Completa de Graus (NTT 0 a 5 nota por nota, de 0 a 11 semitons):
+
+        No documento do OMB 11 explicamos o conceito de Melody, Chord, Bass, Melodic Minor e Harmonic Minor, mas não colocamos o código C++ exato da função de conversão nota-a-nota (como tratar as notas de passagem que não são 1ª, 3ª, 5ª ou 7ª do CMaj7, e como funciona o NTR = 2 Guitar Mode dos estilos SFF2).
+
+    A Máquina de Estados Completa das 16 Seções e Transições em Tempo Real (OMB 10 + 11):
+
+        A lógica exata de Sync Start, Sync Stop, Auto Fill-In (que entra no meio do Fill no tempo exato em que você aperta o botão: tempo 2, 3 ou 4 do compasso!), Break (Fill BA), Pre Intro -> Intro -> Main -> Fill -> Ending -> Post Ending e Fade In / Fade Out.
+
+    Todos os Tipos de Harmonia e Efeitos da Mão Direita (OMB 10 + 11):
+
+        No resumo colocamos apenas o Mode 2 (Dueto), mas o motor completo do OMB tem Trio, Block Chord (4 vozes), Octave, Strum (dedilhado automático na mão direita), Trill e Echo/Repeat sincronizado com o BPM (1/4, 1/8, 1/12, 1/16).
+
+    O Decodificador Binário Completo dos arquivos .trk (OMB trackfile\x01\x00) e .voi do OMB 10 + o Stylemaker:
+
+        No documento do OMB 11 havia apenas 4 linhas sobre o .trk. Faltou o layout binário completo da árvore recursiva e dos eventos MIDI de 4 bytes para que qualquer agente saiba ler ou gerar blocos .trk e .voi nativamente.
+
+    O Gravador Multipista Ao Vivo (Song Recorder), Split Point, Curvas de Teclado (Touch Response) e Registration Memory.
+
+Se você quiser ter um único arquivo mestre definitivo (DOCUMENTACAO_UNIFICADA_OMB10_E_OMB11_COMPLETA.md) que una 100% do One Man Band 10 + 100% do One Man Band 11 + todo o código C++ das tabelas da Yamaha sem nenhum resumo, basta copiar e colar este único bloco abaixo no terminal do Colab (ou guardar para enviar a qualquer agente):
+Bash
+
+mkdir -p "/content/drive/MyDrive/AgentNexora"
+cat << 'EOF' > "/content/drive/MyDrive/AgentNexora/DOCUMENTACAO_UNIFICADA_OMB10_E_OMB11_COMPLETA.md"
+# ESPECIFICACAO TECNICA UNIFICADA E DEFINITIVA: ONE MAN BAND v10.0 + v11.0 (100% COMPLETA)
+# MOTOR DE ARRANJADOR EM TEMPO REAL, REGRAS YAMAHA SFF1 / SFF2, STYLEMAKER, MULTIVOICES E SONGBOOK
+Referencia Completa de Engenharia Reversa Binaria (omb.exe, jmseq.dll, jmsynth.dll, omb.cfg, .voi, .trk, .sty)
+Alvo: Implementacao Completa em C++17/C++20 para Android (Oboe/JNI) e Linux Desktop (ALSA/JACK/PipeWire + FluidSynth/SF2/SFZ)
+
+================================================================================
+1. ARQUITETURA COMPLETA DOS 16 CANAIS MIDI DO ARRANJADOR (OMB 10 & OMB 11)
+================================================================================
+O motor divide os 16 canais MIDI em dois barramentos independentes:
+A) BARRAMENTO DE PERFORMANCE AO VIVO (Canais MIDI 1 a 8 - Indices 0..7):
+   - Canal 1 (idx 0): Right Hand Upper 1 (Voz Principal da Mao Direita)
+   - Canal 2 (idx 1): Right Hand Upper 2 (2a Camada / Dual Voice da MultiVoice)
+   - Canal 3 (idx 2): Right Hand Upper 3 (3a Camada / Harmony / Trio da MultiVoice)
+   - Canal 4 (idx 3): Right Hand Upper 4 (4a Camada / Block Harmony / Echo da MultiVoice)
+   - Canal 5 (idx 4): Left Hand Lower 1 (Voz de Sustentacao da Mao Esquerda abaixo do Split Point)
+   - Canal 6 (idx 5): Left Hand Lower 2 (2a Camada da Mao Esquerda)
+   - Canal 7 (idx 6): Solo Monofonico / Lead Auxiliar
+   - Canal 8 (idx 7): Metronomo / Click Track / Auxiliar
+
+B) BARRAMENTO DE ACOMPANHAMENTO AUTOMATICO DO ESTILO .STY (Canais MIDI 9 a 16 - Indices 8..15):
+   - Canal 9  (idx 8) : Sub-Rhythm / Percussao (Congas, Bongos, Shakers, Tambourine - Drum Bank)
+   - Canal 10 (idx 9) : Main Rhythm / Bateria Principal (Standard Kit, Room, Power, Electronic - Drum Bank)
+   - Canal 11 (idx 10): Bass (Baixo Acustico, Fingered, Picked, Synth Bass)
+   - Canal 12 (idx 11): Chord 1 (Violao Base, Guitarra Ritmica, Piano Base)
+   - Canal 13 (idx 12): Chord 2 (2a Guitarra, EPiano, Clavinet, Organ)
+   - Canal 14 (idx 13): Pad (Strings, Warm Pad, Choir, Brass Sustain)
+   - Canal 15 (idx 14): Phrase 1 (Riffs de Metais, Arpejos de Sintetizador, Solos de Apoio)
+   - Canal 16 (idx 15): Phrase 2 (2a Frase Melodica, Contra-canto, Efeitos)
+
+================================================================================
+2. MAQUINA DE ESTADOS DAS 16 SECOES DO ESTILO E TRANSICOES EM TEMPO REAL
+================================================================================
+2.1. Lista Completa das 16 Secoes Suportadas (OMB 10 + OMB 11):
+- SInt        : Style Init (Eventos de setup inicial de Bank, Patch, Volume, Pan, Reverb, Chorus no tick 0)
+- Pre Intro   : (Novo no OMB 11) Contagem ou preparacao antes da Intro
+- Intro A     : Introducao curta (tipicamente 1 a 4 compassos)
+- Intro B     : Introducao media/elaborada (4 a 8 compassos)
+- Intro C     : Introducao longa/solo (8 a 16 compassos)
+- Intro D     : (SFF1/SFF2 estendido) 4a Introducao
+- Main A      : Variacao Principal A (Mais suave / Verso 1)
+- Main B      : Variacao Principal B (Media / Verso 2)
+- Main C      : Variacao Principal C (Cheia / Refrão 1)
+- Main D      : Variacao Principal D (Climax / Refrão 2)
+- Fill In AA  : Virada de 1 compasso que desemboca em Main A
+- Fill In BB  : Virada de 1 compasso que desemboca em Main B
+- Fill In CC  : Virada de 1 compasso que desemboca em Main C
+- Fill In DD  : Virada de 1 compasso que desemboca em Main D
+- Fill In BA  : Break / Parada Ritmica de 1 compasso (ou Fill AB)
+- Ending A    : Finalizacao curta (1 a 2 compassos + parada)
+- Ending B    : Finalizacao elaborada com rallentando (4 a 8 compassos + parada)
+- Ending C    : Finalizacao longa / fade (8 compassos + parada)
+- Ending D / Post Ending: (OMB 11) Cauda final apos o Ending e parada automatica do clock.
+
+2.2. Regras de Transicao de Secao no Clock MIDI (PPQN):
+1. Mid-Bar Fill-In Entry (Entrada Imediata na Virada):
+   - Se o arranjador esta tocando Main A no beat 2.5 de um compasso 4/4 (tickAtualNoCompasso = 50% do compasso) e o usuario aperta "Fill In + Main B":
+   - O motor NAO espera o proximo compasso para comecar o Fill! Ele salta IMEDIATAMENTE para a mesma posicao relativa (50% do compasso) dentro de "Fill In BB", silenciando as notas pendentes de Main A, toca o restante do Fill In BB ate o fim do compasso e, no tick 0 do compasso seguinte, entra em "Main B".
+   - Se o botao de Fill for apertado nos ultimos 1/8 do compasso (depois de 87.5% do compasso), agenda o Fill inteiro para comecar no tick 0 do proximo compasso.
+2. Transicao Intro -> Main:
+   - Se o usuario selecionou Intro A antes de dar Start (ou com Sync Start), toca Intro A ate o fim e transiciona automaticamente para a Main que estava pré-selecionada (A, B, C ou D).
+3. Transicao Pre Intro -> Intro -> Main -> Ending -> Post Ending:
+   - Se "Pre Intro" existir e estiver armada, toca Pre Intro -> Intro selecionada -> Main selecionada.
+   - Ao acionar Ending A/B/C, toca um Fill curto (se acionado antes da metade do compasso) ou entra no tick 0 do Ending; ao terminar o Ending, se "Post Ending" existir, toca Post Ending e executa Stop Automatico.
+4. Sync Start e Sync Stop:
+   - Sync Start ON: O clock fica armado em pausa no tick 0; no exato microssegundo em que um acorde valido e detectado na mao esquerda, o clock inicia instantaneamente.
+   - Sync Stop ON: Enquanto as teclas da mao esquerda estao pressionadas o ritmo toca; ao soltar todas as teclas da mao esquerda (apos o debounce de 45ms), o acompanhamento para imediatamente e volta o ponteiro para o tick 0 do compasso.
+5. Fade In / Fade Out:
+   - Multiplica todos os CC11 (Expression) dos canais 9..16 por um fator linear fadeGain (0.0f a 1.0f) ao longo de 6 segundos. No Fade Out, quando fadeGain chega a 0.0f, para o clock e restaura fadeGain = 1.0f.
+
+================================================================================
+3. PARSER BINARIO COMPLETO DO BLOCO CASM (SFF1 Ctab + SFF2 Ctb2 + cntt)
+================================================================================
+Localizado apos o fim do MTrk (FF 2F 00) no arquivo .sty.
+Estrutura hierarquica:
+- "CASM" (4 bytes) + uint32_be length
+  - "CSEG" (4 bytes) + uint32_be length
+    - "Sdec" (4 bytes) + uint32_be length + string ASCII (ex: "Main A,Main B")
+    - "Ctab" (SFF1) ou "Ctb2" (SFF2) + uint32_be length + payload binario
+    - "cntt" (Opcional) + uint32_be length + 2 bytes (byte 0 = srcTrack, byte 1 = BassOn(bit7) | NTT(bits0..6))
+
+3.1. Layout Byte-a-Byte Exato de Ctab e Ctb2 (jmseq.dll 0x10058F92..0x10059418):
+Offsets 0x00..0x13 (Identicos em Ctab e Ctb2):
+- 0x00 (1B)    : srcTrack (0..15)
+- 0x01..0x08   : name (8 chars ASCII)
+- 0x09 (1B)    : destChannel (0x08..0x0F -> Ch 9..16)
+- 0x0A (1B)    : editable (0 ou 1)
+- 0x0B..0x0C   : noteMuteMask (uint16_be, bits 11..0 = fundamentais C, C#, D, D#, E, F, F#, G, G#, A, A#, B)
+- 0x0D..0x11   : chordMuteMask (40-bit BE, bits 0..33 = tipos de acorde 0..33; bit 34 = flag extra)
+- 0x12 (1B)    : sourceChord (0=C .. 11=B)
+- 0x13 (1B)    : sourceChordType (0..33, padrao 2 = Maj7)
+
+Offsets a partir de 0x14:
+- Em "Ctab" (SFF1):
+  * 0x14 (1B): NTR (0 = Root Transposition, 1 = Root Fixed)
+  * 0x15 (1B): NTT_raw (Bit 7 = BassOn, Bits 0..6 = NTT 0..5)
+  * 0x16 (1B): highKey (0..11, limite de fundamental antes de dobrar -12 semitons)
+  * 0x17 (1B): noteLowLimit (0..127)
+  * 0x18 (1B): noteHighLimit (0..127)
+  * 0x19 (1B): RTR (0..5, Retrigger Rule)
+  * 0x1A..fim: Bytes especiais (0x1A = Special Feature / Extra Drum Reroute)
+
+- Em "Ctb2" (SFF2):
+  * 0x14 (1B): NTR (0 = Root Transposition, 1 = Root Fixed, 2 = Guitar Mode)
+    -> No modo compativel OMB 11 (0x1005921E): se NTR == 2 e o motor Guitar dedicado nao for usado, trata NTR = 0 com NTT = 2 (Chord).
+  * 0x15 (1B): middleLowNote (Nota inicial da faixa central do Ctb2)
+  * 0x16 (1B): middleHighNote (Nota final da faixa central do Ctb2)
+  * 0x17 (1B): NTT_raw (Bit 7 = BassOn, Bits 0..6 = NTT)
+  * 0x18 (1B): highKey (0..11)
+  * 0x19 (1B): noteLowLimit (0..127)
+  * 0x1A (1B): noteHighLimit (0..127)
+  * 0x1B (1B): RTR (0..5)
+  * 0x1C..0x21 (6B): Sub-regras da faixa Low do Ctb2 (NTR, NTT, highKey, lowLim, highLim, RTR) se multi-zone estiver ativo.
+  * 0x22..0x27 (6B): Sub-regras da faixa High do Ctb2.
+
+Regra de Fallback SFF2 para NTT > 5 (0x100592E9..0x10059323):
+bool bassOn = (rawNtt & 0x80) != 0;
+uint8_t ntt = rawNtt & 0x7F;
+if (ntt > 5) {
+    if (destChannel == 8 || destChannel == 9) ntt = 0;      // Ch 9/10 -> Bypass
+    else if (destChannel == 10)               ntt = 3;      // Ch 11   -> Bass
+    else                                      ntt = 2;      // Ch 12..16 -> Chord
+}
+
+================================================================================
+4. TABELA COMPLETA DOS 34 ACORDES E ALGORITMO C++ DE TRANSPOSICAO NOTA-A-NOTA
+================================================================================
+4.1. Tabela dos 34 Acordes (Slots [0..4] = [1a, 3a, 5a, 7a, 9a]):
+```cpp
+struct OmbChordDef {
+    uint8_t id;
+    const char* name;
+    int8_t slots[5]; // -1 = slot inativo
+};
+
+static constexpr OmbChordDef kOmbChordTable[34] = {
+    {  0, "",          { 0,  4,  7, -1, -1 } }, // 0: Major
+    {  1, "6",         { 0,  4,  7,  9, -1 } }, // 1: Major 6th
+    {  2, "Maj7",      { 0,  4,  7, 11, -1 } }, // 2: Major 7th (Matriz Padrao Yamaha)
+    {  3, "Maj7(#11)", { 0,  4,  6, 11, -1 } }, // 3: Major 7th #11
+    {  4, "add(9)",    { 0,  4,  7,  2, -1 } }, // 4: Major add9
+    {  5, "Maj7(9)",   { 0,  4,  7, 11,  2 } }, // 5: Major 7th 9th
+    {  6, "6(9)",      { 0,  4,  7,  9,  2 } }, // 6: Major 6th 9th
+    {  7, "aug",       { 0,  4,  8, -1, -1 } }, // 7: Augmented
+    {  8, "m",         { 0,  3,  7, -1, -1 } }, // 8: Minor
+    {  9, "m6",        { 0,  3,  7,  9, -1 } }, // 9: Minor 6th
+    { 10, "m7",        { 0,  3,  7, 10, -1 } }, // 10: Minor 7th
+    { 11, "m7b5",      { 0,  3,  6, 10, -1 } }, // 11: Minor 7th b5
+    { 12, "madd(9)",   { 0,  3,  7,  2, -1 } }, // 12: Minor add9
+    { 13, "m7(9)",     { 0,  3,  7, 10,  2 } }, // 13: Minor 7th 9th
+    { 14, "m7(11)",    { 0,  3,  7, 10,  5 } }, // 14: Minor 7th 11th
+    { 15, "mMaj7",     { 0,  3,  7, 11, -1 } }, // 15: Minor Major 7th
+    { 16, "mMaj7(9)",  { 0,  3,  7, 11,  2 } }, // 16: Minor Major 7th 9th
+    { 17, "dim",       { 0,  3,  6, -1, -1 } }, // 17: Diminished
+    { 18, "dim7",      { 0,  3,  6,  9, -1 } }, // 18: Diminished 7th
+    { 19, "7",         { 0,  4,  7, 10, -1 } }, // 19: Dominant 7th
+    { 20, "7sus4",     { 0,  5,  7, 10, -1 } }, // 20: Dominant 7th sus4
+    { 21, "7b5",       { 0,  4,  6, 10, -1 } }, // 21: Dominant 7th b5
+    { 22, "7(9)",      { 0,  4,  7, 10,  2 } }, // 22: Dominant 9th
+    { 23, "7(#11)",    { 0,  4,  6, 10, -1 } }, // 23: Dominant 7th #11
+    { 24, "7(13)",     { 0,  4,  7, 10,  9 } }, // 24: Dominant 13th
+    { 25, "7(b9)",     { 0,  4,  7, 10,  1 } }, // 25: Dominant 7th b9
+    { 26, "7(b13)",    { 0,  4,  7, 10,  8 } }, // 26: Dominant 7th b13
+    { 27, "7(#9)",     { 0,  4,  7, 10,  3 } }, // 27: Dominant 7th #9
+    { 28, "Maj7aug",   { 0,  4,  7, 11,  8 } }, // 28: Major 7th Augmented
+    { 29, "7aug",      { 0,  4,  8, 10, -1 } }, // 29: Dominant 7th Augmented
+    { 30, "1+8",       { 0,  0,  0, -1, -1 } }, // 30: Octave (Root only)
+    { 31, "1+5",       { 0,  7,  7, -1, -1 } }, // 31: Power Chord
+    { 32, "sus4",      { 0,  5,  7, -1, -1 } }, // 32: Suspended 4th
+    { 33, "1+2+5",     { 0,  2,  7, -1, -1 } }  // 33: Suspended 2nd
+};
+
+4.2. Funcao C++ Exata de Transposicao Nota-a-Nota (Todos os 12 semitons para NTT 0..5):
+C++
+
+int transposeStyleNote(
+    int srcNote,
+    uint8_t sourceRoot,      // ctab.sourceChord (0..11)
+    uint8_t sourceType,      // ctab.sourceChordType (padrao 2 = Maj7)
+    uint8_t ntr,             // 0 = Root Transposition, 1 = Root Fixed
+    uint8_t ntt,             // 0..5
+    bool bassOn,             // bit 7 do NTT
+    uint8_t highKey,         // ctab.highKey (0..11)
+    uint8_t lowLimit,        // ctab.noteLowLimit
+    uint8_t highLimit,       // ctab.noteHighLimit
+    uint8_t playedRoot,      // 0..11
+    uint8_t playedType,      // 0..33
+    int playedBassNote       // 0..11 (se igual a playedRoot, sem inversao)
+) {
+    if (ntt == 0) return srcNote; // Bypass (Drums/Percussion)
+
+    const auto& dst = kOmbChordTable[playedType % 34];
+    int s0 = dst.slots[0];                           // 1a (0)
+    int s1 = (dst.slots[1] >= 0) ? dst.slots[1] : 4; // 3a
+    int s2 = (dst.slots[2] >= 0) ? dst.slots[2] : 7; // 5a
+    int s3 = dst.slots[3];                           // 7a ou 6a (-1 se triade)
+    int s4 = dst.slots[4];                           // 9a (-1 se nao houver)
+
+    // Semitom da nota fonte relativo a fundamental da matriz (0..11)
+    int diffFromSrcRoot = srcNote - sourceRoot;
+    int octaveBase = srcNote - ((diffFromSrcRoot % 12 + 12) % 12);
+    int deg = (diffFromSrcRoot % 12 + 12) % 12;
+
+    int mappedDeg = deg;
+    if (ntt == 2) {
+        // NTT = 2 (CHORD): Fecha as notas nos graus do acorde (evita dissonancia em Pads/Guitars)
+        switch (deg) {
+            case 0:  mappedDeg = s0; break;
+            case 1:
+            case 2:  mappedDeg = (s4 >= 0) ? s4 : s0; break;
+            case 3:
+            case 4:  mappedDeg = s1; break;
+            case 5:  mappedDeg = (s1 == 5) ? 5 : s1; break;
+            case 6:
+            case 7:
+            case 8:  mappedDeg = s2; break;
+            case 9:
+            case 10:
+            case 11: mappedDeg = (s3 >= 0) ? s3 : s0; break;
+        }
+    } else if (ntt == 1 || ntt == 4 || ntt == 5) {
+        // NTT = 1 (MELODY), 4 (MELODIC MINOR), 5 (HARMONIC MINOR): Preserva notas de escala
+        bool isMinor = (s1 == 3);
+        switch (deg) {
+            case 0:  mappedDeg = 0; break;
+            case 1:  mappedDeg = (s4 == 1) ? 1 : 1; break;
+            case 2:  mappedDeg = (s4 >= 0) ? s4 : 2; break;
+            case 3:
+            case 4:  mappedDeg = s1; break; // 3a segue o acorde (maior=4, menor=3, sus4=5, sus2=2)
+            case 5:  mappedDeg = 5; break;  // 4a justa preservada em passagens melodicas
+            case 6:
+            case 7:  mappedDeg = s2; break; // 5a segue o acorde (justa=7, dim=6, aug=8)
+            case 8:  mappedDeg = 8; break;
+            case 9:  mappedDeg = (ntt == 5 && isMinor) ? 8 : 9; break; // Harmonic Minor abaixa 6a
+            case 10:
+            case 11:
+                if (s3 >= 0) mappedDeg = s3;
+                else if (ntt == 4 && isMinor) mappedDeg = 10; // Melodic Minor usa 7a menor se triade
+                else mappedDeg = (isMinor ? 10 : 11);
+                break;
+        }
+    } else if (ntt == 3) {
+        // NTT = 3 (BASS): Mantem fundamental firme e honra BassOn para Slash Chords
+        switch (deg) {
+            case 0:  mappedDeg = 0; break;
+            case 2:  mappedDeg = (s4 >= 0) ? s4 : 2; break;
+            case 3:
+            case 4:  mappedDeg = s1; break;
+            case 7:  mappedDeg = s2; break;
+            case 9:  mappedDeg = (s3 == 9) ? 9 : ((s1 == 3) ? 8 : 9); break;
+            case 10:
+            case 11: mappedDeg = (s3 >= 0) ? s3 : 7; break;
+            default: mappedDeg = deg; break;
+        }
+    }
+
+    int outNote = octaveBase + mappedDeg;
+
+    if (ntr == 0) {
+        // Root Transposition
+        int effectiveRoot = playedRoot;
+        if (bassOn && (ntt == 3 || deg == 0) && playedBassNote >= 0 && playedBassNote != playedRoot) {
+            if (deg == 0) effectiveRoot = playedBassNote;
+        }
+        int deltaRoot = (effectiveRoot - sourceRoot + 12) % 12;
+        if (effectiveRoot > highKey) deltaRoot -= 12;
+        outNote += deltaRoot;
+    } else {
+        // Root Fixed (NTR == 1): Mantem as notas na regiao de sourceRoot, convertendo para as notas absolutas do acorde tocado
+        int absPitchClass = (playedRoot + mappedDeg) % 12;
+        int currentPitchClass = (outNote % 12 + 12) % 12;
+        int diff = absPitchClass - currentPitchClass;
+        if (diff > 6)  diff -= 12;
+        if (diff < -6) diff += 12;
+        outNote += diff;
+    }
+
+    if (lowLimit < highLimit) {
+        while (outNote < lowLimit)  outNote += 12;
+        while (outNote > highLimit) outNote -= 12;
+    }
+    return std::clamp(outNote, 0, 127);
+}
+
+================================================================================
+5. DETECCAO DE ACORDES SEM DISPARO FALSO NO NOTE-OFF (LEFT HAND ENGINE)
+
+Regra Critica de Engenharia Reversa do OMB 10/11 para evitar re-disparo ao soltar as teclas:
+
+    O motor mantem dois conjuntos de bits de 12 notas (uint16_t):
+
+        activeKeysMask: Teclas fisicamente pressionadas neste instante na zona de acordes (abaixo do Split Point).
+
+        latchedChordMask: O conjunto de teclas que formou o ultimo acorde valido reconhecido.
+
+    Quando ocorre um evento NoteOn na mao esquerda:
+
+        Adiciona a nota ao activeKeysMask.
+
+        Aguarda janela de estabilizacao de 15ms (caso o musico esteja pousando 3 ou 4 dedos).
+
+        Avalia o acorde e atualiza latchedChordMask = activeKeysMask.
+
+    Quando ocorre um evento NoteOff na mao esquerda:
+
+        Remove a nota de activeKeysMask.
+
+        REGRA ANTI-RETRIGGER: Se (activeKeysMask & ~latchedChordMask) == 0 (ou seja, as teclas que ainda restam abaixadas sao apenas um subconjunto do acorde que ja estava tocando, porque o musico esta levantando a mao), IGNORAR COMPLETAMENTE qualquer mudanca de acorde! NUNCA re-avaliar nem disparar RTR em NoteOff!
+
+        Quando activeKeysMask chega a 0 (todas as teclas soltas):
+
+            Se Chord Hold (Memory) == ON: o acompanhamento continua no ultimo acorde (latchedChordMask).
+
+            Se Chord Hold == OFF (ou Sync Stop == ON): envia NoteOff limpo para os canais Lower/Accomp sem disparar nenhum NoteOn.
+
+================================================================================
+6. SISTEMA COMPLETO DE MULTIVOICES (OMB 10 .VOI + OMB 11 OMB.CFG) E HARMONIA DA MAO DIREITA
+
+6.1. Estrutura Binaria das 4 Camadas (Sub-Voices 0..3):
+Tanto os 48 presets do OMB 10 (arquivos mv1-12.voi .. mv37-48.voi) quanto os 42 presets do OMB 11 (omb.cfg em 0x2DD5) usam 88 bytes por MultiVoice (4 sub-vozes x 22 bytes, 11 uint16/int16 Big-Endian >11h):
+
+    Campo 0 (int16) : mode
+
+        0 = Off (Camada desligada)
+
+        1 = Right Hand Normal (Toca a nota da mao direita com transposicao de oitava da camada)
+
+        2 = Right Hand Harmony / Duet (Gera nota de harmonia automatica baseada no acorde da mao esquerda)
+
+        3 = Left Hand Lower (Toca na mao esquerda abaixo do Split Point)
+
+        4 = Solo Monofonico (Prioridade para a ultima nota tocada, cortando a anterior em legato)
+
+    Campo 1 (int16) : octave (-2 a +2 oitavas -> soma octave * 12 na nota MIDI)
+
+    Campo 2 (int16) : patch (0..127 Program Change GM/XG)
+
+    Campo 3 (int16) : bank_msb (0..127 CC0)
+
+    Campo 4 (int16) : bank_lsb (0..127 CC32)
+
+    Campo 5 (int16) : volume (0..127 CC7)
+
+    Campo 6 (int16) : reverb (0..127 CC91)
+
+    Campo 7 (int16) : chorus (0..127 CC93)
+
+    Campo 8 (int16) : modulation (0..127 CC1)
+
+    Campo 9 (int16) : pan (0..127 CC10, 64 = Centro)
+
+    Campo 10 (int16): channel_offset (0..3 -> Canais MIDI 1..4)
+
+6.2. Todos os Modos de Harmonia e Efeitos da Mao Direita (OMB 10 + OMB 11):
+Quando uma ou mais sub-vozes estao em modo Harmony (ou quando o seletor Harmony Type da mao direita esta ativo):
+
+    Duet (1 voz abaixo): Encontra a nota do acorde atual (1a, 3a, 5a ou 7a) situada entre 3 e 5 semitons abaixo da nota tocada na melodia (melodyNote).
+
+    Trio (2 vozes abaixo): Sub-voz A toca o grau do acorde 3 a 5 semitons abaixo de melodyNote; Sub-voz B toca o proximo grau do acorde 6 a 9 semitons abaixo de melodyNote.
+
+    Block / 4-Way Close (3 vozes abaixo): Preenche as 3 notas do acorde imediatamente abaixo de melodyNote dentro da mesma oitava (estilo Big Band Brass / Piano Block Chords).
+
+    Octave: Dobra melodyNote exatamente 12 semitons abaixo (ou acima).
+
+    Right-Hand Strum (Dedilhado Automatico): Dispara as notas da harmonia com atraso progressivo de 12ms a 25ms entre cada camada.
+
+    Echo / Repeat / Trill: Repete a nota em subdivisoes sincronizadas com o BPM atual (1/4, 1/8, 1/12 triplet, 1/16) com decaimento de velocity de 70%, 50%, 30%.
+
+================================================================================
+7. FORMATO BINARIO DOS BLOCOS DO STYLEMAKER (.TRK - "OMB trackfile\x01\x00")
+
+Exclusivo da biblioteca do Stylemaker do One Man Band 10 (convertido em OMB10_Stylemaker_Blocks):
+
+    Bytes 0x00..0x0E (15 bytes): Assinatura ASCII "OMB trackfile\x01\x00".
+
+    Estrutura de Arvore Recursiva:
+
+        Cada no possui:
+
+            nodeType (1 byte): 0x01 = Pasta/Categoria (ex: "Bass", "Drum", "Guitar", "Keys", "Other", "Rhythm"), 0x02 = Pattern/Loop Musical.
+
+            name: String ASCII terminada em 0x00.
+
+            Em nos de Pattern:
+
+                timeSignature, lengthInTicks (uint32_le), destChannel, Ctab config (sourceChord, sourceChordType, NTR, NTT, highKey, lowLimit, highLimit, RTR).
+
+                Array de eventos MIDI internos empacotados em structs de 8 bytes: uint32_le tickOffset + uint8_t status + uint8_t data1 + uint8_t data2 + uint8_t pad.
+
+    No Stylemaker do App:
+
+        Botao "CMaj7": Define o sourceChord (C..B) e sourceChordType (0..33) da track editada e oferece "Normalizar Notas para CMaj7".
+
+        Botao "Strum": Aplica atraso progressivo de palhetada (Strum Delay de 5 a 25 ticks da nota mais grave para a mais aguda de cada acorde da track).
+
+================================================================================
+8. PRE-PROCESSADOR DE ESTILOS (StyleTweaker - 0x1005CD90), TROCA SEM ENGASGO E HUMANIZER DE 5 EIXOS
+
+8.1. Style Loudness Correction (Off, Average, Fixed - 0x1005D380):
+
+    Calcula channelLoudness = CC7 * (CC11 / 127.0f) * (meanVelocity / 100.0f).
+
+    Average: Multiplica CC7 de todos os canais 9..16 pelo mesmo fator global (95.0f / mediaGlobalDoEstilo), mantendo o balanco original da mixagem.
+
+    Fixed: Normaliza cada canal individualmente para (Drums=100, Bass=95, Chords=85).
+
+8.2. Compatibilidade GM / XG / Identical e Filtro MegaVoice (0x1005CD90 & 0x10037EA0):
+
+    Remove notas de ruido MegaVoice do Tyros (Bank MSB == 8 ou notas de guitarra acima de C6=84 / abaixo de E1=28), deletando o NoteOn e o NoteOff pareado.
+
+    Remapeia notas de bateria fora da janela GM (< 27 ou > 87) nos canais 9 e 10.
+
+    Curva de Velocity Sem Clipping (0x1005CF45):
+
+        Se deltaVel > 0: newVel = vel + ((127 - vel) * deltaVel) / 100
+
+        Se deltaVel < 0: newVel = vel + (vel * deltaVel) / 100
+
+8.3. Troca de Estilo Sem Engasgo (Glitch-Free Style Switching - 0x1002D850):
+
+    Troca sempre na fronteira do compasso (Bar Boundary), SEM enviar SysEx GM Reset.
+
+    Reseta apenas canais 9..16 para: CC123=0, PitchBend=0, CC0=0, CC32=0, CC1=0, CC5=0, CC7=127, CC10=64, CC11=127, CC71..74=64, CC91=40, CC93=0, e aplica o SInt do novo estilo.
+
+8.4. Motor Humanizer de 5 Eixos (SmfEditHumanize - 0x10034DE0..0x100356D0):
+
+    Bass Variety (0x10034EFE): No Ch 11, substitui notas de passagem pela 5a/8a ou cria aproximacao cromatica 1/8 antes do proximo compasso.
+
+    Pitch / Octave Variety (0x1003511E): Nos Ch 12..16, desloca notas individuais em +12 ou -12 semitons (respeitando noteLowLimit/noteHighLimit).
+
+    Velocity Variety (0x10035210): Jitter aleatorio deltaV = ((rand() % 21) - 10) * velocityVariety / 50.
+
+    NoteStart Variety: Micro-timing +- (rand() % 6) * (variety * ppqn / 960) ticks.
+
+    NoteLength Variety (0x10035340): Para notas com duracao entre barTicks/8 e (barTicks*7)/8, aplica deltaDur = ((rand() % 19) - 9) * ((noteLengthVariety * barTicks) / 800).
+    EOF
+    ls -lh "/content/drive/MyDrive/AgentNexora/DOCUMENTACAO_UNIFICADA_OMB10_E_OMB11_COMPLETA.md"
+
+fim
