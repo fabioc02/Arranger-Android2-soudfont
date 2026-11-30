@@ -695,6 +695,10 @@ class ArrangerEngine(
         lastEvaluatedChord = newChord
         lastEvaluatedBass = newBassNote
 
+        if (!com.example.MidiState.leftHandBassWalkRetriggerEnabled) {
+            return
+        }
+
         var hadActiveBassNote = false
         val iterator = activeStyleNotes.entries.iterator()
         while (iterator.hasNext()) {
@@ -1263,14 +1267,16 @@ class ArrangerEngine(
 
                             val isInStylemaker = com.example.MidiState.currentTab == "creator" || com.example.MidiRhythmState.isRecording
 
+                            val isHumanizerActive = !isInStylemaker && com.example.MidiState.humanizer5AxisEnabled
+
                             if (isDrumChannel) {
                                 transposedNote = com.example.domain.yamaha.YamahaDrumMap.resolveDrumNote(
                                     originalNote = event.note,
                                     userOverrides = voiceManager?.drumNoteRemap
                                 )
                                 if (transposedNote < 0) continue
-                            } else if (dstChannel == 10 && !isInStylemaker && com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.YAMAHA) {
-                                // Humanizer Eixo 1 (Exclusivo Motor Yamaha): Bass Variety Melódico (0..10):
+                            } else if (dstChannel == 10 && isHumanizerActive) {
+                                // Humanizer Eixo 1 (Disponível nos 4 Motores): Bass Variety Melódico (0..10):
                                 // Mantém o Tempo 1 (Downbeat) firme na Tônica (effRoot), e nos tempos fracos
                                 // (ou última colcheia do compasso) alterna musicalmente entre Quinta Justa (5ª),
                                 // Oitava (8ª), Terça do acorde (3ª) ou nota de aproximação diatônica dentro de noteLowLimit..noteHighLimit.
@@ -1309,8 +1315,8 @@ class ArrangerEngine(
                                         transposedNote = candidate
                                     }
                                 }
-                            } else if (dstChannel in 11..15 && !isInStylemaker && com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.YAMAHA) {
-                                // Humanizer Eixo 2 (Exclusivo Motor Yamaha): Pitch Variety (0..10) (jmseq.dll 0x068FF8):
+                            } else if (dstChannel in 11..15 && isHumanizerActive) {
+                                // Humanizer Eixo 2 (Disponível nos 4 Motores): Pitch Variety (0..10) (jmseq.dll 0x068FF8):
                                 // Nunca desafina em cents! Sorteia uma pequena porcentagem de notas melódicas (Ch 12..16)
                                 // para transpor exatamente +12 ou -12 semitons respeitando noteLowLimit..noteHighLimit.
                                 val pitchVar = com.example.MidiState.humanizePitchVariety.coerceIn(0, 10)
@@ -1346,12 +1352,9 @@ class ArrangerEngine(
                                 rawVel
                             }
 
-                            val isYamahaHumanizerActive = !isInStylemaker &&
-                                com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.YAMAHA
-
-                            // Humanizer Eixo 3 (Exclusivo Motor Yamaha): Velocity Variety (0..10) + Bass Variety velocity
-                            val velVar = if (!isYamahaHumanizerActive) 0 else com.example.MidiState.humanizeVelocityVariety.coerceIn(0, 10)
-                            val effectiveVelVar = if (!isYamahaHumanizerActive) {
+                            // Humanizer Eixo 3 (Disponível nos 4 Motores): Velocity Variety (0..10) + Bass Variety velocity
+                            val velVar = if (!isHumanizerActive) 0 else com.example.MidiState.humanizeVelocityVariety.coerceIn(0, 10)
+                            val effectiveVelVar = if (!isHumanizerActive) {
                                 0
                             } else if (dstChannel == 10) {
                                 maxOf(velVar, com.example.MidiState.humanizeBassVariety.coerceIn(0, 10))
@@ -1364,9 +1367,9 @@ class ArrangerEngine(
                                 finalVelocity = scaleVelocityOmb11(finalVelocity, velDelta)
                             }
 
-                            // Humanizer Eixo 4 (NoteStart Variety) & Eixo 5 (NoteLength Variety - Exclusivos Motor Yamaha)
-                            val startVar = if (!isYamahaHumanizerActive) 0 else com.example.MidiState.humanizeNoteStartVariety.coerceIn(0, 10)
-                            val lenVar = if (!isYamahaHumanizerActive) 0 else com.example.MidiState.humanizeNoteLengthVariety.coerceIn(0, 10)
+                            // Humanizer Eixo 4 (NoteStart Variety) & Eixo 5 (NoteLength Variety - Disponíveis nos 4 Motores)
+                            val startVar = if (!isHumanizerActive) 0 else com.example.MidiState.humanizeNoteStartVariety.coerceIn(0, 10)
+                            val lenVar = if (!isHumanizerActive) 0 else com.example.MidiState.humanizeNoteLengthVariety.coerceIn(0, 10)
                             var noteOnTimestampNs = targetTimeNs
                             var customNoteOffTick = -1L
 

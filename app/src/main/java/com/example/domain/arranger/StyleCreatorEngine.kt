@@ -102,7 +102,7 @@ class StyleCreatorEngine(
     private fun handleMidMeasureChordChange(newChord: Chord, targetTimeNs: Long) {
         // CASM / RTR (Retrigger Rule) é 100% bloqueado durante a Gravação (isRecording == true):
         // Durante a gravação, o sequenciador funciona como Raw MIDI Linear puro.
-        if (com.example.MidiRhythmState.isRecording) {
+        if (com.example.MidiRhythmState.isRecording || !com.example.MidiState.leftHandBassWalkRetriggerEnabled) {
             return
         }
         synchronized(activePlayingNotes) {

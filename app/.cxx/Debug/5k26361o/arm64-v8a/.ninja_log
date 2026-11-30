@@ -1,0 +1,5 @@
+# ninja log v5
+1	4793	1795917482186969291	CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o	c638fc165b010d68
+2	6093	1795917483490104955	CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o	c37158cc25df0b70
+4	22937	1795917500325377396	CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o	9340b60ca6f65305
+22937	23018	1795917500408194217	/app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/arm64-v8a/libarranger_native_audio.so	3adf573290533780

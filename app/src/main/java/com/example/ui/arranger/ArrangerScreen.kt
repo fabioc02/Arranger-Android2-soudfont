@@ -1733,104 +1733,162 @@ fun ArrangerScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Painel Condicional por Motor:
-                // - Quando YAMAHA está ativo: Exibe o Humanizador de 5 Eixos (Exclusivo Motor Yamaha)
-                // - Quando KORG Pa / KETRON / ROLAND está ativo: Exibe o Painel Profissional de Regras Korg Pa / Multi-Engine
-                if (activeEngine == com.example.ArrangerEngineType.YAMAHA) {
-                    var showHumanizerPanel by remember { mutableStateOf(false) }
-                    Surface(
-                        color = Color(0xFF1A2430),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                // Controles Globais para Todos os 4 Motores (YAMAHA, KORG Pa, KETRON SD, ROLAND G8):
+                // 1) Botão ON/OFF para Dedilhado de Baixo / Arpejo na Mão Esquerda (Legato Bass Walk + Mid-Measure Retrigger)
+                // 2) Painel do Humanizador de 5 Eixos disponível para os 4 motores com chave ON/OFF dedicada
+                var showHumanizerPanel by remember { mutableStateOf(false) }
+                Surface(
+                    color = Color(0xFF1A2430),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Controle ON/OFF: Dedilhado de Baixo / Arpejo na Mão Esquerda (Legato Bass Walk + Mid-Measure Retrigger)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val lhWalkOn = com.example.MidiState.leftHandBassWalkRetriggerEnabled
+                            Button(
+                                onClick = { com.example.MidiState.leftHandBassWalkRetriggerEnabled = !lhWalkOn },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (lhWalkOn) Color(0xFF2E7D32) else Color(0xFF37474F)
+                                ),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                modifier = Modifier.weight(1f).height(30.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.weight(1f),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = "🎲 Humanizador 5 Eixos (Exclusivo Motor Yamaha)",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF80DEEA)
-                                    )
-                                    Surface(
-                                        color = Color(0xFF263238),
-                                        shape = RoundedCornerShape(50),
-                                        modifier = Modifier.size(20.dp),
-                                        onClick = {
-                                            activeHelpPopup = "Humanizador de 5 Eixos (Exclusivo Motor Yamaha)" to
-                                                "Função exclusiva do motor Yamaha / OMB 11.0 para evitar que o loop de acompanhamento soe mecânico:\n" +
-                                                "1. Bass Variety (0..10): Sorteia variações de dinâmica e notas de passagem no contrabaixo a cada compasso.\n" +
-                                                "2. Pitch Variety (0..10): Transpõe pequenas notas melódicas do acompanhamento exatamente +1 ou -1 oitava (±12 semitons).\n" +
-                                                "3. Velocity Variety (0..10): Adiciona variação humana na força das notas do ritmo.\n" +
-                                                "4. NoteStart Timing (0..10): Micro-deslocamento de ticks no ataque das notas (swing humano).\n" +
-                                                "5. NoteLength (0..10): Varia a articulação (staccato vs legato) escalando a duração entre 1/8 e 7/8."
-                                        }
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text("ⓘ", fontSize = 11.sp, color = Color(0xFFFFD54F), fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                                TextButton(
-                                    onClick = { showHumanizerPanel = !showHumanizerPanel },
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                    modifier = Modifier.height(26.dp)
-                                ) {
-                                    Text(
-                                        if (showHumanizerPanel) "▲ Ocultar" else "▼ Configurar",
-                                        fontSize = 11.sp,
-                                        color = Color(0xFFFFD54F),
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                Text(
+                                    text = if (lhWalkOn) "🎹 Dedilhado Baixo / Arpejo Mão Esq. (Walk + Retrigger): ON" else "🎹 Dedilhado Baixo / Arpejo Mão Esq. (Troca Limpa): OFF",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
                             }
-
-                            if (showHumanizerPanel) {
-                                @Composable
-                                fun HumanizeAxisRow(label: String, value: Int, onChange: (Int) -> Unit) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Text("$label: $value", fontSize = 11.sp, color = Color.White, modifier = Modifier.width(135.dp))
-                                        Slider(
-                                            value = value.toFloat(),
-                                            onValueChange = { onChange(it.toInt().coerceIn(0, 10)) },
-                                            valueRange = 0f..10f,
-                                            steps = 9,
-                                            modifier = Modifier.weight(1f).height(22.dp)
-                                        )
-                                    }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                color = Color(0xFF263238),
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier.size(22.dp),
+                                onClick = {
+                                    activeHelpPopup = "Dedilhado de Baixo / Arpejo na Mão Esquerda (ON / OFF)" to
+                                        "Controla a resposta ao movimentar os dedos da mão esquerda enquanto segura um acorde:\n\n" +
+                                        "• ON (Ativado): Permite caminhar com o contrabaixo (Legato Bass Walk) e re-disparar notas de acompanhamento no meio do compasso (Mid-Measure Retrigger) ao mexer os dedos da mão esquerda.\n" +
+                                        "• OFF (Troca Limpa): Desativa o disparo imediato ao mexer os dedos da mão esquerda, trocando os acordes de forma 100% limpa sem arpejar ou caminhar o baixo nos movimentos intermediários."
                                 }
-
-                                HumanizeAxisRow("1. Bass Variety (5ª/8ª/Passagem)", com.example.MidiState.humanizeBassVariety) {
-                                    com.example.MidiState.humanizeBassVariety = it
-                                }
-                                HumanizeAxisRow("2. Pitch Variety (±1 Oct)", com.example.MidiState.humanizePitchVariety) {
-                                    com.example.MidiState.humanizePitchVariety = it
-                                }
-                                HumanizeAxisRow("3. Velocity Variety", com.example.MidiState.humanizeVelocityVariety) {
-                                    com.example.MidiState.humanizeVelocityVariety = it
-                                }
-                                HumanizeAxisRow("4. NoteStart Timing", com.example.MidiState.humanizeNoteStartVariety) {
-                                    com.example.MidiState.humanizeNoteStartVariety = it
-                                }
-                                HumanizeAxisRow("5. NoteLength (1/8..7/8)", com.example.MidiState.humanizeNoteLengthVariety) {
-                                    com.example.MidiState.humanizeNoteLengthVariety = it
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("ⓘ", fontSize = 11.sp, color = Color(0xFFFFD54F), fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
+
+                        // Cabeçalho do Humanizador de 5 Eixos (Disponível nos 4 Motores com botão ON/OFF)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                val humOn = com.example.MidiState.humanizer5AxisEnabled
+                                Button(
+                                    onClick = { com.example.MidiState.humanizer5AxisEnabled = !humOn },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (humOn) Color(0xFF00838F) else Color(0xFF37474F)
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                    modifier = Modifier.height(26.dp)
+                                ) {
+                                    Text(
+                                        text = if (humOn) "🎲 Humanizador 5 Eixos: ON" else "🎲 Humanizador 5 Eixos: OFF",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                }
+                                Surface(
+                                    color = Color(0xFF263238),
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.size(20.dp),
+                                    onClick = {
+                                        activeHelpPopup = "Humanizador de 5 Eixos (Disponível nos 4 Motores)" to
+                                            "Aplica micro-variações humanas no loop do acompanhamento (pode ser ligado ou desligado em qualquer um dos 4 motores):\n" +
+                                            "1. Bass Variety (0..10): Sorteia variações de dinâmica e notas de passagem no contrabaixo a cada compasso.\n" +
+                                            "2. Pitch Variety (0..10): Transpõe pequenas notas melódicas do acompanhamento exatamente +1 ou -1 oitava (±12 semitons).\n" +
+                                            "3. Velocity Variety (0..10): Adiciona variação humana na força das notas do ritmo.\n" +
+                                            "4. NoteStart Timing (0..10): Micro-deslocamento de ticks no ataque das notas (swing humano).\n" +
+                                            "5. NoteLength (0..10): Varia a articulação (staccato vs legato) escalando a duração entre 1/8 e 7/8."
+                                    }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text("ⓘ", fontSize = 11.sp, color = Color(0xFFFFD54F), fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            TextButton(
+                                onClick = { showHumanizerPanel = !showHumanizerPanel },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                modifier = Modifier.height(26.dp)
+                            ) {
+                                Text(
+                                    if (showHumanizerPanel) "▲ Ocultar Eixos" else "▼ Configurar Eixos",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFFFFD54F),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        if (showHumanizerPanel) {
+                            @Composable
+                            fun HumanizeAxisRow(label: String, value: Int, onChange: (Int) -> Unit) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        "$label: $value",
+                                        fontSize = 11.sp,
+                                        color = if (com.example.MidiState.humanizer5AxisEnabled) Color.White else Color.Gray,
+                                        modifier = Modifier.width(135.dp)
+                                    )
+                                    Slider(
+                                        value = value.toFloat(),
+                                        onValueChange = { onChange(it.toInt().coerceIn(0, 10)) },
+                                        valueRange = 0f..10f,
+                                        steps = 9,
+                                        enabled = com.example.MidiState.humanizer5AxisEnabled,
+                                        modifier = Modifier.weight(1f).height(22.dp)
+                                    )
+                                }
+                            }
+
+                            HumanizeAxisRow("1. Bass Variety (5ª/8ª/Passagem)", com.example.MidiState.humanizeBassVariety) {
+                                com.example.MidiState.humanizeBassVariety = it
+                            }
+                            HumanizeAxisRow("2. Pitch Variety (±1 Oct)", com.example.MidiState.humanizePitchVariety) {
+                                com.example.MidiState.humanizePitchVariety = it
+                            }
+                            HumanizeAxisRow("3. Velocity Variety", com.example.MidiState.humanizeVelocityVariety) {
+                                com.example.MidiState.humanizeVelocityVariety = it
+                            }
+                            HumanizeAxisRow("4. NoteStart Timing", com.example.MidiState.humanizeNoteStartVariety) {
+                                com.example.MidiState.humanizeNoteStartVariety = it
+                            }
+                            HumanizeAxisRow("5. NoteLength (1/8..7/8)", com.example.MidiState.humanizeNoteLengthVariety) {
+                                com.example.MidiState.humanizeNoteLengthVariety = it
+                            }
+                        }
                     }
-                } else {
+                }
+
+                if (activeEngine != com.example.ArrangerEngineType.YAMAHA) {
+                    Spacer(modifier = Modifier.height(6.dp))
                     var showKorgEnginePanel by remember { mutableStateOf(true) }
                     val noteNames12 = remember { listOf("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B") }
                     Surface(

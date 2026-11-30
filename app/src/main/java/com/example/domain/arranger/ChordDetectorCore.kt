@@ -124,7 +124,9 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
                     note < minConfirmed &&
                     (nowNs - lastConfirmedTimeNs) > 60_000_000L
 
-                if ((chordLockedUntilAllReleased && !(pressedKeys.size >= 3 && newlyPressedCount >= 2)) || isBassWalkUnderHeldTriad) {
+                if (com.example.MidiState.leftHandBassWalkRetriggerEnabled &&
+                    ((chordLockedUntilAllReleased && !(pressedKeys.size >= 3 && newlyPressedCount >= 2)) || isBassWalkUnderHeldTriad)
+                ) {
                     isLegatoBassRunActive = true
                     val newBassPc = (note % 12 + 12) % 12
                     val currentChord = state.currentChord.get()

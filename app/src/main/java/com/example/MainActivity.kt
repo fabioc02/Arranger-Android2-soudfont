@@ -232,7 +232,9 @@ object MidiState {
     var syncStartArmed by mutableStateOf(false)
     var blockTempoLocked by mutableStateOf(false)
 
-    // One Man Band 11.0 5-Axis Humanizer (SmfEditHumanize 0..10)
+    // One Man Band 11.0 5-Axis Humanizer (SmfEditHumanize 0..10) & Left-Hand Bass Walk / Mid-Measure Retrigger
+    var humanizer5AxisEnabled by mutableStateOf(true)
+    var leftHandBassWalkRetriggerEnabled by mutableStateOf(true)
     var humanizeBassVariety by mutableStateOf(3)
     var humanizeBassPatchSwitchEnabled by mutableStateOf(false)
     var humanizePitchVariety by mutableStateOf(0)
