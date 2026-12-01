@@ -1957,6 +1957,7 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
             // Registrar cada Stroke decodificado (PCM 16-bit L e R separados) na biblioteca C++
             struct StrokeSampleIds {
                 uint32_t strokeId;
+                int rootKey;
                 int sampleIdL;
                 int sampleIdR;
                 bool isStereo;
@@ -1976,6 +1977,7 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
                 int sr = static_cast<int>(std::round(stk.sampleRate));
                 if (sr < 8000 || sr > 192000) sr = 35002;
                 float decayPerSample = static_cast<float>(stk.loopDecayPerSample);
+                int stkRootKey = std::clamp(stk.rootKey, 0, 127);
 
                 registerSamplePcm16(
                     sIdL,
@@ -1983,7 +1985,7 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
                     static_cast<int>(stk.pcmLeft.size()),
                     isStereo ? 1 : 0,
                     sr,
-                    60,
+                    stkRootKey,
                     0,
                     static_cast<int>(stk.loopStartFrame),
                     static_cast<int>(stk.loopEndFrame),
@@ -1998,7 +2000,7 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
                         static_cast<int>(stk.pcmRight.size()),
                         2,
                         sr,
-                        60,
+                        stkRootKey,
                         0,
                         static_cast<int>(stk.loopStartFrame),
                         static_cast<int>(stk.loopEndFrame),
@@ -2009,6 +2011,7 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
 
                 registeredStrokes.push_back({
                     stk.strokeId,
+                    stkRootKey,
                     sIdL,
                     isStereo ? sIdR : sIdL,
                     isStereo,
@@ -2026,6 +2029,8 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
                 const float rel = isPiano ? 0.38f : 0.35f;
                 const float cutoff = 20000.0f;
 
+                beginChannelZones(channel);
+
                 for (size_t zIdx = 0; zIdx < nordInst.zones.size(); ++zIdx) {
                     const auto& z = nordInst.zones[zIdx];
                     const StrokeSampleIds* matched = nullptr;
@@ -2041,7 +2046,7 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
 
                     int lowKey = std::clamp(z.keyLow, 0, 127);
                     int highKey = std::clamp(z.keyHigh, lowKey, 127);
-                    int rootKey = std::clamp(z.rootKey, 0, 127);
+                    int rootKey = std::clamp((z.rootKey > 0 && z.rootKey <= 127) ? z.rootKey : matched->rootKey, 0, 127);
                     int fineTune = std::clamp(static_cast<int>(std::round(z.fineTuneCents)), -100, 100);
                     float attenDb = std::clamp(-z.gainDb, 0.0f, 40.0f);
                     int loopMode = matched->hasLoop ? 1 : 0;
@@ -2072,12 +2077,13 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
                     }
                 }
 
+                commitChannelZones(channel, false);
                 resetChannelSynthParams(channel);
                 nordChannelMask_.fetch_or(1u << channel, std::memory_order_release);
-                pruneUnusedSamples();
                 return activeZoneTables_[channel].load(std::memory_order_acquire) != nullptr;
             }
         }
+        return false;
     }
 
     bool isNpno = (pathStr.find(".npno") != std::string::npos || pathStr.find(".NPNO") != std::string::npos);
@@ -2099,59 +2105,16 @@ bool SynthCore::loadNordFileToChannel(int channel, const char* filePath) {
                                isNsmp ? (totalSamples / 4) : 0,
                                isNsmp ? (totalSamples - 64) : 0,
                                isNsmp);
+        beginChannelZones(channel);
         addChannelZone(channel, 0, 127, 0, 127, 60, 0, 0, 0.0f, sampleId,
                        isNsmp ? 1 : 0, 0.002f, isNpno ? 1.8f : 0.8f, isNpno ? 0.1f : 0.9f, isNpno ? 0.45f : 1.2f, false);
+        commitChannelZones(channel, false);
         resetChannelSynthParams(channel);
         nordChannelMask_.fetch_or(1u << channel, std::memory_order_release);
-        pruneUnusedSamples();
-        return true;
+        return activeZoneTables_[channel].load(std::memory_order_acquire) != nullptr;
     }
 
-    clearChannelZones(channel);
-
-    const int64_t audioDataStart = std::min<int64_t>(4096, fileSize / 8);
-    const int64_t audioDataBytes = fileSize - audioDataStart;
-    if (audioDataBytes <= 1024) {
-        return false;
-    }
-
-    const int numZones = isNpno ? 16 : 12;
-    const int64_t bytesPerZone = (audioDataBytes / numZones) & ~3LL;
-    const int samplesPerZone = static_cast<int>(bytesPerZone / 2);
-    if (samplesPerZone < 256) return false;
-
-    const int startKey = 21;
-    const int endKey = 108;
-    const int keySpan = std::max(1, (endKey - startKey + 1) / numZones);
-
-    for (int z = 0; z < numZones; ++z) {
-        int lowKey = (z == 0) ? 0 : (startKey + z * keySpan);
-        int highKey = (z == numZones - 1) ? 127 : (startKey + (z + 1) * keySpan - 1);
-        int rootKey = std::clamp((lowKey + highKey) / 2, 21, 108);
-        int64_t zoneOffset = audioDataStart + z * bytesPerZone;
-
-        int loopStart = isNsmp ? static_cast<int>(samplesPerZone * 0.35f) : 0;
-        int loopEnd = isNsmp ? static_cast<int>(samplesPerZone * 0.92f) : 0;
-        bool looped = isNsmp && (loopEnd > loopStart);
-
-        int sampleId = (baseHash << 16) | ((z + 1) & 0xFFFF);
-        if (registerSampleFromFile(sampleId, filePath, zoneOffset, samplesPerZone,
-                                   0, 35002, rootKey, 0,
-                                   loopStart, loopEnd, looped)) {
-            float atk = 0.002f;
-            float dec = isNpno ? 2.4f : 0.85f;
-            float sus = isNpno ? 0.15f : 0.90f;
-            float rel = isNpno ? 0.40f : 1.35f;
-            addChannelZone(channel, lowKey, highKey, 0, 127, rootKey,
-                           0, 0, 0.0f, sampleId, looped ? 1 : 0,
-                           atk, dec, sus, rel, false);
-        }
-    }
-
-    resetChannelSynthParams(channel);
-    nordChannelMask_.fetch_or(1u << channel, std::memory_order_release);
-    pruneUnusedSamples();
-    return activeZoneTables_[channel].load(std::memory_order_acquire) != nullptr;
+    return false;
 }
 
 bool SynthCore::loadNordPiano(int slot, const char* filePath) {

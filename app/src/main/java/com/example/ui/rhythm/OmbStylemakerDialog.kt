@@ -131,6 +131,10 @@ fun OmbStylemakerDialog(
                     }
                 }
 
+                if (track != null) {
+                    TrackRoleCollapsibleBanner(selectedTrack = track)
+                }
+
                 if (selectedTab == 0 && track != null) {
                     val tmpl = OmbStylemakerToolkit.getSmartTemplateForChannel(track.channel)
                     Surface(

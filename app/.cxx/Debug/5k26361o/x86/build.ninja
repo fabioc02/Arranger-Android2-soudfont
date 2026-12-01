@@ -49,10 +49,20 @@ cmake_ninja_workdir = /app/applet/app/.cxx/Debug/5k26361o/x86/
 
 build cmake_object_order_depends_target_arranger_native_audio: phony || CMakeFiles/arranger_native_audio.dir
 
+build CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o: CXX_COMPILER__arranger_native_audio_Debug /app/applet/app/src/main/cpp/SynthCore.cpp || cmake_object_order_depends_target_arranger_native_audio
+  DEFINES = -Darranger_native_audio_EXPORTS
+  DEP_FILE = CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -O3 -ffast-math -Wall -Wextra -Wno-unused-parameter -std=c++17
+  INCLUDES = -isystem /opt/gradle/.gradle/caches/9.3.1/transforms/f50e03369f17b75a9d57023344b262df/transformed/oboe-1.8.1/prefab/modules/oboe/include
+  OBJECT_DIR = CMakeFiles/arranger_native_audio.dir
+  OBJECT_FILE_DIR = CMakeFiles/arranger_native_audio.dir
+  TARGET_COMPILE_PDB = CMakeFiles/arranger_native_audio.dir/
+  TARGET_PDB = /app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/x86/libarranger_native_audio.pdb
+
 build CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o: CXX_COMPILER__arranger_native_audio_Debug /app/applet/app/src/main/cpp/OboeAudioEngine.cpp || cmake_object_order_depends_target_arranger_native_audio
   DEFINES = -Darranger_native_audio_EXPORTS
   DEP_FILE = CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o.d
-  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -O3 -ffast-math -Wall
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -O3 -ffast-math -Wall -Wextra -Wno-unused-parameter -std=c++17
   INCLUDES = -isystem /opt/gradle/.gradle/caches/9.3.1/transforms/f50e03369f17b75a9d57023344b262df/transformed/oboe-1.8.1/prefab/modules/oboe/include
   OBJECT_DIR = CMakeFiles/arranger_native_audio.dir
   OBJECT_FILE_DIR = CMakeFiles/arranger_native_audio.dir
@@ -62,17 +72,7 @@ build CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o: CXX_COMPILER__
 build CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o: CXX_COMPILER__arranger_native_audio_Debug /app/applet/app/src/main/cpp/OboeAudioEngineJNI.cpp || cmake_object_order_depends_target_arranger_native_audio
   DEFINES = -Darranger_native_audio_EXPORTS
   DEP_FILE = CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o.d
-  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -O3 -ffast-math -Wall
-  INCLUDES = -isystem /opt/gradle/.gradle/caches/9.3.1/transforms/f50e03369f17b75a9d57023344b262df/transformed/oboe-1.8.1/prefab/modules/oboe/include
-  OBJECT_DIR = CMakeFiles/arranger_native_audio.dir
-  OBJECT_FILE_DIR = CMakeFiles/arranger_native_audio.dir
-  TARGET_COMPILE_PDB = CMakeFiles/arranger_native_audio.dir/
-  TARGET_PDB = /app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/x86/libarranger_native_audio.pdb
-
-build CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o: CXX_COMPILER__arranger_native_audio_Debug /app/applet/app/src/main/cpp/SynthCore.cpp || cmake_object_order_depends_target_arranger_native_audio
-  DEFINES = -Darranger_native_audio_EXPORTS
-  DEP_FILE = CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o.d
-  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -O3 -ffast-math -Wall
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -O3 -ffast-math -Wall -Wextra -Wno-unused-parameter -std=c++17
   INCLUDES = -isystem /opt/gradle/.gradle/caches/9.3.1/transforms/f50e03369f17b75a9d57023344b262df/transformed/oboe-1.8.1/prefab/modules/oboe/include
   OBJECT_DIR = CMakeFiles/arranger_native_audio.dir
   OBJECT_FILE_DIR = CMakeFiles/arranger_native_audio.dir
@@ -87,7 +87,7 @@ build CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o: CXX_COMPILER__arrang
 #############################################
 # Link the shared library /app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/x86/libarranger_native_audio.so
 
-build /app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/x86/libarranger_native_audio.so: CXX_SHARED_LIBRARY_LINKER__arranger_native_audio_Debug CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o | /opt/gradle/.gradle/caches/9.3.1/transforms/f50e03369f17b75a9d57023344b262df/transformed/oboe-1.8.1/prefab/modules/oboe/libs/android.x86/liboboe.so /opt/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/i686-linux-android/24/liblog.so
+build /app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/x86/libarranger_native_audio.so: CXX_SHARED_LIBRARY_LINKER__arranger_native_audio_Debug CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o | /opt/gradle/.gradle/caches/9.3.1/transforms/f50e03369f17b75a9d57023344b262df/transformed/oboe-1.8.1/prefab/modules/oboe/libs/android.x86/liboboe.so /opt/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/i686-linux-android/24/liblog.so
   LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info
   LINK_FLAGS = -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments
   LINK_LIBRARIES = /opt/gradle/.gradle/caches/9.3.1/transforms/f50e03369f17b75a9d57023344b262df/transformed/oboe-1.8.1/prefab/modules/oboe/libs/android.x86/liboboe.so  /opt/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/i686-linux-android/24/liblog.so  -latomic -lm

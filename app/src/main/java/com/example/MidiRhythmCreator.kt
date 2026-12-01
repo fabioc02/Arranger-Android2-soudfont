@@ -1453,11 +1453,19 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                         com.example.ui.validation.ChordEducationalPanel(activeNotes = MidiRhythmState.activeArrangerNotes, currentChord = MidiRhythmState.detectedChord, compact = true)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
+                    // Guia Recolhível Não-Bloqueante de Função das Tracks (CH 9..16)
+                    com.example.ui.rhythm.TrackRoleCollapsibleBanner(
+                        selectedTrack = MidiRhythmState.tracks.getOrNull(MidiRhythmState.selectedTrackIndex),
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
                     // Tracks
                     LazyColumn(modifier = Modifier.weight(1f)) {
                         items(MidiRhythmState.tracks.size) { index ->
                             val track = MidiRhythmState.tracks[index]
                             val isSelected = index == MidiRhythmState.selectedTrackIndex
+                            val roleSpec = remember(track.channel) {
+                                com.example.ui.rhythm.TrackRoleAdvisor.getRoleForChannel(track.channel)
+                            }
                             
                             Column(
                                 modifier = Modifier
@@ -1468,7 +1476,19 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                     .clickable { MidiRhythmState.selectTrack(index) }
                                     .padding(8.dp)
                             ) {
-                                Text(track.name, fontWeight = FontWeight.Bold, color = if (isSelected) Color.White else Color.Black)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(track.name, fontWeight = FontWeight.Bold, color = if (isSelected) Color.White else Color.Black)
+                                    Text(
+                                        text = "${roleSpec.roleTitle} (${roleSpec.recommendedRangeLabel.substringBefore(" •")})",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (isSelected) Color(0xFF80DEEA) else Color(0xFF37474F)
+                                    )
+                                }
                                 
                                 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                                 androidx.compose.foundation.layout.FlowRow(
@@ -1489,7 +1509,17 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
 
                                         androidx.compose.material3.AlertDialog(
                                             onDismissRequest = { showVoiceDialog = false },
-                                            title = { Text("Selecionar Instrumento (Canal ${track.channel})") },
+                                            title = {
+                                                Column {
+                                                    Text("Selecionar Instrumento (Canal ${track.channel})")
+                                                    Text(
+                                                        text = "💡 Recomendado para ${roleSpec.trackCode}: ${roleSpec.typicalInstruments} (Livre — qualquer instrumento permitido)",
+                                                        fontSize = 10.sp,
+                                                        color = Color(0xFF00ACC1),
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
+                                            },
                                             text = {
                                                 Column(modifier = Modifier.fillMaxWidth()) {
                                                     TabRow(selectedTabIndex = voiceTab) {
