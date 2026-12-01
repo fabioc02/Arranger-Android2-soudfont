@@ -1278,6 +1278,18 @@
 			"value" : "FALSE"
 		},
 		{
+			"name" : "android-lib",
+			"properties" : 
+			[
+				{
+					"name" : "HELPSTRING",
+					"value" : "Path to a library."
+				}
+			],
+			"type" : "FILEPATH",
+			"value" : "/opt/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/i686-linux-android/24/libandroid.so"
+		},
+		{
 			"name" : "arranger_native_audio_BINARY_DIR",
 			"properties" : 
 			[
