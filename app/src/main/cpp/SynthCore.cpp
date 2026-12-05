@@ -681,13 +681,22 @@ bool SynthCore::registerSampleFromFile(int id, const char* filePath, int64_t byt
                 const size_t pageSize = 4096;
                 const uintptr_t alignedAddr = reinterpret_cast<uintptr_t>(rawBase) & ~(pageSize - 1);
                 const size_t sampleBytes = static_cast<size_t>(actualLen) * sizeof(int16_t);
-                const size_t warmBytes = std::min<size_t>(availBytes, std::min<size_t>(sampleBytes + pageSize, 524288));
+                const size_t warmBytes = std::min<size_t>(availBytes, std::min<size_t>(sampleBytes + pageSize, 2097152));
                 ::madvise(reinterpret_cast<void*>(alignedAddr), warmBytes, MADV_WILLNEED);
                 // Pre-fault sample pages into OS page cache on the background IO thread so Oboe real-time thread has zero page faults
                 volatile uint8_t preTouchSink = 0;
-                const size_t touchBytes = std::min<size_t>(sampleBytes, 524288);
+                const size_t touchBytes = std::min<size_t>(sampleBytes, 2097152);
                 for (size_t off = 0; off < touchBytes; off += pageSize) {
                     preTouchSink ^= rawBase[off];
+                }
+                if (isLooped && loopEnd > loopStart && loopStart >= 0) {
+                    const size_t loopByteStart = std::min<size_t>(sampleBytes, static_cast<size_t>(loopStart) * sizeof(int16_t));
+                    const size_t loopByteEnd = std::min<size_t>(sampleBytes, static_cast<size_t>(loopEnd) * sizeof(int16_t));
+                    if (loopByteEnd > loopByteStart) {
+                        for (size_t off = loopByteStart; off < loopByteEnd; off += pageSize) {
+                            preTouchSink ^= rawBase[off];
+                        }
+                    }
                 }
                 (void)preTouchSink;
 
@@ -1281,24 +1290,29 @@ void SynthCore::allocateVoiceForZone(int channel, int note, int velocity,
 
 void SynthCore::handleNoteOff(int channel, int note) {
     nordDspEngine_.noteOffOrgan(note);
-    bool isDrum = channels_[channel].isDrumChannel || (channel == 17);
+    bool isDrum = channels_[channel].isDrumChannel || (channel == 8 || channel == 9 || channel == 17);
     bool customEnvelopeOn = channels_[channel].synthParams.customEnabled;
     bool pedalDown = !isDrum && channels_[channel].sustainPedal;
 
     if (isDrum && !customEnvelopeOn) {
-        for (int i = 0; i < maxActiveVoices_; ++i) {
+        for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
             if (voices_[i].active && voices_[i].channel == channel && voices_[i].note == note) {
-                voices_[i].release();
+                // One-shot drum samples (!isLooped) must play their natural acoustic decay to completion
+                // instead of being choked when a short MIDI NoteOff or 360-tick sequencer gate arrives.
+                if (voices_[i].isLooped) {
+                    voices_[i].release();
+                }
             }
         }
         return;
     }
 
-    for (int i = 0; i < maxActiveVoices_; ++i) {
+    for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
         if (voices_[i].active && voices_[i].channel == channel && voices_[i].note == note) {
             if (pedalDown) {
                 voices_[i].isSustainedByPedal = true;
             } else {
+                voices_[i].isSustainedByPedal = false;
                 voices_[i].release();
             }
         }
@@ -1333,7 +1347,7 @@ void SynthCore::handleControlChange(int channel, int controller, int value) {
             bool down = !isDrum && (clampedVal >= 64);
             channels_[channel].sustainPedal = down;
             if (!down) {
-                for (int i = 0; i < maxActiveVoices_; ++i) {
+                for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
                     if (voices_[i].active && voices_[i].channel == channel && voices_[i].isSustainedByPedal) {
                         voices_[i].isSustainedByPedal = false;
                         voices_[i].release();
@@ -1361,9 +1375,19 @@ void SynthCore::handleControlChange(int channel, int controller, int value) {
             channels_[channel].dspSend = norm;
             break;
         case 120:
-        case 123:
-            for (int i = 0; i < maxActiveVoices_; ++i) {
+            channels_[channel].sustainPedal = false;
+            for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
                 if (voices_[i].active && voices_[i].channel == channel) {
+                    voices_[i].isSustainedByPedal = false;
+                    voices_[i].stop();
+                }
+            }
+            break;
+        case 123:
+            channels_[channel].sustainPedal = false;
+            for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
+                if (voices_[i].active && voices_[i].channel == channel) {
+                    voices_[i].isSustainedByPedal = false;
                     voices_[i].release();
                 }
             }
@@ -1383,7 +1407,7 @@ void SynthCore::handlePitchBend(int channel, int value) {
 
     double totalBend = static_cast<double>(channels_[channel].pitchBend + channels_[channel].vibratoOffset);
     double bendFactor = std::pow(2.0, totalBend / 12.0);
-    for (int i = 0; i < maxActiveVoices_; ++i) {
+    for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
         if (voices_[i].active && voices_[i].channel == channel && voices_[i].sample) {
             voices_[i].stepRate = voices_[i].baseStepRate * bendFactor;
         }
@@ -1396,8 +1420,16 @@ void SynthCore::handleProgramChange(int channel, int program) {
 
 void SynthCore::handleAllNotesOff(int channel) {
     nordDspEngine_.allNotesOffOrgan();
+    if (channel < 0) {
+        for (int ch = 0; ch < NUM_CHANNELS; ++ch) {
+            channels_[ch].sustainPedal = false;
+        }
+    } else if (channel < NUM_CHANNELS) {
+        channels_[channel].sustainPedal = false;
+    }
     for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
         if (channel < 0 || voices_[i].channel == channel) {
+            voices_[i].isSustainedByPedal = false;
             voices_[i].stop();
         }
     }

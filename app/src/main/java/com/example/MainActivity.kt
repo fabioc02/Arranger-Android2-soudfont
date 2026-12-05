@@ -189,22 +189,47 @@ object MidiState {
     var arrangerViewSubMode by mutableStateOf("arranger") // "arranger" = Style Browser | "songbook" = Lyrics & Chords Lead Sheet
     var splitPoint by mutableStateOf(54)
     var isLeftSplitEnabled by mutableStateOf(false)
+    var isLeftVoiceHoldEnabled by mutableStateOf(false)
     var keyboardTranspose by mutableStateOf(0)
 
     // Parallel Multi-Engine Arranger Selector (1 = YAMAHA, 2 = KORG Pa, 3 = KETRON SD, 4 = ROLAND G8)
     var activeArrangerEngine by mutableStateOf(ArrangerEngineType.YAMAHA)
 
-    // Korg Pa / Multi-Engine Exclusive Rules & Parameters
+    // Korg Pa Exclusive Rules & Parameters (Todos ativáveis/desativáveis na UI mantendo 100% da documentação Korg Pa)
+    var korgWrapAroundEnabled by mutableStateOf(true) // Ativa/Desativa o Wrap-Around Point da Korg (0..11)
     var korgWrapAroundKey by mutableStateOf(7) // 0..11 (default 7 = G, Korg standard bass wrap-around point)
     var korgBassToLowest by mutableStateOf(true) // Surgical Slash-Chord Bass Inversion (0x0400067f)
+    var korgNttTablesEnabled by mutableStateOf(true) // Ativa/Desativa consulta às tabelas cromáticas kAllNttAndKorgTables
     var korgNttMode by mutableStateOf(KorgNttMode.AUTO_PARALLEL)
-    var korgCloseVoicingEnabled by mutableStateOf(true) // Voice Leading proximity in Acc 1..5
+    var korgCloseVoicingEnabled by mutableStateOf(false) // Voice Leading proximity in Acc 1..5 (opção de ligar/desligar)
     var korgOctaveBassEnabled by mutableStateOf(false) // Sub-octave bass reinforcement
     var korgFullCv6Enabled by mutableStateOf(true) // CV1..CV6 harmonic variation engine
     var korgMidMeasureRetriggerEnabled by mutableStateOf(true) // Korg SetChord instant chord retrigger
 
+    // Ketron SD Exclusive Rules & Parameters (Isolados do motor Korg Pa)
+    var ketronRiffModeEnabled by mutableStateOf(true) // true = Riff/Parallel (NTT 2), false = Chord (NTT 1)
+    var ketronBassToLowest by mutableStateOf(true) // Ketron Slash-Chord Bass Inversion
+
+    // Roland G8 Exclusive Rules & Parameters (Isolados dos motores Korg Pa e Ketron SD)
+    var rolandBassInversionEnabled by mutableStateOf(true) // Roland Bass Inversion (BassToLowest)
+    var rolandCloseVoicingEnabled by mutableStateOf(true) // Roland Adaptive Close Voicing
+
+    /**
+     * Ativa ou desativa o Local Control (CC#122 = 0 para Local OFF, 127 para Local ON) no Yamaha PSR-S750
+     * diretamente pela interface do app (ideal quando a tela do teclado físico está quebrada) e reenvia
+     * todos os timbres de Mão Direita/Esquerda e Ritmo para que o teclado responda limpa e imediatamente.
+     */
+    fun setLocalControlOff(enabled: Boolean) {
+        MidiRhythmState.isLocalControlOff = enabled
+        val ccVal = if (enabled) 0 else 127
+        for (ch in 0..15) {
+            sendControlChange(ch, 122, ccVal)
+        }
+        com.example.domain.models.VoiceEngine.sendAllToDevice()
+    }
+
     // One Man Band 10 & 11.0 (jmseq.dll) / Yamaha SFF1 & SFF2 Engine Options
-    var chordFingeringMode by mutableStateOf(com.example.domain.models.ChordFingeringMode.FINGERED_ON_BASS)
+    var chordFingeringMode by mutableStateOf(com.example.domain.models.ChordFingeringMode.FULL_FINGERED)
     var chordFixationPedalActive by mutableStateOf(false)
     var minorChordPedalActive by mutableStateOf(false)
     var enableCloseHarmony by mutableStateOf(false)
@@ -217,7 +242,7 @@ object MidiState {
     var styleLoudnessNormalization by mutableStateOf(true)
     var styleLoudnessMode by mutableStateOf(StyleLoudnessMode.AVERAGE)
     var antiWhistleFilterEnabled by mutableStateOf(true)
-    var threeAdjacentTriggerMode by mutableStateOf(ThreeAdjacentNotesMode.FILL_AND_ENDING)
+    var threeAdjacentTriggerMode by mutableStateOf(ThreeAdjacentNotesMode.OFF)
     var confirmRestartProtected by mutableStateOf(false)
 
     // Fade In / Fade Out Linear de 6 Segundos (CC#11 Expression nos canais 9..16)
@@ -245,13 +270,13 @@ object MidiState {
     // One Man Band 11.0 MultiVoice Routing (0 = Right, 1 = Left, 2 = Bass/Split, 3 = Off)
     var voice1Assignment by mutableStateOf(0)
     var voice2Assignment by mutableStateOf(0)
-    var voice3Assignment by mutableStateOf(2)
+    var voice3Assignment by mutableStateOf(1)
     var voice4Assignment by mutableStateOf(0)
 
     // One Man Band 10 & 11.0 Per-Layer Harmony & Routing Mode (0=Off, 1=Normal RH, 2=Harmonia Dueto/Trio RH, 3=Left Poly, 4=Bass Split Mono, 5=Sustained/Octave)
     var voice1ModeId by mutableStateOf(1)
     var voice2ModeId by mutableStateOf(1)
-    var voice3ModeId by mutableStateOf(4)
+    var voice3ModeId by mutableStateOf(3)
     var voice4ModeId by mutableStateOf(1)
 
     // Controle de Fonte de Áudio SoundFont (.sf2) vs Auto-Mapeamento GM de Teste
@@ -867,6 +892,12 @@ class MainActivity : ComponentActivity() {
                                 android.util.Log.d("MIDI-OPEN", "Added inputPort from device: $devName")
                                 MidiState.connectedMidiDeviceName = devName
                                 MidiState.midiInputPorts.add(inputPort)
+                                if (MidiRhythmState.isLocalControlOff) {
+                                    for (ch in 0..15) {
+                                        MidiState.sendControlChange(ch, 122, 0)
+                                    }
+                                }
+                                com.example.domain.models.VoiceEngine.sendAllToDevice()
                                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                                     android.widget.Toast.makeText(this@MainActivity, "MIDI Conectado (Out): $devName", android.widget.Toast.LENGTH_SHORT).show()
                                 }

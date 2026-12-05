@@ -1241,6 +1241,58 @@ object NativeAudioBridge {
         }
     }
 
+    fun quantizeTick1920(rawTick: Int, gridTicks: Int, totalTicks: Int): Int {
+        if (isLoaded) {
+            try {
+                return nativeQuantizeTick1920(rawTick, gridTicks, totalTicks)
+            } catch (_: Throwable) {}
+        }
+        if (totalTicks <= 0) return 0
+        val safeRaw = ((rawTick % totalTicks) + totalTicks) % totalTicks
+        if (gridTicks <= 1) return safeRaw
+        var quantized = ((safeRaw + (gridTicks / 2)) / gridTicks) * gridTicks
+        if (quantized >= totalTicks) quantized = 0
+        return quantized.coerceIn(0, totalTicks - 1)
+    }
+
+    fun computeRecordedDurationTicks(
+        rawOnTick: Int,
+        rawOffTick: Int,
+        originalLoopTick: Int,
+        currentLoopTick: Int,
+        totalTicks: Int,
+        timestampOnNs: Long,
+        timestampOffNs: Long,
+        bpm: Float,
+        isDrumTrack: Boolean
+    ): Int {
+        if (isLoaded) {
+            try {
+                return nativeComputeRecordedDurationTicks(
+                    rawOnTick, rawOffTick,
+                    originalLoopTick, currentLoopTick,
+                    totalTicks, timestampOnNs, timestampOffNs,
+                    bpm, isDrumTrack
+                )
+            } catch (_: Throwable) {}
+        }
+        val safeTotal = maxOf(1, totalTicks)
+        val minGateTicks = if (isDrumTrack) 120 else 45
+        val clockDelta = if (rawOffTick >= rawOnTick && rawOnTick > 0) (rawOffTick - rawOnTick) else 0
+        val safeBpm = bpm.coerceIn(20f, 300f)
+        val nanosPerTick = (60_000_000_000.0 / safeBpm.toDouble()) / 1920.0
+        val elapsedNs = maxOf(0L, timestampOffNs - timestampOnNs)
+        val timeDelta = if (nanosPerTick > 1.0) kotlin.math.round(elapsedNs.toDouble() / nanosPerTick).toInt() else 0
+        val loopDelta = if (currentLoopTick >= originalLoopTick) {
+            currentLoopTick - originalLoopTick
+        } else {
+            maxOf(0, safeTotal - originalLoopTick + currentLoopTick)
+        }
+        var best = maxOf(clockDelta, timeDelta)
+        if (best <= 0) best = loopDelta
+        return maxOf(best, minGateTicks).coerceIn(minGateTicks, safeTotal)
+    }
+
     // JNI Native Declarations
     private external fun nativeInit(sampleRate: Int, framesPerBurst: Int): Boolean
     private external fun nativeStart(): Boolean
@@ -1396,6 +1448,22 @@ object NativeAudioBridge {
     private external fun nativeClassifyChordVariation(
         playedChordId: Int,
         enableFullCv6: Boolean
+    ): Int
+    private external fun nativeQuantizeTick1920(
+        rawTick: Int,
+        gridTicks: Int,
+        totalTicks: Int
+    ): Int
+    private external fun nativeComputeRecordedDurationTicks(
+        rawOnTick: Int,
+        rawOffTick: Int,
+        originalLoopTick: Int,
+        currentLoopTick: Int,
+        totalTicks: Int,
+        timestampOnNs: Long,
+        timestampOffNs: Long,
+        bpm: Float,
+        isDrumTrack: Boolean
     ): Int
     private external fun nativeRemapXgDrumToGm(note: Int): Int
     private external fun nativeGenerateRightHandHarmony(

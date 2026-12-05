@@ -197,6 +197,9 @@ object RhythmProjectManager {
                     nObj.put("rawDurationTicks", n.rawDurationTicks)
                     nObj.put("panOverride", n.panOverride)
                     nObj.put("pitchOffset", n.pitchOffset)
+                    nObj.put("recordSequenceId", n.recordSequenceId)
+                    nObj.put("takeId", n.takeId)
+                    nObj.put("isQuantized", n.isQuantized)
                     notesArray.put(nObj)
                 }
                 trackObj.put("notes", notesArray)
@@ -371,16 +374,20 @@ object RhythmProjectManager {
                         val nObj = notesArray.getJSONObject(nIdx)
                         val tickVal = nObj.optInt("tick", 0)
                         val durVal = nObj.optInt("durationTicks", 1)
+                        val origVal = nObj.optInt("originalTick", tickVal)
                         notesList.add(
                             RecordedNote(
                                 tick = tickVal,
                                 note = nObj.optInt("note", 60),
                                 velocity = nObj.optInt("velocity", 90),
                                 durationTicks = durVal,
-                                originalTick = nObj.optInt("originalTick", tickVal),
+                                originalTick = origVal,
                                 rawDurationTicks = nObj.optInt("rawDurationTicks", durVal),
                                 panOverride = nObj.optInt("panOverride", -1),
-                                pitchOffset = nObj.optInt("pitchOffset", 0)
+                                pitchOffset = nObj.optInt("pitchOffset", 0),
+                                recordSequenceId = nObj.optLong("recordSequenceId", (nIdx + 1).toLong()),
+                                takeId = nObj.optInt("takeId", 1),
+                                isQuantized = nObj.optBoolean("isQuantized", tickVal != origVal)
                             )
                         )
                     }

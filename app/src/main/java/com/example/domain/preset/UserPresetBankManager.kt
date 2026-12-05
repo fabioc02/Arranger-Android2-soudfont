@@ -169,7 +169,22 @@ data class UserSetupSnapshot(
     val chorusDepthMs: Float = 3.2f,
     val chorusFeedback: Float = 0.22f,
     val chorusWetScale: Float = 0.42f,
-    val savedAtMs: Long = System.currentTimeMillis()
+    val savedAtMs: Long = System.currentTimeMillis(),
+    val arrangerEngineName: String? = null,
+    val korgWrapAroundEnabled: Boolean? = null,
+    val korgWrapAroundKey: Int? = null,
+    val korgBassToLowest: Boolean? = null,
+    val korgNttTablesEnabled: Boolean? = null,
+    val korgNttModeName: String? = null,
+    val korgCloseVoicingEnabled: Boolean? = null,
+    val korgOctaveBassEnabled: Boolean? = null,
+    val korgFullCv6Enabled: Boolean? = null,
+    val korgMidMeasureRetriggerEnabled: Boolean? = null,
+    val ketronRiffModeEnabled: Boolean? = null,
+    val ketronBassToLowest: Boolean? = null,
+    val rolandBassInversionEnabled: Boolean? = null,
+    val rolandCloseVoicingEnabled: Boolean? = null,
+    val humanizer5AxisEnabled: Boolean? = null
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("name", name)
@@ -183,6 +198,21 @@ data class UserSetupSnapshot(
         put("chorusFeedback", chorusFeedback.toDouble())
         put("chorusWetScale", chorusWetScale.toDouble())
         put("savedAtMs", savedAtMs)
+        if (arrangerEngineName != null) put("arrangerEngineName", arrangerEngineName)
+        if (korgWrapAroundEnabled != null) put("korgWrapAroundEnabled", korgWrapAroundEnabled)
+        if (korgWrapAroundKey != null) put("korgWrapAroundKey", korgWrapAroundKey)
+        if (korgBassToLowest != null) put("korgBassToLowest", korgBassToLowest)
+        if (korgNttTablesEnabled != null) put("korgNttTablesEnabled", korgNttTablesEnabled)
+        if (korgNttModeName != null) put("korgNttModeName", korgNttModeName)
+        if (korgCloseVoicingEnabled != null) put("korgCloseVoicingEnabled", korgCloseVoicingEnabled)
+        if (korgOctaveBassEnabled != null) put("korgOctaveBassEnabled", korgOctaveBassEnabled)
+        if (korgFullCv6Enabled != null) put("korgFullCv6Enabled", korgFullCv6Enabled)
+        if (korgMidMeasureRetriggerEnabled != null) put("korgMidMeasureRetriggerEnabled", korgMidMeasureRetriggerEnabled)
+        if (ketronRiffModeEnabled != null) put("ketronRiffModeEnabled", ketronRiffModeEnabled)
+        if (ketronBassToLowest != null) put("ketronBassToLowest", ketronBassToLowest)
+        if (rolandBassInversionEnabled != null) put("rolandBassInversionEnabled", rolandBassInversionEnabled)
+        if (rolandCloseVoicingEnabled != null) put("rolandCloseVoicingEnabled", rolandCloseVoicingEnabled)
+        if (humanizer5AxisEnabled != null) put("humanizer5AxisEnabled", humanizer5AxisEnabled)
         val chObj = JSONObject()
         for ((ch, entry) in channels) {
             chObj.put(ch.toString(), entry.toJson())
@@ -215,7 +245,22 @@ data class UserSetupSnapshot(
                 chorusDepthMs = obj.optDouble("chorusDepthMs", 3.2).toFloat(),
                 chorusFeedback = obj.optDouble("chorusFeedback", 0.22).toFloat(),
                 chorusWetScale = obj.optDouble("chorusWetScale", 0.42).toFloat(),
-                savedAtMs = obj.optLong("savedAtMs", 0L)
+                savedAtMs = obj.optLong("savedAtMs", 0L),
+                arrangerEngineName = obj.optString("arrangerEngineName", "").takeIf { it.isNotBlank() },
+                korgWrapAroundEnabled = if (obj.has("korgWrapAroundEnabled")) obj.optBoolean("korgWrapAroundEnabled") else null,
+                korgWrapAroundKey = if (obj.has("korgWrapAroundKey")) obj.optInt("korgWrapAroundKey", 7) else null,
+                korgBassToLowest = if (obj.has("korgBassToLowest")) obj.optBoolean("korgBassToLowest") else null,
+                korgNttTablesEnabled = if (obj.has("korgNttTablesEnabled")) obj.optBoolean("korgNttTablesEnabled") else null,
+                korgNttModeName = obj.optString("korgNttModeName", "").takeIf { it.isNotBlank() },
+                korgCloseVoicingEnabled = if (obj.has("korgCloseVoicingEnabled")) obj.optBoolean("korgCloseVoicingEnabled") else null,
+                korgOctaveBassEnabled = if (obj.has("korgOctaveBassEnabled")) obj.optBoolean("korgOctaveBassEnabled") else null,
+                korgFullCv6Enabled = if (obj.has("korgFullCv6Enabled")) obj.optBoolean("korgFullCv6Enabled") else null,
+                korgMidMeasureRetriggerEnabled = if (obj.has("korgMidMeasureRetriggerEnabled")) obj.optBoolean("korgMidMeasureRetriggerEnabled") else null,
+                ketronRiffModeEnabled = if (obj.has("ketronRiffModeEnabled")) obj.optBoolean("ketronRiffModeEnabled") else null,
+                ketronBassToLowest = if (obj.has("ketronBassToLowest")) obj.optBoolean("ketronBassToLowest") else null,
+                rolandBassInversionEnabled = if (obj.has("rolandBassInversionEnabled")) obj.optBoolean("rolandBassInversionEnabled") else null,
+                rolandCloseVoicingEnabled = if (obj.has("rolandCloseVoicingEnabled")) obj.optBoolean("rolandCloseVoicingEnabled") else null,
+                humanizer5AxisEnabled = if (obj.has("humanizer5AxisEnabled")) obj.optBoolean("humanizer5AxisEnabled") else null
             )
         }
     }
@@ -370,7 +415,22 @@ object UserPresetBankManager {
             chorusRateHz = SoundFontSynthParamsManager.masterChorusRateHz,
             chorusDepthMs = SoundFontSynthParamsManager.masterChorusDepthMs,
             chorusFeedback = SoundFontSynthParamsManager.masterChorusFeedback,
-            chorusWetScale = SoundFontSynthParamsManager.masterChorusWetScale
+            chorusWetScale = SoundFontSynthParamsManager.masterChorusWetScale,
+            arrangerEngineName = MidiState.activeArrangerEngine.name,
+            korgWrapAroundEnabled = MidiState.korgWrapAroundEnabled,
+            korgWrapAroundKey = MidiState.korgWrapAroundKey,
+            korgBassToLowest = MidiState.korgBassToLowest,
+            korgNttTablesEnabled = MidiState.korgNttTablesEnabled,
+            korgNttModeName = MidiState.korgNttMode.name,
+            korgCloseVoicingEnabled = MidiState.korgCloseVoicingEnabled,
+            korgOctaveBassEnabled = MidiState.korgOctaveBassEnabled,
+            korgFullCv6Enabled = MidiState.korgFullCv6Enabled,
+            korgMidMeasureRetriggerEnabled = MidiState.korgMidMeasureRetriggerEnabled,
+            ketronRiffModeEnabled = MidiState.ketronRiffModeEnabled,
+            ketronBassToLowest = MidiState.ketronBassToLowest,
+            rolandBassInversionEnabled = MidiState.rolandBassInversionEnabled,
+            rolandCloseVoicingEnabled = MidiState.rolandCloseVoicingEnabled,
+            humanizer5AxisEnabled = MidiState.humanizer5AxisEnabled
         )
     }
 
@@ -382,6 +442,32 @@ object UserPresetBankManager {
         init(context)
         SoundFontSynthParamsManager.init(context)
         MidiState.ensureSoundFontAudioActive(context)
+
+        // Restaura o motor de arranjos (YAMAHA, KORG_PA, KETRON_SD, ROLAND_G8) e suas regras específicas
+        // com que o ritmo foi salvo!
+        snapshot.arrangerEngineName?.let { engName ->
+            try {
+                MidiState.activeArrangerEngine = com.example.ArrangerEngineType.valueOf(engName)
+            } catch (_: Throwable) {}
+        }
+        snapshot.korgWrapAroundEnabled?.let { MidiState.korgWrapAroundEnabled = it }
+        snapshot.korgWrapAroundKey?.let { MidiState.korgWrapAroundKey = it.coerceIn(0, 11) }
+        snapshot.korgBassToLowest?.let { MidiState.korgBassToLowest = it }
+        snapshot.korgNttTablesEnabled?.let { MidiState.korgNttTablesEnabled = it }
+        snapshot.korgNttModeName?.let { modeName ->
+            try {
+                MidiState.korgNttMode = com.example.KorgNttMode.valueOf(modeName)
+            } catch (_: Throwable) {}
+        }
+        snapshot.korgCloseVoicingEnabled?.let { MidiState.korgCloseVoicingEnabled = it }
+        snapshot.korgOctaveBassEnabled?.let { MidiState.korgOctaveBassEnabled = it }
+        snapshot.korgFullCv6Enabled?.let { MidiState.korgFullCv6Enabled = it }
+        snapshot.korgMidMeasureRetriggerEnabled?.let { MidiState.korgMidMeasureRetriggerEnabled = it }
+        snapshot.ketronRiffModeEnabled?.let { MidiState.ketronRiffModeEnabled = it }
+        snapshot.ketronBassToLowest?.let { MidiState.ketronBassToLowest = it }
+        snapshot.rolandBassInversionEnabled?.let { MidiState.rolandBassInversionEnabled = it }
+        snapshot.rolandCloseVoicingEnabled?.let { MidiState.rolandCloseVoicingEnabled = it }
+        snapshot.humanizer5AxisEnabled?.let { MidiState.humanizer5AxisEnabled = it }
 
         val vm = MidiState.voiceManager
         var anySoundFont = false
@@ -511,7 +597,11 @@ object UserPresetBankManager {
         MidiState.isLeftSplitEnabled = leftVe.isEnabled && (leftVe.soundFontVoice != null || !anySoundFont)
 
         if (anySoundFont) {
-            MidiState.ensureSoundFontAudioActive(context)
+            if (MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
+                MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH, context)
+            } else {
+                MidiState.ensureSoundFontAudioActive(context)
+            }
             MidiState.soundFontRepository.preloadActiveRhythmAndParts(rhythmSfVoices, liveSfVoices)
         }
         snapshot.bpm?.let { onUpdateBpm?.invoke(it) }

@@ -48,8 +48,16 @@ class MidiTrackParser {
                 }
                 0xF0, 0xF7 -> { // SysEx
                     val length = readVarInt(buffer)
-                    val data = ByteArray(length)
-                    buffer.get(data)
+                    val payload = ByteArray(length)
+                    buffer.get(payload)
+                    val data = if (statusByte == 0xF0 && (payload.isEmpty() || (payload[0].toInt() and 0xFF) != 0xF0)) {
+                        ByteArray(length + 1).also {
+                            it[0] = 0xF0.toByte()
+                            System.arraycopy(payload, 0, it, 1, length)
+                        }
+                    } else {
+                        payload
+                    }
                     events.add(MidiEvent.SysEx(currentTick, data))
                 }
                 else -> {

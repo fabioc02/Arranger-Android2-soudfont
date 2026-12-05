@@ -171,4 +171,90 @@ class RhythmCreatorTest {
         MidiRhythmState.isRecording = false
         MidiRhythmState.clearActiveNotes()
     }
+
+    @Test
+    fun testBassTrackRecordingPreservesAllNotesAndDurationsAcrossChannelsAndRepeats() {
+        MidiState.isArrangerMode = false
+        MidiRhythmState.isRecording = true
+        // Select Bass track (Channel 11 -> index 2)
+        val bassIdx = MidiRhythmState.tracks.indexOfFirst { it.channel == 11 }.coerceAtLeast(0)
+        MidiRhythmState.selectTrack(bassIdx, sendMidiVoice = false)
+        val bassTrack = MidiRhythmState.tracks[bassIdx]
+        bassTrack.notes = emptyList()
+
+        // Record 4 bass notes in sequence, including rapid re-strikes and cross-channel NoteOff (ch=0 on, ch=2 off)
+        // Note 1: C2 (36) from tick 0 to tick 480 (250ms at 120 BPM)
+        MidiRhythmState.currentTick = 0
+        MidiRhythmState.processIncomingMidi(0x90, 36, 110, 1_000_000_000L)
+        MidiRhythmState.currentTick = 480
+        // NoteOff arrives on channel 2 (split channel on PSR-S750)
+        MidiRhythmState.processIncomingMidi(0x82, 36, 0, 1_250_000_000L)
+
+        // Note 2: Rapid re-strike of C2 (36) only 15ms after NoteOff (tick 510 to 960)
+        MidiRhythmState.currentTick = 510
+        MidiRhythmState.processIncomingMidi(0x90, 36, 105, 1_265_000_000L)
+        MidiRhythmState.currentTick = 960
+        MidiRhythmState.processIncomingMidi(0x80, 36, 0, 1_500_000_000L)
+
+        // Note 3: G2 (43) from tick 960 to 1440
+        MidiRhythmState.currentTick = 960
+        MidiRhythmState.processIncomingMidi(0x90, 43, 108, 1_510_000_000L)
+        MidiRhythmState.currentTick = 1440
+        MidiRhythmState.processIncomingMidi(0x82, 43, 0, 1_760_000_000L)
+
+        // Note 4: C3 (48) from tick 1440 to 1920
+        MidiRhythmState.currentTick = 1440
+        MidiRhythmState.processIncomingMidi(0x90, 48, 112, 1_770_000_000L)
+        MidiRhythmState.currentTick = 1920
+        MidiRhythmState.processIncomingMidi(0x80, 48, 0, 2_020_000_000L)
+
+        assertEquals("All 4 bass notes must be recorded without dropping rapid re-strikes", 4, bassTrack.notes.size)
+        for (n in bassTrack.notes) {
+            assertTrue("Every bass note must have isBeingRecorded == false after NoteOff", !n.isBeingRecorded)
+            assertTrue("Every bass note must preserve full duration >= 400 ticks (got ${n.durationTicks})", n.durationTicks >= 400)
+        }
+
+        MidiRhythmState.isRecording = false
+        MidiRhythmState.clearActiveNotes()
+    }
+
+    @Test
+    fun testWhiteAndBlackKeyChordsAcrossAllFingeringModes() {
+        val analyzer = com.example.domain.chord.ChordAnalyzer()
+
+        // 1. White + Black triad: C Minor (C2=36, Eb2=39, G2=43)
+        val cm = analyzer.detectChord(listOf(36, 39, 43), com.example.domain.models.ChordFingeringMode.FULL_FINGERED)
+        assertEquals(0, cm?.rootKey)
+        assertEquals(com.example.domain.models.ChordType.Minor, cm?.type)
+
+        // 2. White + Black triad: D Major (D2=38, F#2=42, A2=45)
+        val dMaj = analyzer.detectChord(listOf(38, 42, 45), com.example.domain.models.ChordFingeringMode.FULL_FINGERED)
+        assertEquals(2, dMaj?.rootKey)
+        assertEquals(com.example.domain.models.ChordType.Major, dMaj?.type)
+
+        // 3. Inverted triad with black key at bottom: F#1 (42), A1 (45), D2 (50) -> D Major with root bass D (2) in FULL_FINGERED
+        val dMajInv = analyzer.detectChord(listOf(42, 45, 50), com.example.domain.models.ChordFingeringMode.FULL_FINGERED)
+        assertEquals(2, dMajInv?.rootKey)
+        assertEquals(com.example.domain.models.ChordType.Major, dMajInv?.type)
+        assertEquals(2, dMajInv?.bassKey)
+
+        // 4. White + Black 2-note interval: C2 (36) + Eb2 (39) -> C Minor
+        val cm2 = analyzer.detectChord(listOf(36, 39), com.example.domain.models.ChordFingeringMode.FULL_FINGERED)
+        assertEquals(0, cm2?.rootKey)
+        assertEquals(com.example.domain.models.ChordType.Minor, cm2?.type)
+
+        // 5. Yamaha Multi-Finger 2-key shortcut: White root F2 (41) + Black key Eb2 (39) on left -> F Minor
+        val fmShortcut = analyzer.detectChord(listOf(39, 41), com.example.domain.models.ChordFingeringMode.FULL_FINGERED)
+        assertEquals(5, fmShortcut?.rootKey)
+        assertEquals(com.example.domain.models.ChordType.Minor, fmShortcut?.type)
+
+        // 6. Yamaha Single-Finger: Root C2 (48) + Black Bb1 (46) -> C Minor; Root C2 (48) + White B1 (47) -> C7
+        val sfCm = analyzer.detectChord(listOf(46, 48), com.example.domain.models.ChordFingeringMode.SINGLE_FINGER_YAMAHA)
+        assertEquals(0, sfCm?.rootKey)
+        assertEquals(com.example.domain.models.ChordType.Minor, sfCm?.type)
+
+        val sfC7 = analyzer.detectChord(listOf(47, 48), com.example.domain.models.ChordFingeringMode.SINGLE_FINGER_YAMAHA)
+        assertEquals(0, sfC7?.rootKey)
+        assertEquals(com.example.domain.models.ChordType.Dominant7, sfC7?.type)
+    }
 }

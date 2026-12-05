@@ -375,10 +375,12 @@ class SoundFontSynthEngine(
                     if (loadedPreset != null) {
                         channels[ch].activePreset = loadedPreset
                         syncPresetToNative(ch, loadedPreset, voice.id, isDrum)
-                        com.example.domain.audio.NativeAudioBridge.resetChannelSynthParams(ch)
+                        SoundFontSynthParamsManager.syncChannelToNative(ch)
                         com.example.domain.audio.NativeAudioBridge.controlChange(ch, 64, 0)
-                        com.example.domain.audio.NativeAudioBridge.controlChange(ch, 91, 0)
-                        com.example.domain.audio.NativeAudioBridge.controlChange(ch, 93, 0)
+                        val revInt = (channels[ch].reverbSend * 127f).toInt().coerceIn(0, 127)
+                        val choInt = (channels[ch].chorusSend * 127f).toInt().coerceIn(0, 127)
+                        com.example.domain.audio.NativeAudioBridge.controlChange(ch, 91, revInt)
+                        com.example.domain.audio.NativeAudioBridge.controlChange(ch, 93, choInt)
                         val volInt = (channels[ch].volume * 127f).toInt().coerceIn(1, 127)
                         val expInt = (channels[ch].expression * 127f).toInt().coerceIn(1, 127)
                         com.example.domain.audio.NativeAudioBridge.controlChange(ch, 7, volInt)
@@ -396,11 +398,15 @@ class SoundFontSynthEngine(
             }
             channelLoadJobs[ch] = job
         } else {
+            val hadSfOrPreset = channels[ch].assignedSoundFontVoice != null || channels[ch].activePreset != null
             channelLoadJobs[ch]?.cancel()
             channels[ch].assignedSoundFontVoice = null
             channels[ch].activePreset = null
-            synthScope.launch {
-                syncPresetToNative(ch, null, "", channels[ch].isDrumChannel)
+            channels[ch].program = -1
+            if (hadSfOrPreset) {
+                channelLoadJobs[ch] = synthScope.launch {
+                    syncPresetToNative(ch, null, "", channels[ch].isDrumChannel)
+                }
             }
         }
     }
@@ -479,13 +485,15 @@ class SoundFontSynthEngine(
         if (match != null) {
             val key = "ch_preset_${ch}_${bank}_${prog}"
             if (syncedChannelKeys.get(ch) != key) {
-                synthScope.launch {
+                channelLoadJobs[ch]?.cancel()
+                channelLoadJobs[ch] = synthScope.launch {
                     syncPresetToNative(ch, match, key, state.isDrumChannel)
                 }
             }
         } else if (syncedChannelKeys.get(ch) != null) {
             syncedChannelKeys.set(ch, null)
-            synthScope.launch {
+            channelLoadJobs[ch]?.cancel()
+            channelLoadJobs[ch] = synthScope.launch {
                 com.example.domain.audio.NativeAudioBridge.clearChannelZones(ch)
                 com.example.domain.audio.NativeAudioBridge.pruneUnusedSamples()
             }
@@ -511,7 +519,7 @@ class SoundFontSynthEngine(
         val state = channels[ch]
         var preset = state.activePreset
         val isNordVoice = state.assignedSoundFontVoice?.fileType == com.example.domain.soundfont.model.SoundFontType.NORD
-        val hasLoadedSamples = isNordVoice || (preset != null && preset.zones.isNotEmpty())
+        val hasLoadedSamples = isNordVoice || (preset != null && preset.zones.any { it.sampleBuffer?.isValid == true })
         if ((preset == null || !hasLoadedSamples) && state.assignedSoundFontVoice != null) {
             val activeJob = channelLoadJobs[ch]
             if (activeJob == null || !activeJob.isActive) {
@@ -522,9 +530,6 @@ class SoundFontSynthEngine(
                         val loaded = repository.getOrLoadPreset(meta, voice.bank, voice.program)
                         state.activePreset = loaded
                         syncPresetToNative(ch, loaded, voice.id, state.isDrumChannel)
-                        if (com.example.MidiState.oboeAudioBackend.isNativeActive) {
-                            com.example.domain.audio.NativeAudioBridge.noteOn(ch, note, velocity)
-                        }
                     }
                 }
             }

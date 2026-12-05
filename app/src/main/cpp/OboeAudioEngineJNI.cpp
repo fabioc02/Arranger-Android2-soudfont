@@ -810,6 +810,47 @@ Java_com_example_domain_audio_NativeAudioBridge_nativeClassifyChordVariation(
     return static_cast<jint>(MultiArranger::classifyKorgCv6(playedChordId, enableFullCv6 == JNI_TRUE));
 }
 
+JNIEXPORT jint JNICALL
+Java_com_example_domain_audio_NativeAudioBridge_nativeQuantizeTick1920(
+    JNIEnv * /* env */,
+    jobject /* this */,
+    jint rawTick,
+    jint gridTicks,
+    jint totalTicks) {
+    return static_cast<jint>(MultiArranger::RtosSequencerMath::quantizeTick1920(
+        static_cast<int32_t>(rawTick),
+        static_cast<int32_t>(gridTicks),
+        static_cast<int32_t>(totalTicks)
+    ));
+}
+
+JNIEXPORT jint JNICALL
+Java_com_example_domain_audio_NativeAudioBridge_nativeComputeRecordedDurationTicks(
+    JNIEnv * /* env */,
+    jobject /* this */,
+    jint rawOnTick,
+    jint rawOffTick,
+    jint originalLoopTick,
+    jint currentLoopTick,
+    jint totalTicks,
+    jlong timestampOnNs,
+    jlong timestampOffNs,
+    jfloat bpm,
+    jboolean isDrumTrack) {
+    return static_cast<jint>(MultiArranger::RtosSequencerMath::computeRecordedDurationTicks(
+        static_cast<int32_t>(rawOnTick),
+        static_cast<int32_t>(rawOffTick),
+        static_cast<int32_t>(originalLoopTick),
+        static_cast<int32_t>(currentLoopTick),
+        static_cast<int32_t>(totalTicks),
+        static_cast<int64_t>(timestampOnNs),
+        static_cast<int64_t>(timestampOffNs),
+        static_cast<float>(bpm),
+        isDrumTrack == JNI_TRUE
+    ));
+}
+
 } // extern "C"
+
 
 

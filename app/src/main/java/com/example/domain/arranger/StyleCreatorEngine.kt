@@ -100,21 +100,33 @@ class StyleCreatorEngine(
      * mudam imediatamente para o novo acorde sem esperar o próximo evento.
      */
     private fun handleMidMeasureChordChange(newChord: Chord, targetTimeNs: Long) {
-        // CASM / RTR (Retrigger Rule) é 100% bloqueado durante a Gravação (isRecording == true):
-        // Durante a gravação, o sequenciador funciona como Raw MIDI Linear puro.
-        if (com.example.MidiRhythmState.isRecording || !com.example.MidiState.leftHandBassWalkRetriggerEnabled) {
+        // Regras de transposição dos motores (CASM / NTT / RTR) são 100% bloqueadas durante a gravação
+        // e só são aplicadas quando a gravação terminou E o Modo Arranjador está ativo!
+        val isArrangerTranspositionActive = !com.example.MidiRhythmState.isRecording &&
+            (com.example.MidiState.isArrangerMode || com.example.MidiState.currentTab == "arranger")
+        if (!isArrangerTranspositionActive || !com.example.MidiState.leftHandBassWalkRetriggerEnabled) {
             return
         }
         synchronized(activePlayingNotes) {
+            if (activePlayingNotes.isEmpty()) return
             val secName = section.name
-            for (i in activePlayingNotes.indices.reversed()) {
+            val toRemove = BooleanArray(activePlayingNotes.size)
+            val needsRetrigger = BooleanArray(activePlayingNotes.size)
+            val targetPitch = IntArray(activePlayingNotes.size)
+
+            // Fase 1: Calcula os novos pitches e envia NoteOff para todas as notas antigas que vão parar ou mudar,
+            // sem alterar pNote.note das entradas ainda não visitadas!
+            for (i in activePlayingNotes.indices) {
                 val pNote = activePlayingNotes[i]
+                targetPitch[i] = pNote.note
                 if (pNote.isDrum) continue
 
                 val baseRule = casmEngine.resolveActiveRule(pNote.channel, secName, newChord)
                 if (baseRule == null || baseRule.retriggerRule == RTR.STOP) {
-                    MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
-                    activePlayingNotes.removeAt(i)
+                    if (pNote.note in 0..127) {
+                        MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                    }
+                    toRemove[i] = true
                     continue
                 }
                 val rule = baseRule.copy(
@@ -134,11 +146,54 @@ class StyleCreatorEngine(
                     overrideSourceRootKey = pNote.overrideSourceRootKey,
                     overrideSourceChordType = pNote.overrideSourceChordType
                 )
-                if (newTransposed != pNote.note || rule.retriggerRule == RTR.RETRIGGER || rule.retriggerRule == RTR.RETRIGGER_TO_ROOT) {
-                    MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                if (newTransposed !in 0..127) {
+                    if (pNote.note in 0..127) {
+                        MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                    }
+                    toRemove[i] = true
+                    continue
+                }
+                targetPitch[i] = newTransposed
+                val isKorgStyleRetrigger = com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KORG_PA &&
+                    com.example.MidiState.korgMidMeasureRetriggerEnabled
+                if (newTransposed != pNote.note || isKorgStyleRetrigger || rule.retriggerRule == RTR.RETRIGGER || rule.retriggerRule == RTR.RETRIGGER_TO_ROOT) {
+                    if (pNote.note in 0..127) {
+                        MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                    }
+                    needsRetrigger[i] = true
+                }
+            }
+
+            // Fase 2: Deduplica (channel, targetPitch) e envia NoteOn apenas uma vez por nota ativa!
+            val occupied = HashSet<Int>(activePlayingNotes.size * 2)
+            for (i in activePlayingNotes.indices) {
+                if (toRemove[i] || needsRetrigger[i]) continue
+                val pNote = activePlayingNotes[i]
+                if (pNote.isDrum) continue
+                val key = (pNote.channel shl 8) or (targetPitch[i] and 0xFF)
+                if (!occupied.add(key)) {
+                    if (pNote.note in 0..127) {
+                        MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                    }
+                    toRemove[i] = true
+                }
+            }
+            for (i in activePlayingNotes.indices) {
+                if (toRemove[i] || !needsRetrigger[i]) continue
+                val pNote = activePlayingNotes[i]
+                val newPitch = targetPitch[i]
+                val key = (pNote.channel shl 8) or (newPitch and 0xFF)
+                if (!occupied.add(key)) {
+                    toRemove[i] = true
+                } else {
                     val retriggerVel = (pNote.velocity * 0.85f).toInt().coerceIn(1, 127)
-                    MidiDispatcher.sendNoteOn(pNote.channel, newTransposed, retriggerVel, targetTimeNs)
-                    pNote.note = newTransposed
+                    MidiDispatcher.sendNoteOn(pNote.channel, newPitch, retriggerVel, targetTimeNs)
+                    pNote.note = newPitch
+                }
+            }
+            for (i in activePlayingNotes.indices.reversed()) {
+                if (toRemove[i]) {
+                    activePlayingNotes.removeAt(i)
                 }
             }
         }
@@ -147,6 +202,7 @@ class StyleCreatorEngine(
     fun start() {
         if (isRunning.getAndSet(true)) return
         currentTick = 0
+        state.currentTick.set(0)
         lastUiUpdateNs = 0L
         lastSection = com.example.MidiRhythmState.currentSection
         lastChord = detectedChord
@@ -196,11 +252,38 @@ class StyleCreatorEngine(
             activePlayingNotes.clear()
         }
         for (i in 0..15) {
+            MidiDispatcher.sendControlChange(i, 64, 0, 0L)
             MidiDispatcher.sendControlChange(i, 123, 0, 0L)
         }
     }
 
+    fun cancelActivePlayingNoteForLiveInput(channel: Int, note: Int) {
+        synchronized(activePlayingNotes) {
+            for (i in activePlayingNotes.indices.reversed()) {
+                val pNote = activePlayingNotes[i]
+                if (pNote.channel == channel && pNote.note == note) {
+                    activePlayingNotes.removeAt(i)
+                }
+            }
+        }
+    }
+
+    fun isNoteActivelyPlayingFromSequencer(channel: Int, note: Int): Boolean {
+        synchronized(activePlayingNotes) {
+            for (i in 0 until activePlayingNotes.size) {
+                val pNote = activePlayingNotes[i]
+                if (pNote.channel == channel && (pNote.note == note || pNote.originalNote == note)) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
     private fun onTick(clockTick: Int, targetTimeNs: Long) {
+        // IMPORTANTE: ArrangerClock já incrementa `state.currentTick` atomicamente via `getAndIncrement()`
+        // antes de chamar `onTick(clockTick, targetTimeNs)`. NUNCA chame `state.currentTick.set(clockTick)` aqui,
+        // pois isso desfaz o incremento do relógio e trava `clockTick` em 0 (impedindo o envio de NoteOff)!
         val activeSec = com.example.MidiRhythmState.currentSection
         if (activeSec != lastSection || com.example.MidiRhythmState.pendingSectionTickReset) {
             lastSection = activeSec
@@ -226,12 +309,23 @@ class StyleCreatorEngine(
             pendingMetronomeNote = -1
         }
 
+        val isRecActiveNow = com.example.MidiRhythmState.isRecording
+        val recTrackCh = if (isRecActiveNow) {
+            com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel
+                ?: com.example.MidiRhythmState.tracks.getOrNull(com.example.MidiRhythmState.selectedTrackIndex)?.let { (it.channel - 1).coerceIn(0, 15) }
+        } else null
+
         synchronized(activePlayingNotes) {
             if (activePlayingNotes.isNotEmpty()) {
                 for (i in activePlayingNotes.indices.reversed()) {
                     val pNote = activePlayingNotes[i]
                     if (pNote.absoluteOffTick <= clockTick) {
-                        MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                        val isHeldLive = isRecActiveNow && pNote.channel == recTrackCh &&
+                            (com.example.MidiRhythmState.isPitchCurrentlyHeldLive(pNote.note) ||
+                                com.example.MidiRhythmState.isPitchCurrentlyHeldLive(pNote.originalNote))
+                        if (!isHeldLive) {
+                            MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                        }
                         activePlayingNotes.removeAt(i)
                     }
                 }
@@ -290,6 +384,8 @@ class StyleCreatorEngine(
 
         val trackList = tracks
         val isRecActive = com.example.MidiRhythmState.isRecording
+        val isArrangerTranspositionMode = !isRecActive &&
+            (com.example.MidiState.isArrangerMode || com.example.MidiState.currentTab == "arranger")
         val selectedTrackIdx = com.example.MidiRhythmState.selectedTrackIndex
         val overrideRhCh = com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel
         for (tIdx in 0 until trackList.size) {
@@ -323,21 +419,21 @@ class StyleCreatorEngine(
                     val wallNowForRecGuard = System.nanoTime()
                     for (i in 0 until notes.size) {
                         val note = notes[i]
-                        // Enquanto uma nota estiver sendo segurada pelo usuário durante a gravação (note.isBeingRecorded == true),
+                        // Enquanto uma nota estiver sendo segurada pelo usuário no passe ATUAL (elapsedTicks < totalTicks / 2),
                         // o monitoramento ao vivo já está soando essa nota diretamente do Note-On e só encerrará no Note-Off real.
-                        // O sequenciador JAMAIS deve re-disparar ou cortar essa nota com duração provisória de 360 ticks!
+                        // Porém, se a nota já deu a volta completa no loop (elapsedTicks >= totalTicks - 20), finaliza a flag
+                        // e reproduz normalmente na repetição do loop!
+                        val elapsedTicksSinceOn = clockTick - note.rawOnTick
+                        val ageNs = kotlin.math.abs(wallNowForRecGuard - note.timestampNs)
                         if (note.isBeingRecorded) {
-                            if (isRecActive && !isDrum) {
+                            if (isRecActive && !isDrum && elapsedTicksSinceOn < (totalTicks - 20) && ageNs < 3_500_000_000L) {
                                 continue
                             } else {
                                 note.isBeingRecorded = false
                             }
                         }
-                        if (isRecTrack) {
-                            val ageNs = wallNowForRecGuard - note.timestampNs
-                            if (ageNs in 0L until 160_000_000L) {
-                                continue
-                            }
+                        if (isRecTrack && elapsedTicksSinceOn < (totalTicks / 2) && ageNs < 450_000_000L) {
+                            continue
                         }
 
                         val varIdx = when (com.example.MidiRhythmState.currentSection) {
@@ -346,8 +442,7 @@ class StyleCreatorEngine(
                             com.example.StyleSection.MAIN_C, com.example.StyleSection.INTRO_C, com.example.StyleSection.ENDING_C, com.example.StyleSection.FILL_C -> 2
                             com.example.StyleSection.MAIN_D, com.example.StyleSection.FILL_D -> 3
                         }
-                        val isRecordingLock = com.example.MidiRhythmState.isRecording
-                        val finalVel = if (!isRecordingLock && com.example.MidiState.styleLoudnessNormalization) {
+                        val finalVel = if (isArrangerTranspositionMode && com.example.MidiState.styleLoudnessNormalization) {
                             com.example.domain.audio.NativeAudioBridge.scaleVariationVelocity(note.velocity, varIdx)
                         } else {
                             note.velocity.coerceIn(1, 127)
@@ -358,17 +453,17 @@ class StyleCreatorEngine(
                         val effHighLimit = track.effectiveNoteHighLimit()
 
                         // Separação estrita Yamaha Style Creator / One Man Band 10 & 11:
-                        // 1. Durante a GRAVAÇÃO (isRecording == true):
-                        //    Sequenciador 100% Raw MIDI Linear (Zero CASM, Zero NTT, Zero RTR).
-                        // 2. Fora da gravação (!isRecording):
-                        //    Aplica CASM (Ctab/Ctb2, NTR, NTT, noteLimits) conforme o acorde reconhecido.
+                        // 1. Durante a GRAVAÇÃO (isRecording == true) ou no Modo Criador sem Arranger ativo:
+                        //    Sequenciador 100% Raw MIDI Linear (Zero CASM, Zero NTT, Zero RTR, Zero transposição dos motores).
+                        // 2. Fora da gravação E em Modo Arranjador (isArrangerTranspositionMode == true):
+                        //    Aplica as regras de transposição do motor selecionado conforme o acorde reconhecido.
                         if (!isDrum) {
-                            if (isRecordingLock) {
+                            if (!isArrangerTranspositionMode) {
                                 finalNote = (note.note + note.pitchOffset).coerceIn(0, 127)
                             } else {
                                 val activeChord = detectedChord ?: trackSourceChord
                                 val baseRule = casmEngine.resolveActiveRule(track.channel - 1, section.name, activeChord)
-                                if (baseRule == null) continue
+                                    ?: casmEngine.createDefaultRule(track.channel - 1, section.name)
                                 val rule = baseRule.copy(
                                     ntr = resolveTrackNtr(track.ntr),
                                     ntt = resolveTrackNtt(track.ntt, baseRule.ntt),
@@ -431,8 +526,7 @@ class StyleCreatorEngine(
                             }
                         }
 
-                        // Preserva 100% da duração real gravada (sem cortar notas tocadas no último tempo do loop!)
-                        val preservedDuration = maxOf(note.rawDurationTicks, note.durationTicks).coerceIn(1, totalTicks)
+                        val preservedDuration = (if (note.durationTicks > 0) note.durationTicks else note.rawDurationTicks).coerceIn(1, totalTicks)
                         val absOffTick = clockTick + preservedDuration
                         synchronized(activePlayingNotes) {
                             for (k in activePlayingNotes.indices.reversed()) {

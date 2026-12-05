@@ -327,8 +327,15 @@ object Sf2Parser {
                                 LoopMode.NO_LOOP
                             }
 
+                            val isLikelyPiano = sfName.contains("piano", ignoreCase = true) ||
+                                pHead.name.contains("piano", ignoreCase = true) ||
+                                sh?.name?.contains("piano", ignoreCase = true) == true
                             val decaySec = rawDecaySec
-                            val sustainLevel = rawSustainLevel
+                            val sustainLevel = if (effectiveLoopMode != LoopMode.NO_LOOP && !isLikelyPiano && rawSustainLevel < 0.05f && rawDecaySec < 2.5f) {
+                                1.0f
+                            } else {
+                                rawSustainLevel
+                            }
 
                             val effectivePan = if (!hasExplicitPan && sh != null) {
                                 when (sh.stereoChannel) {

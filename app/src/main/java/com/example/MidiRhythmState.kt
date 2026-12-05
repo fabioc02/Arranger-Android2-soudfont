@@ -50,6 +50,80 @@ object MidiRhythmState {
     data class PlayingNote(val channel: Int, val note: Int, val absoluteOffTick: Long)
     val activePlayingNotes = java.util.concurrent.CopyOnWriteArrayList<PlayingNote>()
     val activeArrangerNotes = androidx.compose.runtime.mutableStateListOf<Int>()
+    private val activeArrangerNotesLock = Any()
+    private val activeArrangerNotesInternal = java.util.LinkedHashSet<Int>()
+    private val mainHandler: android.os.Handler? = runCatching {
+        val mainLooper = android.os.Looper.getMainLooper()
+        if (mainLooper != null) android.os.Handler(mainLooper) else null
+    }.getOrNull()
+    val recordSequenceCounter = java.util.concurrent.atomic.AtomicLong(1L)
+
+    fun getActiveArrangerNotesSnapshot(): List<Int> = synchronized(activeArrangerNotesLock) {
+        activeArrangerNotesInternal.toList()
+    }
+
+    private fun isOnMainThreadOrJvmTest(): Boolean = runCatching {
+        val mainLooper = android.os.Looper.getMainLooper()
+        mainLooper == null || android.os.Looper.myLooper() == mainLooper
+    }.getOrDefault(true)
+
+    private fun syncActiveArrangerNotesToUi(snapshot: List<Int>) {
+        val handler = mainHandler
+        if (handler == null || isOnMainThreadOrJvmTest()) {
+            activeArrangerNotes.clear()
+            activeArrangerNotes.addAll(snapshot)
+        } else {
+            handler.post {
+                val latest = getActiveArrangerNotesSnapshot()
+                activeArrangerNotes.clear()
+                activeArrangerNotes.addAll(latest)
+            }
+        }
+    }
+
+    fun addActiveArrangerNoteThreadSafe(note: Int): Boolean {
+        val added: Boolean
+        val snap: List<Int>
+        synchronized(activeArrangerNotesLock) {
+            added = activeArrangerNotesInternal.add(note)
+            snap = if (added) activeArrangerNotesInternal.toList() else emptyList()
+        }
+        if (added) {
+            syncActiveArrangerNotesToUi(snap)
+        }
+        return added
+    }
+
+    fun removeActiveArrangerNoteThreadSafe(note: Int): Boolean {
+        val removed: Boolean
+        val snap: List<Int>
+        synchronized(activeArrangerNotesLock) {
+            removed = activeArrangerNotesInternal.remove(note)
+            snap = if (removed) activeArrangerNotesInternal.toList() else emptyList()
+        }
+        if (removed) {
+            syncActiveArrangerNotesToUi(snap)
+        }
+        return removed
+    }
+
+    fun clearActiveArrangerNotesThreadSafe() {
+        synchronized(activeArrangerNotesLock) {
+            activeArrangerNotesInternal.clear()
+        }
+        syncActiveArrangerNotesToUi(emptyList())
+    }
+
+    fun updateDetectedChordThreadSafe(newChord: Chord?) {
+        val handler = mainHandler
+        if (handler == null || isOnMainThreadOrJvmTest()) {
+            detectedChord = newChord
+        } else {
+            handler.post {
+                detectedChord = newChord
+            }
+        }
+    }
     private val _bpmState = mutableStateOf(120f)
     var bpm: Float
         get() = _bpmState.value
@@ -120,6 +194,7 @@ object MidiRhythmState {
         }
         
     var currentSubdivision by mutableStateOf(RhythmSubdivision.SIXTEENTH)
+    var inputQuantizeEnabled by mutableStateOf(false) // Gravação 100% fiel em 1920 PPQN por padrão; quantização aplicada via botão Q ou se Auto-Q for ativado
 
     var quantizeResolution: Int
         get() = when (currentSubdivision) {
@@ -148,16 +223,7 @@ object MidiRhythmState {
     fun getExactRecordingTick(nowNs: Long = System.nanoTime()): Int {
         val total = getTotalTicks()
         if (total <= 0) return 0
-        val baseTick = currentTick
-        val lastNs = lastTickWallNs
-        val extraTicks = if (lastNs > 0L && isPlaying && !isPaused) {
-            val deltaNs = (nowNs - lastNs).coerceIn(0L, 40_000_000L)
-            val ticksPerNs = (bpm.coerceIn(20f, 300f).toDouble() * PPQ.toDouble()) / 60_000_000_000.0
-            (deltaNs * ticksPerNs).toInt()
-        } else {
-            0
-        }
-        val raw = (baseTick + extraTicks) % total
+        val raw = currentTick % total
         return if (raw < 0) raw + total else raw
     }
 
@@ -221,10 +287,10 @@ object MidiRhythmState {
      */
     fun syncChordToTrackSource(track: RhythmTrack? = tracks.getOrNull(selectedTrackIndex)) {
         val src = track?.sourceRoot ?: Chord(0, ChordType.Major7)
-        detectedChord = Chord(rootKey = src.rootKey, type = src.type, bassKey = src.rootKey)
+        updateDetectedChordThreadSafe(Chord(rootKey = src.rootKey, type = src.type, bassKey = src.rootKey))
         recordingBaseRootKey = src.rootKey
         recordingBaseChordType = src.type
-        activeArrangerNotes.clear()
+        clearActiveArrangerNotesThreadSafe()
     }
     
     enum class EvalMode(val displayName: String) {
@@ -361,25 +427,75 @@ object MidiRhythmState {
     fun getTotalTicks(): Int = maxOf(1, measures * getTicksPerMeasure())
 
     fun clearActiveNotes() {
+        val nowNs = System.nanoTime()
+        val rawOffTick = creatorCoreState.currentTick.get()
+        val total = getTotalTicks()
+        val selectedTrack = tracks.getOrNull(selectedTrackIndex)
+        val isDrum = selectedTrack?.isDrumTrack == true
+        for (i in 0 until 128) {
+            val active = activePitchNotes[i]
+            if (active != null && active.isBeingRecorded) {
+                active.isBeingRecorded = false
+                val finalDur = com.example.domain.audio.NativeAudioBridge.computeRecordedDurationTicks(
+                    rawOnTick = active.rawOnTick,
+                    rawOffTick = rawOffTick,
+                    originalLoopTick = active.originalTick,
+                    currentLoopTick = currentTick,
+                    totalTicks = total,
+                    timestampOnNs = active.timestampNs,
+                    timestampOffNs = nowNs,
+                    bpm = bpm,
+                    isDrumTrack = isDrum
+                )
+                active.rawDurationTicks = finalDur
+                active.durationTicks = finalDur
+            }
+            activePitchNotes[i] = null
+            lastReleasedNoteByPitch[i] = null
+            lastReleasedTimeNsByPitch[i] = 0L
+            lastReleasedChannelByPitch[i] = -1
+            lastEvaluatedTimestampByPitch[i] = 0L
+            lastEvaluatedChannelByPitch[i] = -1
+        }
         for (i in 0 until 2048) {
             activeRecordingNotes[i]?.isBeingRecorded = false
             activeRecordingNotes[i] = null
             inputToRecordedNoteMap[i] = i % 128
         }
-        for (i in 0 until 128) {
-            activePitchNotes[i]?.isBeingRecorded = false
-            activePitchNotes[i] = null
-        }
         // Garante que nenhuma nota gravada fique presa com isBeingRecorded = true após parar a gravação ou trocar de pista/seção!
         sectionTracks.values.forEach { trackList ->
             trackList.forEach { trk ->
                 trk.clearRecordingFlags()
+                trk.notifyNoteModified()
             }
         }
     }
 
     private val lastEvaluatedTimestampByPitch = LongArray(128)
     private val lastEvaluatedChannelByPitch = IntArray(128) { -1 }
+    private val lastReleasedNoteByPitch = arrayOfNulls<RecordedNote>(128)
+    private val lastReleasedTimeNsByPitch = LongArray(128)
+    private val lastReleasedChannelByPitch = IntArray(128) { -1 }
+
+    fun isPitchCurrentlyHeldLive(pitch: Int): Boolean {
+        val safePitch = pitch and 0x7F
+        val active = activePitchNotes[safePitch] ?: return false
+        if (!active.isBeingRecorded) return false
+        val total = getTotalTicks()
+        val elapsedTicks = creatorCoreState.currentTick.get() - active.rawOnTick
+        if (total > 0 && elapsedTicks >= total) {
+            active.isBeingRecorded = false
+            activePitchNotes[safePitch] = null
+            return false
+        }
+        return true
+    }
+
+    fun isInputChannelLockedForLivePitch(channel: Int, rawPitch: Int): Boolean {
+        val safePitch = rawPitch and 0x7F
+        val lockedCh = lastEvaluatedChannelByPitch[safePitch]
+        return lockedCh == -1 || lockedCh == channel
+    }
 
     fun processIncomingMidi(status: Int, data1: Int, data2: Int, timestampNs: Long) {
         if (!isRecording && MidiState.isArrangerMode && MidiState.currentTab == "arranger") return
@@ -403,24 +519,35 @@ object MidiRhythmState {
         val noteLookupIdx = ((channel and 0x0F) * 128) + (data1 and 0x7F)
 
         if (isNoteOn) {
-            val effectiveTimeNs = if (timestampNs > 0L) timestampNs else System.nanoTime()
+            val effectiveTimeNs = if (!isPlaying && timestampNs > 0L) timestampNs else System.nanoTime()
             val rawPitch = data1 and 0x7F
             val prevCh = lastEvaluatedChannelByPitch[rawPitch]
             val lastTs = lastEvaluatedTimestampByPitch[rawPitch]
             val elapsedSinceLastPitchNs = if (lastTs == 0L) Long.MAX_VALUE else kotlin.math.abs(effectiveTimeNs - lastTs)
-            // Anti-duplicate debounce:
-            // - Se veio de OUTRO canal (camada Right1+Right2 simultânea do teclado), bloqueia duplicata dentro de 22ms.
-            // - Se veio do MESMO canal (rulo rápido / double-kick na bateria), permite batidas a partir de 6ms!
+
+            // Se para este mesmo pitch já existe uma nota sendo segurada ativamente na gravação:
+            // - Se veio de um canal secundário (ex: camada Dual/Split do teclado físico), ignora completamente!
+            // - Se veio do mesmo canal dentro de 12ms (repique mecânico de contato da tecla), mantém a nota original gravando sem cortar!
+            val currentlyHeldForRawPitch = activePitchNotes[rawPitch]
+            if (currentlyHeldForRawPitch != null && currentlyHeldForRawPitch.isBeingRecorded) {
+                if (prevCh != -1 && prevCh != channel && elapsedSinceLastPitchNs < 45_000_000L) {
+                    return
+                }
+                if (!track.isDrumTrack && elapsedSinceLastPitchNs < 12_000_000L) {
+                    return
+                }
+            }
+
+            // Anti-duplicate debounce entre canais distintos ou batidas ultra-curtas:
             val debounceWindowNs = if (prevCh != -1 && prevCh != channel) {
-                22_000_000L
-            } else if (track.isDrumTrack) {
-                6_000_000L
+                45_000_000L
             } else {
-                12_000_000L
+                4_000_000L
             }
             if (elapsedSinceLastPitchNs < debounceWindowNs) {
                 return
             }
+
             lastEvaluatedTimestampByPitch[rawPitch] = effectiveTimeNs
             lastEvaluatedChannelByPitch[rawPitch] = channel
 
@@ -432,9 +559,13 @@ object MidiRhythmState {
             }
             // Durante a gravação, nunca altera a oitava que está sendo gravada
             val finalNote = snappedNote.coerceIn(0, 127)
-            if (noteLookupIdx in 0 until 2048) {
-                inputToRecordedNoteMap[noteLookupIdx] = finalNote
+            for (ch in 0..15) {
+                inputToRecordedNoteMap[(ch * 128) + rawPitch] = finalNote
             }
+
+            // Cancela qualquer NoteOff agendado de voltas anteriores do loop para esta mesma nota na pista atual,
+            // impedindo que o sequenciador corte a nota do Baixo enquanto o músico ainda está segurando a tecla!
+            creatorEngine.cancelActivePlayingNoteForLiveInput((track.channel - 1).coerceIn(0, 15), finalNote)
 
             val noteName = com.example.domain.chord.NoteUtils.NOTE_NAMES[finalNote % 12] + (finalNote / 12 - 1)
             val (isCorrect, refLabel) = evaluateNoteAgainstTrack(finalNote, track)
@@ -452,90 +583,111 @@ object MidiRhythmState {
                 val tick = getExactRecordingTick(effectiveTimeNs)
                 val pitch = finalNote and 0x7F
 
-                val safeTick = tick.coerceIn(0, (totalTicks - 1).coerceAtLeast(0))
+                val rawSafeTick = tick.coerceIn(0, (totalTicks - 1).coerceAtLeast(0))
+                val startTick = if (inputQuantizeEnabled && currentSubdivision != RhythmSubdivision.OFF) {
+                    com.example.domain.audio.NativeAudioBridge.quantizeTick1920(
+                        rawTick = rawSafeTick,
+                        gridTicks = currentSubdivision.stepTicks.coerceAtLeast(1),
+                        totalTicks = totalTicks
+                    )
+                } else {
+                    rawSafeTick
+                }
                 val rawMonotonicOnTick = creatorCoreState.currentTick.get()
-                val defaultDuration = if (track.isDrumTrack) 360 else 360
-                // Em faixas de bateria (one-shot), isBeingRecorded = false evita que batidas sem NoteOff fiquem mudas no loop!
+                val defaultDuration = if (track.isDrumTrack) 240 else 240
+
+                // Se já havia uma nota anterior do mesmo pitch ainda aberta, fecha sua duração real antes de abrir a nova
+                val previousPitchNote = activePitchNotes[pitch] ?: activePitchNotes[rawPitch]
+                if (previousPitchNote != null && previousPitchNote.isBeingRecorded) {
+                    previousPitchNote.isBeingRecorded = false
+                    val realDur = com.example.domain.audio.NativeAudioBridge.computeRecordedDurationTicks(
+                        rawOnTick = previousPitchNote.rawOnTick,
+                        rawOffTick = rawMonotonicOnTick,
+                        originalLoopTick = previousPitchNote.originalTick,
+                        currentLoopTick = currentTick,
+                        totalTicks = totalTicks,
+                        timestampOnNs = previousPitchNote.timestampNs,
+                        timestampOffNs = effectiveTimeNs,
+                        bpm = bpm,
+                        isDrumTrack = track.isDrumTrack
+                    )
+                    previousPitchNote.rawDurationTicks = realDur
+                    previousPitchNote.durationTicks = realDur
+                }
+
+                // Determina o takeId da nota atual para permitir Quantize (Q) e Unquantize (U) individual por peça / por passe:
+                if (track.needNewTakeOnNextNote) {
+                    track.currentTakeId++
+                    track.needNewTakeOnNextNote = false
+                } else if (track.isDrumTrack && track.lastRecordedPitch != -1 && track.lastRecordedPitch != finalNote) {
+                    track.currentTakeId++
+                }
+                track.lastRecordedPitch = finalNote
+
+                val isAutoQuantizedNow = inputQuantizeEnabled && currentSubdivision != RhythmSubdivision.OFF
                 val note = RecordedNote(
-                    tick = safeTick,
+                    tick = startTick,
                     note = finalNote,
                     velocity = data2.coerceIn(1, 127),
                     durationTicks = defaultDuration,
                     timestampMs = effectiveTimeNs / 1_000_000L,
-                    originalTick = safeTick,
+                    originalTick = rawSafeTick,
                     timestampNs = effectiveTimeNs,
                     rawOnTick = rawMonotonicOnTick,
                     rawDurationTicks = defaultDuration,
-                    isBeingRecorded = !track.isDrumTrack
+                    isBeingRecorded = !track.isDrumTrack,
+                    recordSequenceId = recordSequenceCounter.getAndIncrement(),
+                    takeId = track.currentTakeId,
+                    isQuantized = isAutoQuantizedNow
                 )
                 val noteIndex = (channel * 128) + pitch
                 if (noteIndex in 0 until 2048) {
-                    val previousNote = activeRecordingNotes[noteIndex]
-                    if (previousNote != null) {
-                        previousNote.isBeingRecorded = false
-                        val rawOff = creatorCoreState.currentTick.get()
-                        val nanosPerTick = 60_000_000_000.0 / (bpm.coerceAtLeast(20f) * PPQ)
-                        val durByTime = ((effectiveTimeNs - previousNote.timestampNs).coerceAtLeast(0L) / nanosPerTick).toInt()
-                        val durByClock = (rawOff - previousNote.rawOnTick).coerceAtLeast(0)
-                        val minGate = if (track.isDrumTrack) 240 else 240
-                        val realDur = maxOf(durByTime, durByClock, minGate).coerceAtMost(totalTicks)
-                        previousNote.rawDurationTicks = realDur
-                        previousNote.durationTicks = realDur
-                    }
                     activeRecordingNotes[noteIndex] = note
                 }
                 activePitchNotes[pitch] = note
+                activePitchNotes[rawPitch] = note
+                lastReleasedNoteByPitch[rawPitch] = null
                 track.addNote(note)
             }
         } else if (isNoteOff) {
-            val effectiveOffNs = if (timestampNs > 0L) timestampNs else System.nanoTime()
+            val effectiveOffNs = if (!isPlaying && timestampNs > 0L) timestampNs else System.nanoTime()
             val rawPitch = data1 and 0x7F
-            if (lastEvaluatedChannelByPitch[rawPitch] == channel) {
-                lastEvaluatedTimestampByPitch[rawPitch] = 0L
-            }
+            lastEvaluatedTimestampByPitch[rawPitch] = 0L
+            lastEvaluatedChannelByPitch[rawPitch] = -1
             val finalNote = if (noteLookupIdx in 0 until 2048) inputToRecordedNoteMap[noteLookupIdx] else data1
             val pitch = finalNote and 0x7F
             val noteIndex = (channel * 128) + pitch
-            val activeNote = (if (noteIndex in 0 until 2048) activeRecordingNotes[noteIndex] else null)
-                ?: activePitchNotes[pitch]
+            val activeNote = activePitchNotes[pitch]
+                ?: activePitchNotes[rawPitch]
+                ?: (if (noteIndex in 0 until 2048) activeRecordingNotes[noteIndex] else null)
             activePitchNotes[pitch] = null
+            activePitchNotes[rawPitch] = null
             if (noteIndex in 0 until 2048) {
                 activeRecordingNotes[noteIndex] = null
             }
             if (activeNote != null) {
                 activeNote.isBeingRecorded = false
                 val totalTicks = getTotalTicks()
-                val minGateTicks = 240
                 val rawNoteOffTick = creatorCoreState.currentTick.get()
-                val rawDurationByClock = (rawNoteOffTick - activeNote.rawOnTick).coerceAtLeast(0)
-                val tickDelta = if (currentTick >= activeNote.originalTick) {
-                    currentTick - activeNote.originalTick
-                } else {
-                    (totalTicks - activeNote.originalTick + currentTick).coerceAtLeast(0)
-                }
-                val nanosPerTick = 60_000_000_000.0 / (bpm.coerceAtLeast(20f) * PPQ)
-                val rawDurationByTime = ((effectiveOffNs - activeNote.timestampNs).coerceAtLeast(0L) / nanosPerTick).toInt()
-                val rawDurationTicks = when {
-                    rawDurationByClock > 0 -> rawDurationByClock
-                    tickDelta > 0 -> tickDelta
-                    else -> rawDurationByTime
-                }
-
-                if (!track.isDrumTrack || rawDurationTicks >= minGateTicks) {
-                    val finalDuration = maxOf(rawDurationTicks, minGateTicks).coerceAtMost(totalTicks)
+                val finalDuration = com.example.domain.audio.NativeAudioBridge.computeRecordedDurationTicks(
+                    rawOnTick = activeNote.rawOnTick,
+                    rawOffTick = rawNoteOffTick,
+                    originalLoopTick = activeNote.originalTick,
+                    currentLoopTick = currentTick,
+                    totalTicks = totalTicks,
+                    timestampOnNs = activeNote.timestampNs,
+                    timestampOffNs = if (isPlaying) effectiveOffNs else activeNote.timestampNs,
+                    bpm = bpm,
+                    isDrumTrack = track.isDrumTrack
+                )
+                if (!track.isDrumTrack || finalDuration >= 120) {
                     activeNote.rawDurationTicks = finalDuration
                     activeNote.durationTicks = finalDuration
-
-                    // Se a nota foi tocada um pouquinho antes da virada do compasso (antecipação do Tempo 1 nos últimos 240 ticks)
-                    // e o NoteOff ocorreu após o tick 0 do loop seguinte (wrap-around), alinha o início no tick 0 preservando 100% da duração!
-                    if (!track.isDrumTrack &&
-                        activeNote.originalTick >= (totalTicks - 240).coerceAtLeast(1) &&
-                        (activeNote.originalTick + finalDuration) > (totalTicks + 120)
-                    ) {
-                        activeNote.tick = 0
-                    }
                     track.notifyNoteModified()
                 }
+                lastReleasedNoteByPitch[rawPitch] = activeNote
+                lastReleasedTimeNsByPitch[rawPitch] = effectiveOffNs
+                lastReleasedChannelByPitch[rawPitch] = channel
             }
         } else if (isRecording) {
             val totalTicks = getTotalTicks()
@@ -556,11 +708,11 @@ object MidiRhythmState {
 
     fun quantizeTick(originalTick: Int, subdivision: RhythmSubdivision, totalTicks: Int): Int {
         if (subdivision == RhythmSubdivision.OFF || totalTicks <= 0) return originalTick
-        val qTicks = subdivision.stepTicks
-        if (qTicks <= 1) return originalTick
-        val rounded = ((originalTick + (qTicks / 2)) / qTicks) * qTicks
-        val result = rounded % totalTicks
-        return if (result < 0) result + totalTicks else result
+        return com.example.domain.audio.NativeAudioBridge.quantizeTick1920(
+            rawTick = originalTick,
+            gridTicks = subdivision.stepTicks,
+            totalTicks = totalTicks
+        )
     }
 
     fun quantizeTick(originalTick: Int, resolution: Int, totalTicks: Int): Int {
@@ -569,45 +721,122 @@ object MidiRhythmState {
     }
 
     /**
-     * Quantize de Gravação / Edição OMB 10/11:
-     * - Quantiza APENAS o início da nota (quantizedStartTick).
-     * - O fim da nota preserva 100% da duração real segurada no teclado:
-     *   finalDuration = max(rawDurationTicks, minGateTicks).
-     * - NUNCA arredonda o NoteOff para o tick anterior da grade e NUNCA trunca notas próximas ao fim do compasso!
+     * Quantize de Gravação / Edição Profissional em C++ RTOS (1920 PPQN, Individual por Peça / Passe):
+     * - Se houver notas ainda não quantizadas (`!note.isQuantized`, como a última peça de bateria ou último passe gravado),
+     *   quantiza APENAS essa nova peça/passe mantendo 100% intactas as peças anteriores já quantizadas (mesmo que tenham
+     *   sido quantizadas em outra subdivisão, ex: Bumbo em 1/16 e Chimbal em 1/16T)!
+     * - Se todas as notas da track já estavam quantizadas e o usuário mudou a subdivisão e apertou Q novamente,
+     *   re-quantiza apenas a última peça/take gravado (`maxTakeId`) para a nova subdivisão!
+     * - Marca `track.needNewTakeOnNextNote = true` para que a próxima peça gravada entre em um novo `takeId` isolado.
      */
-    fun quantizeTrack(trackIndex: Int = selectedTrackIndex) {
+    fun quantizeTrack(trackIndex: Int = selectedTrackIndex, targetDrumNotePitch: Int? = null) {
         val track = tracks.getOrNull(trackIndex) ?: return
         val total = getTotalTicks()
         val sub = currentSubdivision
-        if (sub == RhythmSubdivision.OFF) return
-        val minGateTicks = if (track.isDrumTrack) 480 else 240
+        if (sub == RhythmSubdivision.OFF || total <= 0) return
         val currentNotes = track.notes
-        val quantized = currentNotes.map { note ->
-            val qTick = quantizeTick(note.originalTick, sub, total).coerceIn(0, (total - 1).coerceAtLeast(0))
-            val realDur = maxOf(note.rawDurationTicks, note.durationTicks, minGateTicks).coerceAtMost(total)
-            note.copy(
-                tick = qTick,
-                durationTicks = realDur,
-                rawDurationTicks = realDur
-            )
+        if (currentNotes.isEmpty()) return
+
+        val isBassTrack = track.channel == 11 || track.name.contains("Bass", ignoreCase = true)
+        val minGateTicks = if (track.isDrumTrack) 120 else 45
+
+        val hasUnquantizedNotes = currentNotes.any { !it.isQuantized }
+        val maxTakeId = currentNotes.maxOfOrNull { it.takeId } ?: 0
+
+        val snapped = currentNotes.map { note ->
+            val shouldQuantizeThisNote = when {
+                targetDrumNotePitch != null -> note.note == targetDrumNotePitch
+                hasUnquantizedNotes -> !note.isQuantized
+                else -> note.takeId == maxTakeId
+            }
+            if (shouldQuantizeThisNote) {
+                val qTick = quantizeTick(note.originalTick, sub, total).coerceIn(0, (total - 1).coerceAtLeast(0))
+                val realDur = (if (note.rawDurationTicks > 0) note.rawDurationTicks else note.durationTicks)
+                    .coerceIn(minGateTicks, total)
+                note.copy(
+                    tick = qTick,
+                    durationTicks = realDur,
+                    originalTick = note.originalTick,
+                    rawDurationTicks = realDur,
+                    isQuantized = true
+                )
+            } else {
+                // Preserva 100% a posição e duração já aprovadas das peças/takes anteriores!
+                note.copy()
+            }
+        }.sortedWith(compareBy<RecordedNote> { it.tick }.thenBy { it.note }.thenByDescending { it.velocity })
+
+        // Em tracks melódicas (especialmente Baixo), impede que a cauda de uma nota atropele o próximo ataque quantizado
+        if (!track.isDrumTrack && snapped.size > 1) {
+            for (i in snapped.indices) {
+                val cur = snapped[i]
+                var nextSameOrMonoTick = -1
+                for (j in (i + 1) until snapped.size) {
+                    val candidate = snapped[j]
+                    if (candidate.tick > cur.tick && (isBassTrack || candidate.note == cur.note)) {
+                        nextSameOrMonoTick = candidate.tick
+                        break
+                    }
+                }
+                if (nextSameOrMonoTick > cur.tick) {
+                    val maxAllowedDur = (nextSameOrMonoTick - cur.tick - 10).coerceAtLeast(minGateTicks)
+                    if (cur.durationTicks > maxAllowedDur) {
+                        cur.durationTicks = maxAllowedDur
+                    }
+                } else if (cur.tick + cur.durationTicks > total) {
+                    val firstNoteAtZero = snapped.firstOrNull { it.tick == 0 && (isBassTrack || it.note == cur.note) }
+                    if (firstNoteAtZero != null) {
+                        val maxBeforeWrap = (total - cur.tick - 10).coerceAtLeast(minGateTicks)
+                        if (cur.durationTicks > maxBeforeWrap) {
+                            cur.durationTicks = maxBeforeWrap
+                        }
+                    }
+                }
+            }
         }
-        track.notes = quantized
+
+        track.needNewTakeOnNextNote = true
+        track.notes = snapped
     }
 
-    fun unquantizeTrack(trackIndex: Int = selectedTrackIndex) {
+    /**
+     * Unquantize (Botão U) Individual por Peça / Passe (LIFO):
+     * - Localiza apenas a ÚLTIMA peça ou passe que foi quantizado (`latestQuantizedTakeId`)
+     *   e desfaz a quantização SOMENTE dessa peça (restaurando seu `originalTick` e `rawDurationTicks`),
+     *   sem jamais desfazer a quantização das peças gravadas e quantizadas anteriormente!
+     * - Se o usuário apertar U novamente, desfaz a peça anterior em ordem cronológica reversa.
+     */
+    fun unquantizeTrack(trackIndex: Int = selectedTrackIndex, targetDrumNotePitch: Int? = null) {
         val track = tracks.getOrNull(trackIndex) ?: return
         val total = getTotalTicks()
-        val minGateTicks = if (track.isDrumTrack) 480 else 240
         val currentNotes = track.notes
-        val unquantized = currentNotes.map { note ->
-            val realDur = maxOf(note.rawDurationTicks, note.durationTicks, minGateTicks).coerceAtMost(total)
-            note.copy(
-                tick = note.originalTick,
-                durationTicks = realDur,
-                rawDurationTicks = realDur
-            )
-        }
-        track.notes = unquantized
+        if (currentNotes.isEmpty()) return
+
+        val latestQuantizedTakeId = currentNotes
+            .filter { it.isQuantized }
+            .maxOfOrNull { it.takeId }
+
+        val restored = currentNotes.map { note ->
+            val shouldUnquantizeThisNote = when {
+                targetDrumNotePitch != null -> note.note == targetDrumNotePitch
+                latestQuantizedTakeId != null -> note.isQuantized && note.takeId == latestQuantizedTakeId
+                else -> true
+            }
+            if (shouldUnquantizeThisNote) {
+                val rawDur = (if (note.rawDurationTicks > 0) note.rawDurationTicks else note.durationTicks).coerceIn(1, total)
+                note.copy(
+                    tick = note.originalTick.coerceIn(0, (total - 1).coerceAtLeast(0)),
+                    durationTicks = rawDur,
+                    rawDurationTicks = rawDur,
+                    isQuantized = false
+                )
+            } else {
+                // Mantém as peças anteriores 100% quantizadas!
+                note.copy()
+            }
+        }.sortedWith(compareBy<RecordedNote> { it.tick }.thenBy { it.note })
+
+        track.notes = restored
     }
 
     var tracks: List<RhythmTrack>
@@ -722,44 +951,45 @@ object MidiRhythmState {
                     listOfNotNull(com.example.domain.metronome.MetronomeConfig.metronomeSoundFontVoice))
                 MidiState.soundFontRepository.preloadActiveRhythmAndParts(rhythmVoices, liveVoices)
 
-                // Se o usuário estiver no Motor Yamaha (YAMAHA_HARDWARE), envia também o Program Change e CCs para o hardware Yamaha!
+                // Se o usuário estiver no Motor Yamaha (YAMAHA_HARDWARE), envia também o Program Change e CCs para o hardware Yamaha,
+                // mas PRESERVA o mapeamento SoundFont no VoiceEngine e no VoiceManager para que o timbre não se perca ao salvar!
                 if (MidiState.soundOutputEngine != com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
                     return
                 }
             } else {
                 MidiState.soundFontSynth.setChannelVoice(ch, null)
-            }
 
-            // Yamaha PSR-S750 Hardware / Hybrid Yamaha Voice:
-            val resolvedYamahaVoice = (InstrumentDatabase.drumKits + InstrumentDatabase.instruments).firstOrNull {
-                it.msb == track.bankMsb && it.lsb == track.bankLsb && it.pc == track.program
-            } ?: YamahaVoice(
-                name = "${track.name} (${track.bankMsb}-${track.bankLsb}-${track.program})",
-                msb = track.bankMsb,
-                lsb = track.bankLsb,
-                pc = track.program
-            )
-            com.example.domain.models.VoiceEngine.channels.getOrNull(ch)?.let { ve ->
-                ve.isSoundFontMode = false
-                ve.soundFontVoice = null
-                ve.msb = track.bankMsb
-                ve.lsb = track.bankLsb
-                ve.pc = track.program
-                ve.voiceName = resolvedYamahaVoice.name
-                ve.volume = track.volume
-                ve.pan = track.pan
-                ve.reverb = track.reverb
-                ve.chorus = track.chorus
-                ve.dsp = track.dsp
-            }
-            MidiState.voiceManager?.let { vm ->
-                vm.channelSoundFontRemap.remove(ch)
-                vm.channelVoiceMode[ch] = com.example.domain.arranger.ChannelVoiceMode.YAMAHA_HARDWARE
-                vm.channelRemap[ch] = resolvedYamahaVoice.toDomainVoice()
-                vm.channelVolumes[ch] = track.volume
-                vm.channelPans[ch] = track.pan
-                vm.channelReverbs[ch] = track.reverb
-                vm.channelChoruses[ch] = track.chorus
+                // Yamaha PSR-S750 Hardware / Hybrid Yamaha Voice:
+                val resolvedYamahaVoice = (InstrumentDatabase.drumKits + InstrumentDatabase.instruments).firstOrNull {
+                    it.msb == track.bankMsb && it.lsb == track.bankLsb && it.pc == track.program
+                } ?: YamahaVoice(
+                    name = "${track.name} (${track.bankMsb}-${track.bankLsb}-${track.program})",
+                    msb = track.bankMsb,
+                    lsb = track.bankLsb,
+                    pc = track.program
+                )
+                com.example.domain.models.VoiceEngine.channels.getOrNull(ch)?.let { ve ->
+                    ve.isSoundFontMode = false
+                    ve.soundFontVoice = null
+                    ve.msb = track.bankMsb
+                    ve.lsb = track.bankLsb
+                    ve.pc = track.program
+                    ve.voiceName = resolvedYamahaVoice.name
+                    ve.volume = track.volume
+                    ve.pan = track.pan
+                    ve.reverb = track.reverb
+                    ve.chorus = track.chorus
+                    ve.dsp = track.dsp
+                }
+                MidiState.voiceManager?.let { vm ->
+                    vm.channelSoundFontRemap.remove(ch)
+                    vm.channelVoiceMode[ch] = com.example.domain.arranger.ChannelVoiceMode.YAMAHA_HARDWARE
+                    vm.channelRemap[ch] = resolvedYamahaVoice.toDomainVoice()
+                    vm.channelVolumes[ch] = track.volume
+                    vm.channelPans[ch] = track.pan
+                    vm.channelReverbs[ch] = track.reverb
+                    vm.channelChoruses[ch] = track.chorus
+                }
             }
 
             val key = "$ch:${track.bankMsb}:${track.bankLsb}:${track.program}:${track.isDrumTrack}"

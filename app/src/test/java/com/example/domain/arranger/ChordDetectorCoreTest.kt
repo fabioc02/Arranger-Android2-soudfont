@@ -67,7 +67,7 @@ class ChordDetectorCoreTest {
     }
 
     @Test
-    fun testUnevenReleaseAndDedilhadoDoNotChangeChordUntilAllReleased() {
+    fun testUnevenReleaseRetainsChordAndWhitePlusBlackKeysPlaceChords() {
         state.leftHoldEnabled.set(false)
 
         // Play C Major: C1 (36), E1 (40), G1 (43)
@@ -78,38 +78,43 @@ class ChordDetectorCoreTest {
         assertEquals(0, state.currentChord.get().rootKey)
         assertEquals(ChordType.Major, state.currentChord.get().type)
 
-        // Release C1 (36) and E1 (40) first, leaving G1 (43) held: must NOT change to Em or G!
+        // Release E1 (40) and press black key Eb1 (39) while still holding white keys C1 (36) and G1 (43):
+        // Must detect C Minor (Cm), NOT just a single note!
+        detector.processNoteOff(40)
+        assertEquals(0, state.currentChord.get().rootKey)
+        assertEquals(ChordType.Major, state.currentChord.get().type)
+
+        detector.processNoteOn(39, 100)
+        assertEquals(0, state.currentChord.get().rootKey)
+        assertEquals(ChordType.Minor, state.currentChord.get().type)
+
+        // Release all keys one by one (uneven release): must keep Cm in memory!
         detector.processNoteOff(36)
         assertEquals(0, state.currentChord.get().rootKey)
-        assertEquals(ChordType.Major, state.currentChord.get().type)
+        assertEquals(ChordType.Minor, state.currentChord.get().type)
 
-        detector.processNoteOff(40)
+        detector.processNoteOff(39)
         assertEquals(0, state.currentChord.get().rootKey)
-        assertEquals(ChordType.Major, state.currentChord.get().type)
+        assertEquals(ChordType.Minor, state.currentChord.get().type)
 
-        // Dedilhado while keeping G1 (43) held: press and release D1 (38) and E1 (40)
-        // Harmony stays C Major (rootKey = 0, type = Major), while bass follows D (2) -> E (4)!
-        detector.processNoteOn(38, 100)
-        assertEquals(0, state.currentChord.get().rootKey)
-        assertEquals(ChordType.Major, state.currentChord.get().type)
-        assertEquals(2, state.currentBassNote)
-        detector.processNoteOff(38)
-
-        detector.processNoteOn(40, 100)
-        assertEquals(0, state.currentChord.get().rootKey)
-        assertEquals(ChordType.Major, state.currentChord.get().type)
-        assertEquals(4, state.currentBassNote)
-        detector.processNoteOff(40)
-
-        // Now lift the last held finger G1 (43): still C Major in memory, but latch resets
         detector.processNoteOff(43)
         assertEquals(0, state.currentChord.get().rootKey)
+        assertEquals(ChordType.Minor, state.currentChord.get().type)
 
-        // Now play D Minor: D1 (38), F1 (41), A1 (45) -> changes cleanly to Dm!
+        // Play D Major (white D1 38 + black F#1 42 + white A1 45):
         detector.processNoteOn(38, 100)
-        detector.processNoteOn(41, 100)
+        detector.processNoteOn(42, 100)
         detector.processNoteOn(45, 100)
         assertEquals(2, state.currentChord.get().rootKey)
+        assertEquals(ChordType.Major, state.currentChord.get().type)
+        detector.processNoteOff(38)
+        detector.processNoteOff(42)
+        detector.processNoteOff(45)
+
+        // Play 2-key Yamaha shortcut: white C2 (48) + black Bb1 (46) -> C Minor (Cm)!
+        detector.processNoteOn(48, 100)
+        detector.processNoteOn(46, 100)
+        assertEquals(0, state.currentChord.get().rootKey)
         assertEquals(ChordType.Minor, state.currentChord.get().type)
     }
 }

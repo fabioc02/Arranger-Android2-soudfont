@@ -90,9 +90,8 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
             return
         }
 
-        val physicalNote = note - com.example.MidiState.keyboardTranspose
         val isFullKeyboard = com.example.MidiState.chordFingeringMode == ChordFingeringMode.FULL_KEYBOARD
-        val isIsolatedLeft = channel == 2 || channel == 3 || physicalNote <= state.splitPoint
+        val isIsolatedLeft = note <= state.splitPoint
         val isLeftHand = isFullKeyboard || isIsolatedLeft
         if (isLeftHand) {
             if (velocity > 0) {
@@ -104,49 +103,6 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
                     heldKeys.clear()
                 }
                 pressedKeys.add(note)
-
-                val newlyPressedCount = if (lastConfirmedChordNotes.isEmpty()) {
-                    pressedKeys.size
-                } else {
-                    pressedKeys.count { !lastConfirmedChordNotes.contains(it) }
-                }
-
-                // Dedilhado na mão esquerda sem soltar o último dedo (Bass Run / Legato Bass Walk):
-                // Se o músico já tinha um acorde confirmado e:
-                // 1) Soltou 1 ou 2 dedos mantendo pelo menos 1 dedo preso (chordLockedUntilAllReleased == true) e bateu 1 tecla de dedilhado, OU
-                // 2) Manteve a tríade segurada (>60ms após confirmação) e bateu 1 nota grave de passagem abaixo do acorde:
-                val minConfirmed = lastConfirmedChordNotes.minOrNull() ?: 127
-                val isBassWalkUnderHeldTriad = !wasEmpty &&
-                    !chordLockedUntilAllReleased &&
-                    lastConfirmedChordNotes.size >= 3 &&
-                    pressedKeys.containsAll(lastConfirmedChordNotes) &&
-                    newlyPressedCount == 1 &&
-                    note < minConfirmed &&
-                    (nowNs - lastConfirmedTimeNs) > 60_000_000L
-
-                if (com.example.MidiState.leftHandBassWalkRetriggerEnabled &&
-                    ((chordLockedUntilAllReleased && !(pressedKeys.size >= 3 && newlyPressedCount >= 2)) || isBassWalkUnderHeldTriad)
-                ) {
-                    isLegatoBassRunActive = true
-                    val newBassPc = (note % 12 + 12) % 12
-                    val currentChord = state.currentChord.get()
-                    val updatedChord = currentChord.copy(bassKey = newBassPc)
-                    val prevBass = state.currentBassNote
-                    state.currentBassNote = newBassPc
-                    state.currentChord.set(updatedChord)
-                    com.example.MidiRhythmState.detectedChord = updatedChord
-                    if (state.leftHoldEnabled.get()) {
-                        heldKeys.add(note)
-                    } else {
-                        heldKeys.clear()
-                        heldKeys.addAll(pressedKeys)
-                    }
-                    if (prevBass != newBassPc) {
-                        onChordChanged?.invoke(updatedChord, newBassPc)
-                    }
-                    return
-                }
-
                 chordLockedUntilAllReleased = false
                 isLegatoBassRunActive = false
                 if (state.leftHoldEnabled.get()) {
@@ -166,9 +122,8 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
     }
 
     fun processNoteOff(note: Int, channel: Int = 0) {
-        val physicalNote = note - com.example.MidiState.keyboardTranspose
         val isFullKeyboard = com.example.MidiState.chordFingeringMode == ChordFingeringMode.FULL_KEYBOARD
-        val isLeftHand = isFullKeyboard || channel == 2 || channel == 3 || physicalNote <= state.splitPoint || pressedKeys.contains(note)
+        val isLeftHand = isFullKeyboard || note <= state.splitPoint || pressedKeys.contains(note)
         if (isLeftHand) {
             val wasRemoved = pressedKeys.remove(note)
             if (wasRemoved) {
@@ -271,7 +226,7 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
 
         // Confirm Restart (Proteção pós-Ending nos modos Full Keyboard e Guitar Mode):
         if (com.example.MidiState.confirmRestartProtected) {
-            val allInLeftZone = keys.all { (it - com.example.MidiState.keyboardTranspose) <= state.splitPoint }
+            val allInLeftZone = keys.all { it <= state.splitPoint }
             if (allInLeftZone && keys.size >= 3) {
                 com.example.MidiState.confirmRestartProtected = false
             } else {
@@ -293,7 +248,7 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
 
         state.currentBassNote = effectiveBass
         state.currentChord.set(chord)
-        com.example.MidiRhythmState.detectedChord = chord
+        com.example.MidiRhythmState.updateDetectedChordThreadSafe(chord)
 
         if (previousChord != chord || previousBass != effectiveBass) {
             onChordChanged?.invoke(chord, effectiveBass)

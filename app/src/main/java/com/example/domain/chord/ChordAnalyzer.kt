@@ -150,7 +150,7 @@ class ChordAnalyzer {
         val uniquePc = sortedNotes.map { (it % 12 + 12) % 12 }.distinct()
         if (sortedNotes.size >= 3 && uniquePc.size >= 3) {
             val span = sortedNotes.last() - sortedNotes.first()
-            if (span > 4) {
+            if (span > 3) {
                 detectFullFingered(sortedNotes, allowSlashBass = false)?.let { return it }
             }
         }
@@ -161,14 +161,14 @@ class ChordAnalyzer {
             return Chord(rootPc, ChordType.Major, rootPc)
         }
 
-        val lowerNotes = sortedNotes.dropLast(1).filter { rootNote - it in 1..4 }
-        if (lowerNotes.isNotEmpty()) {
+        val lowerNotes = sortedNotes.dropLast(1).filter { rootNote - it in 1..2 }
+        if (lowerNotes.isNotEmpty() && (sortedNotes.last() - sortedNotes.first() <= 3)) {
             val hasBlackLeft = lowerNotes.any { isBlackKey(it) }
             val hasWhiteLeft = lowerNotes.any { !isBlackKey(it) }
             val type = when {
                 hasBlackLeft && hasWhiteLeft -> ChordType.Minor7
-                hasBlackLeft -> ChordType.Dominant7
-                hasWhiteLeft -> ChordType.Minor
+                hasBlackLeft -> ChordType.Minor
+                hasWhiteLeft -> ChordType.Dominant7
                 else -> ChordType.Major
             }
             return Chord(rootPc, type, rootPc)
@@ -190,7 +190,7 @@ class ChordAnalyzer {
                 1 -> Chord(rootPc, ChordType.Major7, rootPc)
                 2, 10 -> Chord(rootPc, ChordType.Dominant7, rootPc)
                 3 -> Chord(rootPc, ChordType.Minor, rootPc)
-                7 -> Chord(rootPc, ChordType.OnePlusFive, rootPc)
+                7 -> Chord(rootPc, ChordType.Major, rootPc)
                 else -> detectFullFingered(sortedNotes, allowSlashBass = false)
                     ?: Chord(rootPc, ChordType.Major, rootPc)
             }
@@ -205,11 +205,22 @@ class ChordAnalyzer {
         val lowestPc = (sortedNotes.first() % 12 + 12) % 12
 
         if (uniquePitchClasses.size == 1) {
-            val type = if (sortedNotes.size >= 2) ChordType.OnePlusEight else ChordType.Major
-            return Chord(lowestPc, type, lowestPc)
+            return Chord(lowestPc, ChordType.Major, lowestPc)
         }
 
         if (uniquePitchClasses.size == 2) {
+            // Atalho Yamaha Multi-Finger (2 teclas próximas: Fundamental à direita + Preta/Branca 1..2 semitons à esquerda):
+            // Ex: C + Bb = Cm, D + C# = Dm, F + Eb = Fm, G + F# = Gm, A + G# = Am, C + B = C7
+            if (sortedNotes.size == 2 && (sortedNotes[1] - sortedNotes[0]) in 1..2) {
+                val lowerKey = sortedNotes[0]
+                val upperKey = sortedNotes[1]
+                val upperPc = (upperKey % 12 + 12) % 12
+                if (isBlackKey(lowerKey) && !isBlackKey(upperKey)) {
+                    return Chord(upperPc, ChordType.Minor, upperPc)
+                } else if (!isBlackKey(lowerKey) && !isBlackKey(upperKey)) {
+                    return Chord(upperPc, ChordType.Dominant7, upperPc)
+                }
+            }
             val n0 = uniquePitchClasses[0]
             val n1 = uniquePitchClasses[1]
             val secondPc = if (n0 == lowestPc) n1 else n0
@@ -217,14 +228,34 @@ class ChordAnalyzer {
             return when (diff) {
                 4 -> Chord(lowestPc, ChordType.Major, lowestPc)
                 3 -> Chord(lowestPc, ChordType.Minor, lowestPc)
-                7 -> Chord(lowestPc, ChordType.OnePlusFive, lowestPc)
+                7 -> Chord(lowestPc, ChordType.Major, lowestPc)
                 10 -> Chord(lowestPc, ChordType.Dominant7, lowestPc)
                 11 -> Chord(lowestPc, ChordType.Major7, lowestPc)
                 6 -> Chord(lowestPc, ChordType.Diminished, lowestPc)
                 8 -> Chord(secondPc, ChordType.Major, if (allowSlashBass) lowestPc else secondPc)
                 9 -> Chord(secondPc, ChordType.Minor, if (allowSlashBass) lowestPc else secondPc)
                 5 -> Chord(secondPc, ChordType.Major, if (allowSlashBass) lowestPc else secondPc)
+                1, 2 -> {
+                    val highNote = sortedNotes.last()
+                    val lowNote = sortedNotes.first()
+                    val highPc = (highNote % 12 + 12) % 12
+                    if (isBlackKey(lowNote)) {
+                        Chord(highPc, ChordType.Minor, highPc)
+                    } else {
+                        Chord(highPc, ChordType.Dominant7, highPc)
+                    }
+                }
                 else -> Chord(lowestPc, ChordType.Major, lowestPc)
+            }
+        }
+
+        // Atalho Yamaha Multi-Finger de 3 teclas adjacentes (Fundamental + 1 Preta + 1 Branca à esquerda -> Minor7):
+        if (sortedNotes.size == 3 && (sortedNotes[2] - sortedNotes[0]) <= 3) {
+            val rootNote = sortedNotes[2]
+            val rootPc = (rootNote % 12 + 12) % 12
+            val lowerTwo = sortedNotes.take(2)
+            if (lowerTwo.any { isBlackKey(it) } && lowerTwo.any { !isBlackKey(it) }) {
+                return Chord(rootPc, ChordType.Minor7, rootPc)
             }
         }
 

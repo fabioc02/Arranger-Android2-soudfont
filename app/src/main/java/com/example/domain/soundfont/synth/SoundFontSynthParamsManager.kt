@@ -627,6 +627,14 @@ object SoundFontSynthParamsManager {
         NativeAudioBridge.allNotesOff(ch)
     }
 
+    fun syncChannelToNative(channel: Int) {
+        val ch = channel.coerceIn(0, 16)
+        val cfg = channelConfigs[ch]
+        if (cfg != null) {
+            applyConfigToNativeChannel(ch, cfg)
+        }
+    }
+
     fun syncAllToNative() {
         for (ch in 0..16) {
             val cfg = channelConfigs[ch]

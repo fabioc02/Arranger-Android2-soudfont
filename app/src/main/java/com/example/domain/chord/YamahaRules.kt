@@ -92,48 +92,110 @@ class NativeSff1Rule(
         }
 
         val activeEngine = com.example.MidiState.activeArrangerEngine
-        if (activeEngine != com.example.ArrangerEngineType.YAMAHA) {
-            return NativeAudioBridge.transposeMultiEngineNote(
-                engineType = activeEngine.engineId,
-                srcMidiNote = note,
-                srcChannel = casm.sourceChannel.coerceIn(0, 15),
-                dstChannel = casm.destChannel.coerceIn(0, 15),
-                srcRoot = sourceChord.rootKey.coerceIn(0, 11),
-                srcChord = sourceChord.type.yamahaId,
-                ntr = ntrCode,
-                ntt = nttCode,
-                bassOn = bassOn,
-                highKey = highKey,
-                noteLow = noteLow,
-                noteHigh = noteHigh,
-                playedRoot = destinationChord.rootKey.coerceIn(0, 11),
-                playedChord = destinationChord.type.yamahaId,
-                bassPedalRoot = destinationChord.bassKey.coerceIn(0, 11),
-                korgWrapAroundKey = com.example.MidiState.korgWrapAroundKey.coerceIn(0, 11),
-                bassToLowest = com.example.MidiState.korgBassToLowest,
-                nttMode = com.example.MidiState.korgNttMode.modeId,
-                closeVoicingEnabled = com.example.MidiState.korgCloseVoicingEnabled,
-                octaveBassEnabled = com.example.MidiState.korgOctaveBassEnabled
-            )
+        return when (activeEngine) {
+            com.example.ArrangerEngineType.YAMAHA -> {
+                NativeAudioBridge.transposeStyleNote(
+                    srcMidiNote = note,
+                    srcChannel = casm.sourceChannel.coerceIn(0, 15),
+                    dstChannel = casm.destChannel.coerceIn(0, 15),
+                    srcRoot = sourceChord.rootKey.coerceIn(0, 11),
+                    srcChord = sourceChord.type.yamahaId,
+                    ntr = ntrCode,
+                    ntt = nttCode,
+                    bassOn = bassOn,
+                    highKey = highKey,
+                    noteLow = noteLow,
+                    noteHigh = noteHigh,
+                    rtr = casm.retriggerRule.id,
+                    playedRoot = destinationChord.rootKey.coerceIn(0, 11),
+                    playedChord = destinationChord.type.yamahaId,
+                    bassPedalRoot = destinationChord.bassKey.coerceIn(0, 11)
+                )
+            }
+            com.example.ArrangerEngineType.KORG_PA -> {
+                val effectiveWrapKey = if (com.example.MidiState.korgWrapAroundEnabled) {
+                    com.example.MidiState.korgWrapAroundKey.coerceIn(0, 11)
+                } else {
+                    -1
+                }
+                val effectiveNttMode = if (com.example.MidiState.korgNttTablesEnabled) {
+                    com.example.MidiState.korgNttMode.modeId
+                } else {
+                    -1
+                }
+                NativeAudioBridge.transposeMultiEngineNote(
+                    engineType = activeEngine.engineId,
+                    srcMidiNote = note,
+                    srcChannel = casm.sourceChannel.coerceIn(0, 15),
+                    dstChannel = casm.destChannel.coerceIn(0, 15),
+                    srcRoot = sourceChord.rootKey.coerceIn(0, 11),
+                    srcChord = sourceChord.type.yamahaId,
+                    ntr = ntrCode,
+                    ntt = nttCode,
+                    bassOn = bassOn,
+                    highKey = highKey,
+                    noteLow = noteLow,
+                    noteHigh = noteHigh,
+                    playedRoot = destinationChord.rootKey.coerceIn(0, 11),
+                    playedChord = destinationChord.type.yamahaId,
+                    bassPedalRoot = destinationChord.bassKey.coerceIn(0, 11),
+                    korgWrapAroundKey = effectiveWrapKey,
+                    bassToLowest = com.example.MidiState.korgBassToLowest,
+                    nttMode = effectiveNttMode,
+                    closeVoicingEnabled = com.example.MidiState.korgCloseVoicingEnabled,
+                    octaveBassEnabled = com.example.MidiState.korgOctaveBassEnabled
+                )
+            }
+            com.example.ArrangerEngineType.KETRON_SD -> {
+                val ketronNtt = if (com.example.MidiState.ketronRiffModeEnabled) 2 else 1
+                NativeAudioBridge.transposeMultiEngineNote(
+                    engineType = activeEngine.engineId,
+                    srcMidiNote = note,
+                    srcChannel = casm.sourceChannel.coerceIn(0, 15),
+                    dstChannel = casm.destChannel.coerceIn(0, 15),
+                    srcRoot = sourceChord.rootKey.coerceIn(0, 11),
+                    srcChord = sourceChord.type.yamahaId,
+                    ntr = ntrCode,
+                    ntt = nttCode,
+                    bassOn = bassOn,
+                    highKey = highKey,
+                    noteLow = noteLow,
+                    noteHigh = noteHigh,
+                    playedRoot = destinationChord.rootKey.coerceIn(0, 11),
+                    playedChord = destinationChord.type.yamahaId,
+                    bassPedalRoot = destinationChord.bassKey.coerceIn(0, 11),
+                    korgWrapAroundKey = highKey,
+                    bassToLowest = com.example.MidiState.ketronBassToLowest,
+                    nttMode = ketronNtt,
+                    closeVoicingEnabled = false,
+                    octaveBassEnabled = false
+                )
+            }
+            com.example.ArrangerEngineType.ROLAND_G8 -> {
+                NativeAudioBridge.transposeMultiEngineNote(
+                    engineType = activeEngine.engineId,
+                    srcMidiNote = note,
+                    srcChannel = casm.sourceChannel.coerceIn(0, 15),
+                    dstChannel = casm.destChannel.coerceIn(0, 15),
+                    srcRoot = sourceChord.rootKey.coerceIn(0, 11),
+                    srcChord = sourceChord.type.yamahaId,
+                    ntr = ntrCode,
+                    ntt = nttCode,
+                    bassOn = bassOn,
+                    highKey = highKey,
+                    noteLow = noteLow,
+                    noteHigh = noteHigh,
+                    playedRoot = destinationChord.rootKey.coerceIn(0, 11),
+                    playedChord = destinationChord.type.yamahaId,
+                    bassPedalRoot = destinationChord.bassKey.coerceIn(0, 11),
+                    korgWrapAroundKey = highKey,
+                    bassToLowest = com.example.MidiState.rolandBassInversionEnabled,
+                    nttMode = 0,
+                    closeVoicingEnabled = com.example.MidiState.rolandCloseVoicingEnabled,
+                    octaveBassEnabled = false
+                )
+            }
         }
-
-        return NativeAudioBridge.transposeStyleNote(
-            srcMidiNote = note,
-            srcChannel = casm.sourceChannel.coerceIn(0, 15),
-            dstChannel = casm.destChannel.coerceIn(0, 15),
-            srcRoot = sourceChord.rootKey.coerceIn(0, 11),
-            srcChord = sourceChord.type.yamahaId,
-            ntr = ntrCode,
-            ntt = nttCode,
-            bassOn = bassOn,
-            highKey = highKey,
-            noteLow = noteLow,
-            noteHigh = noteHigh,
-            rtr = casm.retriggerRule.id,
-            playedRoot = destinationChord.rootKey.coerceIn(0, 11),
-            playedChord = destinationChord.type.yamahaId,
-            bassPedalRoot = destinationChord.bassKey.coerceIn(0, 11)
-        )
     }
 }
 

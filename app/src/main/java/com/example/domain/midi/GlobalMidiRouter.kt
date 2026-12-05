@@ -31,13 +31,23 @@ object GlobalMidiRouter {
     // Rastreia notas de harmonia automática geradas para cada nota da melodia na mão direita (Right 1)
     private val activeHarmonyNotes = ConcurrentHashMap<Int, List<Int>>()
 
-    // Rastreia a nota transposta por octaveShift para cada ((canal shl 8) or notaOriginal) — zero Pair boxing!
+    // Rastreia a nota transposta por totalSemitoneShift para cada ((canal shl 8) or notaOriginal) — zero Pair boxing!
     private val activeShiftedNotes = ConcurrentHashMap<Int, Int>()
 
     private fun packShiftKey(ch: Int, rawNote: Int): Int = ((ch and 0xFF) shl 8) or (rawNote and 0xFF)
 
     // Rastreia a nota de baixo monofônica (nota mais grave da mão esquerda) para canais em modo Bass/Split (OMB 11.0)
     private val activeBassSplitNotePerChannel = ConcurrentHashMap<Int, Int>()
+
+    // Rastreia as teclas físicas atualmente pressionadas na mão esquerda e as notas sustentadas pelo Left Hold
+    private val activeLeftPhysicalKeys = ConcurrentHashMap.newKeySet<Int>()
+    private val latchedLeftNotesPerChannel = ConcurrentHashMap<Int, MutableSet<Int>>()
+    @Volatile
+    private var lastLeftHoldOnsetNs: Long = 0L
+
+    // Filtra ecos multi-canal simultâneos vindos do teclado físico (ex: PSR-S750 transmitindo Ch 1 + Ch 2/3 para a mesma tecla)
+    private val activePhysicalKeyChannel = IntArray(128) { -1 }
+    private val activePhysicalKeyOnsetNs = LongArray(128)
 
     private fun getMultiVoiceSlotChannel(slotIdx: Int): Int = when (slotIdx) {
         0 -> com.example.domain.models.VoiceEngine.CH_RIGHT1
@@ -49,7 +59,11 @@ object GlobalMidiRouter {
     private fun getMultiVoiceSlotAssignment(slotIdx: Int): Int = when (slotIdx) {
         0 -> MidiState.voice1Assignment
         1 -> MidiState.voice2Assignment
-        2 -> MidiState.voice3Assignment
+        2 -> {
+            val raw = MidiState.voice3Assignment
+            val leftVe = com.example.domain.models.VoiceEngine.channels.getOrNull(com.example.domain.models.VoiceEngine.CH_LEFT)
+            if (MidiState.isLeftSplitEnabled && leftVe?.isEnabled == true && raw != 1 && raw != 2) 1 else raw
+        }
         else -> MidiState.voice4Assignment
     }
 
@@ -80,10 +94,11 @@ object GlobalMidiRouter {
         } else {
             lowestNote
         }
+        val keepLeftHeld = MidiState.isLeftVoiceHoldEnabled
         for (slotIdx in 0..3) {
             val ch = getMultiVoiceSlotChannel(slotIdx)
             val assign = getMultiVoiceSlotAssignment(slotIdx)
-            if (assign != 2) {
+            if (assign != 2 || !MidiState.isLeftSplitEnabled) {
                 activeBassSplitNotePerChannel.remove(ch)?.let { prev ->
                     com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, prev, 0)
                 }
@@ -96,23 +111,29 @@ object GlobalMidiRouter {
                 }
                 continue
             }
+            val slotSf = veState.takeIf { it.isSoundFontMode }?.soundFontVoice
+                ?: com.example.MidiState.voiceManager?.takeIf { it.isChannelSoundFont(ch) }?.channelSoundFontRemap?.get(ch)
+            if (slotSf != null && MidiState.soundFontSynth.getChannelVoice(ch)?.id != slotSf.id) {
+                MidiState.soundFontSynth.setChannelVoice(ch, slotSf)
+            }
             if (activeBassTarget == null) {
                 // Todas as teclas da mão esquerda foram soltas:
-                // Se o Chord Hold (Memória) estiver desligado OU o acompanhamento estiver parado, envia NoteOff limpo!
-                if (!com.example.MidiRhythmState.isLeftHoldEnabled || !com.example.MidiRhythmState.isPlaying) {
+                // Se o Left Hold e o Chord Hold estiverem desligados, envia NoteOff limpo!
+                if (!keepLeftHeld) {
                     activeBassSplitNotePerChannel.remove(ch)?.let { prev ->
                         com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, prev, 0)
                     }
                 }
             } else {
-                val shifted = (activeBassTarget + (veState.octaveShift * 12)).coerceIn(0, 127)
+                val shiftSemitones = veState.totalSemitoneShift
+                val shifted = (activeBassTarget + shiftSemitones).coerceIn(0, 127)
                 val prev = activeBassSplitNotePerChannel[ch]
                 if (isNoteOffEvent) {
                     // REGRA CRÍTICA OMB 10/11: Em eventos NoteOff (soltando os dedos do acorde),
                     // NUNCA dispare um novo NoteOn nas notas restantes mais agudas!
                     // Apenas desligue a nota grave/dedilhada anterior caso ela tenha sido solta e o Left Hold esteja desligado.
-                    val releasedShifted = triggerNote?.let { (it + (veState.octaveShift * 12)).coerceIn(0, 127) }
-                    if (prev != null && (prev != shifted || prev == releasedShifted) && !com.example.MidiRhythmState.isLeftHoldEnabled) {
+                    val releasedShifted = triggerNote?.let { (it + shiftSemitones).coerceIn(0, 127) }
+                    if (prev != null && (prev != shifted || prev == releasedShifted) && !keepLeftHeld) {
                         activeBassSplitNotePerChannel.remove(ch)
                         com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, prev, 0)
                     }
@@ -121,7 +142,13 @@ object GlobalMidiRouter {
                         com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, prev, 0)
                     }
                     activeBassSplitNotePerChannel[ch] = shifted
-                    com.example.domain.midi_core.MidiDispatcher.sendNoteOn(ch, shifted, velocity.coerceIn(1, 127))
+                    val curvedVel = MidiState.applyTouchVelocityCurve(velocity)
+                    com.example.domain.midi_core.MidiDispatcher.sendNoteOn(ch, shifted, curvedVel)
+                } else if (MidiState.isLeftVoiceHoldEnabled && prev == shifted) {
+                    // Retrigger da mesma nota quando Left Hold estava segurando a nota anterior
+                    com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, prev, 0)
+                    val curvedVel = MidiState.applyTouchVelocityCurve(velocity)
+                    com.example.domain.midi_core.MidiDispatcher.sendNoteOn(ch, shifted, curvedVel)
                 }
             }
         }
@@ -135,20 +162,26 @@ object GlobalMidiRouter {
     private var pendingRouterChordFuture: java.util.concurrent.ScheduledFuture<*>? = null
 
     private fun scheduleRouterChordDetection(isFullKeyboardMode: Boolean) {
-        if (isThreeAdjacentSemitones(com.example.MidiRhythmState.activeArrangerNotes)) {
+        val initialNotes = com.example.MidiRhythmState.getActiveArrangerNotesSnapshot()
+        if (isThreeAdjacentSemitones(initialNotes)) {
             pendingRouterChordFuture?.cancel(false)
             return
         }
         val canEvaluate = if (isFullKeyboardMode) {
-            com.example.MidiRhythmState.activeArrangerNotes.size >= 3
+            initialNotes.size >= 3
         } else {
-            !chordLockedUntilAllReleased && com.example.MidiRhythmState.activeArrangerNotes.isNotEmpty()
+            !chordLockedUntilAllReleased && initialNotes.isNotEmpty()
         }
         if (!canEvaluate) return
 
         pendingRouterChordFuture?.cancel(false)
         pendingRouterChordFuture = chordDebounceScheduler.schedule({
-            val snapshot = com.example.MidiRhythmState.activeArrangerNotes.toList()
+            // Se a aba principal do Arranjador estiver ativa, o ChordDetectorCore do ArrangerEngine
+            // já executa a avaliação de acordes, evitando cálculo duplicado em duas threads!
+            if (MidiState.currentTab == "arranger" && !com.example.MidiRhythmState.showStyleCreator) {
+                return@schedule
+            }
+            val snapshot = com.example.MidiRhythmState.getActiveArrangerNotesSnapshot()
             if (isThreeAdjacentSemitones(snapshot)) return@schedule
             val stillValid = if (isFullKeyboardMode) {
                 snapshot.size >= 3
@@ -161,7 +194,7 @@ object GlobalMidiRouter {
                     MidiState.chordFingeringMode
                 )
                 if (newChord != null) {
-                    com.example.MidiRhythmState.detectedChord = newChord
+                    com.example.MidiRhythmState.updateDetectedChordThreadSafe(newChord)
                 }
             }
         }, 45L, java.util.concurrent.TimeUnit.MILLISECONDS)
@@ -198,31 +231,124 @@ object GlobalMidiRouter {
         }
     }
 
-    private fun sendShiftedNoteOn(targetCh: Int, rawNote: Int, velocity: Int, octaveShift: Int) {
+    private fun sendShiftedNoteOn(targetCh: Int, rawNote: Int, velocity: Int, semitoneShift: Int): Int {
         val curvedVelocity = MidiState.applyTouchVelocityCurve(velocity)
-        val shifted = (rawNote + octaveShift * 12).coerceIn(0, 127)
+        val shifted = (rawNote + semitoneShift).coerceIn(0, 127)
         val key = packShiftKey(targetCh, rawNote)
+        // Sempre desliga qualquer NoteOn anterior na mesma tecla/canal (mesmo se prevShifted == shifted),
+        // evitando que sintetizadores externos via USB MIDI (ex: Yamaha PSR-S750 com Local OFF) acumulem 2 vozes presas!
         activeShiftedNotes.put(key, shifted)?.let { prevShifted ->
-            if (prevShifted != shifted) {
-                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, prevShifted, 0)
-            }
+            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, prevShifted, 0)
         }
         com.example.domain.midi_core.MidiDispatcher.sendNoteOn(targetCh, shifted, curvedVelocity)
+        return shifted
     }
 
-    private fun sendShiftedNoteOff(targetCh: Int, rawNote: Int, velocity: Int, currentOctaveShift: Int) {
+    private fun sendShiftedNoteOff(targetCh: Int, rawNote: Int, velocity: Int, currentSemitoneShift: Int): Int {
         val key = packShiftKey(targetCh, rawNote)
-        val shifted = activeShiftedNotes.remove(key) ?: (rawNote + currentOctaveShift * 12).coerceIn(0, 127)
+        val shifted = activeShiftedNotes.remove(key) ?: (rawNote + currentSemitoneShift).coerceIn(0, 127)
         com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, shifted, velocity)
+        return shifted
+    }
+
+    /**
+     * Garante que qualquer tecla física solta (NoteOff) desligue imediatamente sua nota ativa em TODOS os canais ao vivo (0..3),
+     * independentemente de o estado de Split, Sync Start, Oitava ou Aba ter mudado enquanto a tecla estava pressionada!
+     */
+    private fun releaseRawNoteFromAllLiveChannels(rawNote: Int, velocity: Int) {
+        val r1Ch = com.example.domain.models.VoiceEngine.CH_RIGHT1
+        for (slotIdx in 0..3) {
+            val slotCh = getMultiVoiceSlotChannel(slotIdx)
+            val assign = getMultiVoiceSlotAssignment(slotIdx)
+            val modeId = getMultiVoiceSlotModeId(slotIdx)
+            val isLeftHeldSlot = (assign == 1 || assign == 2) && MidiState.isLeftVoiceHoldEnabled && MidiState.isLeftSplitEnabled
+            if (isLeftHeldSlot) continue
+
+            val key = packShiftKey(slotCh, rawNote)
+            val activeShifted = activeShiftedNotes.remove(key)
+            if (activeShifted != null) {
+                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(slotCh, activeShifted, velocity)
+                latchedLeftNotesPerChannel[slotCh]?.remove(activeShifted)
+                if (slotCh == r1Ch || modeId == 2 || assign == 0) {
+                    triggerRightHandHarmonyOff(activeShifted, slotCh)
+                    triggerRightHandHarmonyOff(rawNote, slotCh)
+                }
+            } else if ((assign == 1 || assign == 2) && !MidiState.isLeftVoiceHoldEnabled) {
+                val slotShift = com.example.domain.models.VoiceEngine.channels.getOrNull(slotCh)?.totalSemitoneShift ?: 0
+                val fallbackShifted = (rawNote + slotShift).coerceIn(0, 127)
+                if (latchedLeftNotesPerChannel[slotCh]?.remove(fallbackShifted) == true) {
+                    com.example.domain.midi_core.MidiDispatcher.sendNoteOff(slotCh, fallbackShifted, velocity)
+                }
+            }
+        }
+    }
+
+    fun releaseChannelShiftedNotes(targetCh: Int) {
+        val it = activeShiftedNotes.entries.iterator()
+        while (it.hasNext()) {
+            val entry = it.next()
+            val ch = (entry.key ushr 8) and 0xFF
+            if (ch == targetCh) {
+                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, entry.value, 0)
+                it.remove()
+            }
+        }
+        latchedLeftNotesPerChannel.remove(targetCh)?.forEach { note ->
+            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, note, 0)
+        }
+        activeBassSplitNotePerChannel.remove(targetCh)?.let { prev ->
+            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, prev, 0)
+        }
+        NativeAudioBridge.allNotesOff(targetCh)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(targetCh, 123, 0)
+    }
+
+    fun releaseHeldLeftVoiceNotes() {
+        val leftChannels = mutableSetOf(com.example.domain.models.VoiceEngine.CH_LEFT)
+        for (slotIdx in 0..3) {
+            val assign = getMultiVoiceSlotAssignment(slotIdx)
+            if (assign == 1 || assign == 2) {
+                leftChannels.add(getMultiVoiceSlotChannel(slotIdx))
+            }
+        }
+        latchedLeftNotesPerChannel.forEach { (ch, notes) ->
+            leftChannels.add(ch)
+            notes.forEach { note ->
+                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, note, 0)
+            }
+        }
+        latchedLeftNotesPerChannel.clear()
+        val it = activeShiftedNotes.entries.iterator()
+        while (it.hasNext()) {
+            val entry = it.next()
+            val ch = (entry.key ushr 8) and 0xFF
+            if (ch in leftChannels) {
+                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, entry.value, 0)
+                it.remove()
+            }
+        }
+        activeBassSplitNotePerChannel.forEach { (ch, prev) ->
+            leftChannels.add(ch)
+            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, prev, 0)
+        }
+        activeBassSplitNotePerChannel.clear()
+        leftChannels.forEach { ch ->
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 64, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 123, 0)
+            NativeAudioBridge.allNotesOff(ch)
+        }
     }
 
     fun resetLeftHandLatch() {
         chordLockedUntilAllReleased = false
-        com.example.MidiRhythmState.activeArrangerNotes.clear()
-        activeBassSplitNotePerChannel.forEach { (ch, prev) ->
-            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, prev, 0)
+        com.example.MidiRhythmState.clearActiveArrangerNotesThreadSafe()
+        activeLeftPhysicalKeys.clear()
+        for (i in 0 until 128) {
+            activePhysicalKeyChannel[i] = -1
+            activePhysicalKeyOnsetNs[i] = 0L
         }
-        activeBassSplitNotePerChannel.clear()
+        lastLeftHoldOnsetNs = 0L
+        releaseHeldLeftVoiceNotes()
         releaseAllHarmonyNotes()
     }
 
@@ -404,50 +530,64 @@ object GlobalMidiRouter {
             val nowNs = System.nanoTime()
 
             if (isNoteOn || isNoteOff || command == 0xB0 || command == 0xE0 || command == 0xD0) {
+                // Filtro RTOS de Deduplicação Multi-Canal de Teclado Físico (canais 0..3):
+                // Quando o PSR-S750 transmite simultaneamente a mesma tecla física em 2 canais MIDI (ex: Right 1 + Right 2 ou Left),
+                // trava a tecla física no primeiro canal que a acionou até o NoteOff correspondente.
+                if ((isNoteOn || isNoteOff) && channel in 0..3) {
+                    val safePitch = data1 and 0x7F
+                    if (isNoteOn) {
+                        val prevCh = activePhysicalKeyChannel[safePitch]
+                        val prevNs = activePhysicalKeyOnsetNs[safePitch]
+                        if (prevCh != -1 && prevCh != channel && kotlin.math.abs(nowNs - prevNs) < 45_000_000L) {
+                            return@add
+                        }
+                        activePhysicalKeyChannel[safePitch] = channel
+                        activePhysicalKeyOnsetNs[safePitch] = nowNs
+                    } else if (isNoteOff) {
+                        // REGRA CRÍTICA RTOS: NUNCA bloquear NoteOff entre canais 0..3!
+                        // Se o teclado físico enviou NoteOn em ch=0 e ch=2 (Dual/Split) e o NoteOff chegou primeiro
+                        // ou apenas em um dos canais, bloquear o NoteOff deixava a tecla presa infinitamente!
+                        activePhysicalKeyChannel[safePitch] = -1
+                    }
+                }
+
                 if (!com.example.MidiRhythmState.isRecording && (MidiState.isArrangerMode || MidiState.currentTab == "arranger") && (isNoteOn || isNoteOff)) {
-                    val physicalNote = data1 - MidiState.keyboardTranspose
                     val isFullKeyboardMode = MidiState.chordFingeringMode == ChordFingeringMode.FULL_KEYBOARD
-                    val isLeftHand = isFullKeyboardMode || channel == 2 || channel == 3 || physicalNote <= MidiState.splitPoint
+                    // Ponto de Split físico no teclado (padrão Tecla 19 = F#2 = Nota MIDI 54 no PSR-S750 de 61 teclas):
+                    // Nunca força channel == 2/3 acima de MidiState.splitPoint para a mão esquerda!
+                    val isLeftHand = isFullKeyboardMode || (data1 <= MidiState.splitPoint)
 
                     if (isNoteOff) {
-                        val idx = com.example.MidiRhythmState.activeArrangerNotes.indexOf(data1)
-                        if (idx != -1) {
-                            com.example.MidiRhythmState.activeArrangerNotes.removeAt(idx)
+                        val wasRemoved = com.example.MidiRhythmState.removeActiveArrangerNoteThreadSafe(data1)
+                        if (wasRemoved) {
                             // Ao soltar teclas (NoteOff), NUNCA dispara novas notas no Bass/Split e NUNCA reavalia acorde!
                             pendingRouterChordFuture?.cancel(false)
-                            updateBassSplitVoices(
-                                com.example.MidiRhythmState.activeArrangerNotes.toList(),
-                                velocity = 0,
-                                isNoteOffEvent = true,
-                                triggerNote = data1
-                            )
-                            chordLockedUntilAllReleased = com.example.MidiRhythmState.activeArrangerNotes.isNotEmpty()
+                            val remainingNotes = com.example.MidiRhythmState.getActiveArrangerNotesSnapshot()
+                            if (MidiState.isLeftSplitEnabled) {
+                                updateBassSplitVoices(
+                                    remainingNotes,
+                                    velocity = 0,
+                                    isNoteOffEvent = true,
+                                    triggerNote = data1
+                                )
+                            }
+                            chordLockedUntilAllReleased = remainingNotes.isNotEmpty()
                         }
                     } else if (isNoteOn && isLeftHand) {
                         val isFixationLocked = MidiState.chordFixationPedalActive
                         if (!isFixationLocked) {
-                            val wasEmpty = com.example.MidiRhythmState.activeArrangerNotes.isEmpty()
-                            if (!com.example.MidiRhythmState.activeArrangerNotes.contains(data1)) {
-                                com.example.MidiRhythmState.activeArrangerNotes.add(data1)
+                            com.example.MidiRhythmState.addActiveArrangerNoteThreadSafe(data1)
+                            val currentSnapshot = com.example.MidiRhythmState.getActiveArrangerNotesSnapshot()
+                            chordLockedUntilAllReleased = false
+                            if (MidiState.isLeftSplitEnabled) {
+                                updateBassSplitVoices(
+                                    currentSnapshot,
+                                    velocity = data2,
+                                    isNoteOffEvent = false,
+                                    triggerNote = data1
+                                )
                             }
-                            if (wasEmpty || com.example.MidiRhythmState.activeArrangerNotes.size >= 3) {
-                                chordLockedUntilAllReleased = false
-                            }
-                            updateBassSplitVoices(
-                                com.example.MidiRhythmState.activeArrangerNotes.toList(),
-                                velocity = data2,
-                                isNoteOffEvent = false,
-                                triggerNote = data1
-                            )
-                            if (chordLockedUntilAllReleased) {
-                                val newBassPc = (data1 % 12 + 12) % 12
-                                val curChord = com.example.MidiRhythmState.detectedChord
-                                if (curChord != null) {
-                                    com.example.MidiRhythmState.detectedChord = curChord.copy(bassKey = newBassPc)
-                                }
-                            } else {
-                                scheduleRouterChordDetection(isFullKeyboardMode)
-                            }
+                            scheduleRouterChordDetection(isFullKeyboardMode)
                         }
                     }
                 }
@@ -493,7 +633,12 @@ object GlobalMidiRouter {
                                 com.example.domain.midi_core.MidiDispatcher.sendNoteOn(targetCh, monitoredNote, data2)
                             }
                         } else if (isNoteOff) {
-                            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, monitoredNote, data2)
+                            if (!com.example.MidiRhythmState.creatorEngine.isNoteActivelyPlayingFromSequencer(targetCh, monitoredNote)) {
+                                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, monitoredNote, data2)
+                            }
+                            if (monitoredNote != data1 && !com.example.MidiRhythmState.creatorEngine.isNoteActivelyPlayingFromSequencer(targetCh, data1)) {
+                                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, data1, data2)
+                            }
                         } else if (command == 0xB0 &&
                             data1 != 0 && data1 != 6 && data1 != 7 && data1 != 10 && data1 != 32 && data1 != 38 &&
                             data1 !in 71..78 && data1 !in 91..95 && data1 !in 98..101 && data1 !in 120..127 &&
@@ -525,22 +670,67 @@ object GlobalMidiRouter {
                         com.example.domain.midi_core.MidiDispatcher.sendPitchBend(synthCh, data1, data2)
                     }
                 } else {
-                    val physicalNote = data1 - MidiState.keyboardTranspose
                     val r1Ch = com.example.domain.models.VoiceEngine.CH_RIGHT1
 
                     val isArrangerActive = MidiState.isArrangerMode || MidiState.currentTab == "arranger"
                     val isFullKeyboardMode = MidiState.chordFingeringMode == ChordFingeringMode.FULL_KEYBOARD
-                    val isLeftZoneKey = isArrangerActive && !isFullKeyboardMode && (channel == 2 || channel == 3 || physicalNote <= MidiState.splitPoint)
+                    val isSplitActiveForKeyboard = MidiState.isLeftSplitEnabled || com.example.MidiRhythmState.isPlaying || MidiState.syncStartArmed
+                    // Ponto de Split estrito na tecla física configurada (padrão Tecla 19 = F#2 = Nota 54 no PSR-S750):
+                    val isLeftZoneKey = isArrangerActive && !isFullKeyboardMode && isSplitActiveForKeyboard && (data1 <= MidiState.splitPoint)
 
-                    if (isLeftZoneKey && (isNoteOn || isNoteOff)) {
+                    if (isNoteOff) {
+                        activeLeftPhysicalKeys.remove(data1)
+                        releaseRawNoteFromAllLiveChannels(data1, data2)
+                    } else if (isLeftZoneKey && isNoteOn) {
+                        val wasAllLeftKeysReleased = activeLeftPhysicalKeys.isEmpty()
+                        val isNewHoldChordWindow = (nowNs - lastLeftHoldOnsetNs) > 85_000_000L
+                        if (MidiState.isLeftVoiceHoldEnabled && (wasAllLeftKeysReleased || isNewHoldChordWindow)) {
+                            // Nova nota/acorde na mão esquerda com Left Voice Hold ativo:
+                            // desliga apenas as notas das teclas que já foram fisicamente soltas!
+                            val stillPressedRaw = activeLeftPhysicalKeys.toSet()
+                            if (wasAllLeftKeysReleased) {
+                                releaseHeldLeftVoiceNotes()
+                            } else {
+                                for (slotIdx in 0..3) {
+                                    val slotCh = getMultiVoiceSlotChannel(slotIdx)
+                                    val assign = getMultiVoiceSlotAssignment(slotIdx)
+                                    if (assign != 1 && assign != 2) continue
+                                    val slotShift = com.example.domain.models.VoiceEngine.channels.getOrNull(slotCh)?.totalSemitoneShift ?: 0
+                                    val keepShifted = stillPressedRaw.map { (it + slotShift).coerceIn(0, 127) }.toSet()
+                                    val latchedSet = latchedLeftNotesPerChannel[slotCh]
+                                    if (latchedSet != null) {
+                                        val toRelease = latchedSet.filter { !keepShifted.contains(it) }
+                                        toRelease.forEach { n ->
+                                            latchedSet.remove(n)
+                                            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(slotCh, n, 0)
+                                        }
+                                    }
+                                    val shiftIter = activeShiftedNotes.entries.iterator()
+                                    while (shiftIter.hasNext()) {
+                                        val entry = shiftIter.next()
+                                        val ch = (entry.key ushr 8) and 0xFF
+                                        val raw = entry.key and 0xFF
+                                        if (ch == slotCh && !stillPressedRaw.contains(raw)) {
+                                            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(slotCh, entry.value, 0)
+                                            shiftIter.remove()
+                                        }
+                                    }
+                                }
+                            }
+                            lastLeftHoldOnsetNs = nowNs
+                        } else if (wasAllLeftKeysReleased) {
+                            lastLeftHoldOnsetNs = nowNs
+                        }
+                        activeLeftPhysicalKeys.add(data1)
+
                         for (slotIdx in 0..3) {
                             val slotCh = getMultiVoiceSlotChannel(slotIdx)
                             val assign = getMultiVoiceSlotAssignment(slotIdx)
                             if (assign != 1) continue
                             val slotState = com.example.domain.models.VoiceEngine.channels.getOrNull(slotCh)
-                            val slotEnabled = slotState?.isEnabled == true
+                            val slotEnabled = slotState?.isEnabled == true && MidiState.isLeftSplitEnabled
                             if (!slotEnabled) continue
-                            val slotOct = slotState?.octaveShift ?: 0
+                            val slotShift = slotState?.totalSemitoneShift ?: 0
                             val slotSf = slotState?.takeIf { it.isSoundFontMode }?.soundFontVoice
                                 ?: com.example.MidiState.voiceManager?.takeIf { it.isChannelSoundFont(slotCh) }?.channelSoundFontRemap?.get(slotCh)
                             if (slotSf != null && MidiState.soundFontSynth.getChannelVoice(slotCh)?.id != slotSf.id) {
@@ -549,12 +739,11 @@ object GlobalMidiRouter {
                             val slotHasSf = slotSf != null || com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(slotCh)
                             val slotCanPlay = slotHasSf || isSoundFontMode || enableLiveMidiEcho || com.example.MidiRhythmState.isLocalControlOff
                             if (slotCanPlay) {
-                                if (isNoteOn) {
-                                    if (canTriggerLiveNoteOn(slotCh, data1, nowNs)) {
-                                        sendShiftedNoteOn(slotCh, data1, data2, slotOct)
+                                if (canTriggerLiveNoteOn(slotCh, data1, nowNs)) {
+                                    val shifted = sendShiftedNoteOn(slotCh, data1, data2, slotShift)
+                                    if (MidiState.isLeftVoiceHoldEnabled) {
+                                        latchedLeftNotesPerChannel.getOrPut(slotCh) { ConcurrentHashMap.newKeySet() }.add(shifted)
                                     }
-                                } else {
-                                    sendShiftedNoteOff(slotCh, data1, data2, slotOct)
                                 }
                             }
                         }
@@ -567,7 +756,7 @@ object GlobalMidiRouter {
                             val slotState = com.example.domain.models.VoiceEngine.channels.getOrNull(slotCh)
                             val slotEnabled = if (slotCh == r1Ch) slotState?.isEnabled != false else slotState?.isEnabled == true
                             if (!slotEnabled) continue
-                            val slotOct = slotState?.octaveShift ?: 0
+                            val slotShift = slotState?.totalSemitoneShift ?: 0
                             val slotSf = slotState?.takeIf { it.isSoundFontMode }?.soundFontVoice
                                 ?: com.example.MidiState.voiceManager?.takeIf { it.isChannelSoundFont(slotCh) }?.channelSoundFontRemap?.get(slotCh)
                             if (slotSf != null && MidiState.soundFontSynth.getChannelVoice(slotCh)?.id != slotSf.id) {
@@ -578,18 +767,11 @@ object GlobalMidiRouter {
                             if (slotHasSf || isSoundFontMode || enableLiveMidiEcho || com.example.MidiRhythmState.isLocalControlOff) {
                                 if (isNoteOn) {
                                     if (canTriggerLiveNoteOn(slotCh, data1, nowNs)) {
-                                        sendShiftedNoteOn(slotCh, data1, data2, slotOct)
-                                        if (!isSlotDrum && (physicalNote > MidiState.splitPoint || isFullKeyboardMode) && (slotCh == r1Ch || modeId == 2)) {
-                                            val melodyNote = (data1 + slotOct * 12).coerceIn(0, 127)
+                                        sendShiftedNoteOn(slotCh, data1, data2, slotShift)
+                                        if (!isSlotDrum && (data1 > MidiState.splitPoint || isFullKeyboardMode || !MidiState.isLeftSplitEnabled) && (slotCh == r1Ch || modeId == 2)) {
+                                            val melodyNote = (data1 + slotShift).coerceIn(0, 127)
                                             triggerRightHandHarmonyOn(melodyNote, data2, slotCh, forceLayerHarmony = (modeId == 2))
                                         }
-                                    }
-                                } else if (isNoteOff) {
-                                    sendShiftedNoteOff(slotCh, data1, data2, slotOct)
-                                    if (slotCh == r1Ch || modeId == 2) {
-                                        val melodyNote = (data1 + slotOct * 12).coerceIn(0, 127)
-                                        triggerRightHandHarmonyOff(melodyNote, slotCh)
-                                        triggerRightHandHarmonyOff(data1, slotCh)
                                     }
                                 } else if (command == 0xB0 &&
                                     data1 != 0 && data1 != 6 && data1 != 7 && data1 != 10 && data1 != 32 && data1 != 38 &&
@@ -601,16 +783,6 @@ object GlobalMidiRouter {
                                     com.example.domain.midi_core.MidiDispatcher.sendPitchBend(slotCh, data1, data2)
                                 } else if (command == 0xD0 && slotCh == r1Ch) {
                                     MidiState.sendChannelPressure(slotCh, data1)
-                                }
-                            }
-                        }
-
-                        if (isNoteOff && (channel == 2 || channel == 3 || physicalNote <= MidiState.splitPoint)) {
-                            for (slotIdx in 0..3) {
-                                val slotCh = getMultiVoiceSlotChannel(slotIdx)
-                                if (getMultiVoiceSlotAssignment(slotIdx) == 1) {
-                                    val slotOct = com.example.domain.models.VoiceEngine.channels.getOrNull(slotCh)?.octaveShift ?: 0
-                                    sendShiftedNoteOff(slotCh, data1, data2, slotOct)
                                 }
                             }
                         }

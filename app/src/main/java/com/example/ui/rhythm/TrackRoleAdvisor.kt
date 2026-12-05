@@ -255,6 +255,15 @@ fun TrackRoleCollapsibleBanner(
 ) {
     var showTutorialModal by remember { mutableStateOf(false) }
     var showInlineDetails by remember { mutableStateOf(false) }
+    val isRecording = com.example.MidiRhythmState.isRecording
+
+    // Nunca manter tutoriais ou dicas abertos atrapalhando durante a gravação!
+    LaunchedEffect(isRecording) {
+        if (isRecording) {
+            showInlineDetails = false
+            showTutorialModal = false
+        }
+    }
 
     val role = remember(selectedTrack?.channel) {
         selectedTrack?.let { TrackRoleAdvisor.getRoleForChannel(it.channel) }
@@ -264,13 +273,12 @@ fun TrackRoleCollapsibleBanner(
         selectedTrack?.isDrumTrack,
         selectedTrack?.program,
         selectedTrack?.bankMsb,
-        selectedTrack?.soundFontVoice?.id,
-        selectedTrack?.notes?.size
+        selectedTrack?.soundFontVoice?.id
     ) {
         selectedTrack?.let { TrackRoleAdvisor.inspectTrackNonBlocking(it) }
     }
 
-    if (showTutorialModal) {
+    if (showTutorialModal && !isRecording) {
         TrackRoleTutorialDialog(
             currentChannel1Based = selectedTrack?.channel ?: 10,
             onDismiss = { showTutorialModal = false }
@@ -281,13 +289,13 @@ fun TrackRoleCollapsibleBanner(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        // Barra compacta de 1 linha (não polui a interface)
+        // Barra compacta de 1 linha (não polui a interface e nunca abre sozinha na gravação)
         Surface(
             color = Color(0xFF141C24),
             shape = RoundedCornerShape(6.dp),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
-                if (advisoryWarning != null) Color(0xFFFFB300) else Color(0xFF263238)
+                if (advisoryWarning != null && !isRecording) Color(0xFFFFB300) else Color(0xFF263238)
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -300,7 +308,11 @@ fun TrackRoleCollapsibleBanner(
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .clickable { showInlineDetails = !showInlineDetails },
+                            .clickable {
+                                if (!isRecording) {
+                                    showInlineDetails = !showInlineDetails
+                                }
+                            },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -331,7 +343,21 @@ fun TrackRoleCollapsibleBanner(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (advisoryWarning != null) {
+                        if (showInlineDetails) {
+                            Surface(
+                                color = Color(0xFFB71C1C),
+                                shape = RoundedCornerShape(4.dp),
+                                modifier = Modifier.clickable { showInlineDetails = false }
+                            ) {
+                                Text(
+                                    text = "✕ Fechar Dica",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        } else if (advisoryWarning != null && !isRecording) {
                             Surface(
                                 color = Color(0xFFFF6F00).copy(alpha = 0.25f),
                                 shape = RoundedCornerShape(4.dp),
@@ -349,26 +375,28 @@ fun TrackRoleCollapsibleBanner(
                             }
                         }
 
-                        Surface(
-                            color = Color(0xFF006064),
-                            shape = RoundedCornerShape(4.dp),
-                            modifier = Modifier
-                                .testTag("track_role_tutorial_button")
-                                .clickable { showTutorialModal = true }
-                        ) {
-                            Text(
-                                text = "📘 Guia de Tracks (Ch 9-16)",
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF80DEEA),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
-                            )
+                        if (!isRecording) {
+                            Surface(
+                                color = Color(0xFF006064),
+                                shape = RoundedCornerShape(4.dp),
+                                modifier = Modifier
+                                    .testTag("track_role_tutorial_button")
+                                    .clickable { showTutorialModal = !showTutorialModal }
+                            ) {
+                                Text(
+                                    text = "📘 Guia de Tracks (Ch 9-16)",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF80DEEA),
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                )
+                            }
                         }
                     }
                 }
 
-                // Painel expansível sob demanda (escondido por padrão)
-                AnimatedVisibility(visible = showInlineDetails && role != null) {
+                // Painel expansível SOMENTE sob demanda (escondido por padrão e fechado automaticamente ao gravar)
+                AnimatedVisibility(visible = showInlineDetails && !isRecording && role != null) {
                     if (role != null) {
                         Column(
                             modifier = Modifier
@@ -376,14 +404,34 @@ fun TrackRoleCollapsibleBanner(
                                 .padding(top = 6.dp)
                                 .background(Color(0xFF0B1016), RoundedCornerShape(6.dp))
                                 .padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text(
-                                text = "🎸 Instrumentos Típicos: ${role.typicalInstruments}",
-                                fontSize = 10.sp,
-                                color = Color(0xFF80D8FF),
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "🎸 Instrumentos Típicos: ${role.typicalInstruments}",
+                                    fontSize = 10.sp,
+                                    color = Color(0xFF80D8FF),
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Surface(
+                                    color = Color(0xFFB71C1C),
+                                    shape = RoundedCornerShape(4.dp),
+                                    modifier = Modifier.clickable { showInlineDetails = false }
+                                ) {
+                                    Text(
+                                        text = "✕ Fechar",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
                             Text(
                                 text = "⚙️ Regra nos Motores (Yamaha/Korg/Ketron/Roland): ${role.transpositionRuleSummary}",
                                 fontSize = 10.sp,
@@ -399,38 +447,37 @@ fun TrackRoleCollapsibleBanner(
                                 fontSize = 9.sp,
                                 color = Color(0xFFB0BEC5)
                             )
-                        }
-                    }
-                }
 
-                // Se houver um aviso suave não-bloqueante, mostra uma faixa compacta clicável
-                if (advisoryWarning != null) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp)
-                            .background(Color(0xFF3E2723).copy(alpha = 0.55f), RoundedCornerShape(5.dp))
-                            .border(1.dp, Color(0xFFFFB300).copy(alpha = 0.5f), RoundedCornerShape(5.dp))
-                            .padding(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = advisoryWarning.title,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFFFD54F)
-                        )
-                        Text(
-                            text = advisoryWarning.message,
-                            fontSize = 9.sp,
-                            color = Color(0xFFFFECB3)
-                        )
-                        Text(
-                            text = "✅ Livre (Não Bloqueado): ${advisoryWarning.tip}",
-                            fontSize = 9.sp,
-                            color = Color(0xFFA5D6A7),
-                            fontWeight = FontWeight.Medium
-                        )
+                            if (advisoryWarning != null) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 4.dp)
+                                        .background(Color(0xFF3E2723).copy(alpha = 0.55f), RoundedCornerShape(5.dp))
+                                        .border(1.dp, Color(0xFFFFB300).copy(alpha = 0.5f), RoundedCornerShape(5.dp))
+                                        .padding(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = advisoryWarning.title,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFFFD54F)
+                                    )
+                                    Text(
+                                        text = advisoryWarning.message,
+                                        fontSize = 9.sp,
+                                        color = Color(0xFFFFECB3)
+                                    )
+                                    Text(
+                                        text = "✅ Livre (Não Bloqueado): ${advisoryWarning.tip}",
+                                        fontSize = 9.sp,
+                                        color = Color(0xFFA5D6A7),
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -445,17 +492,37 @@ fun TrackRoleTutorialDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true
+        ),
         containerColor = Color(0xFF0F172A),
         titleContentColor = Color.White,
         textContentColor = Color.White,
         title = {
             Column {
-                Text(
-                    "📘 Guia Oficial das 8 Tracks do Ritmo (Canais 9 a 16)",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF00E5FF)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "📘 Guia Oficial das 8 Tracks (Canais 9 a 16)",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF00E5FF),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.height(28.dp)
+                    ) {
+                        Text("✕ Fechar", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "Onde gravar cada instrumento para que os 4 motores (Yamaha, Korg, Ketron e Roland) transponham perfeitamente (Nenhum instrumento é bloqueado!)",
                     fontSize = 11.sp,
@@ -467,7 +534,7 @@ fun TrackRoleTutorialDialog(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(410.dp),
+                    .height(390.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(TrackRoleAdvisor.ALL_TRACK_ROLES) { spec ->
@@ -548,7 +615,7 @@ fun TrackRoleTutorialDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00ACC1))
             ) {
-                Text("Entendi", fontWeight = FontWeight.Bold)
+                Text("Fechar Guia", fontWeight = FontWeight.Bold)
             }
         }
     )

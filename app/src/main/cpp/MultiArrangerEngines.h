@@ -256,8 +256,21 @@ public:
 
         const bool isBassTrack = (dstChannel == 10 || bassOn || ntt == 3);
         const int32_t chordIdx38 = normalizeChordIndex38(playedChord);
+        const int32_t srcChordIdx38 = normalizeChordIndex38(srcChord);
         const ChordToneProfile targetProfile = getChordToneProfile(chordIdx38);
-        const ChordToneProfile srcProfile = getChordToneProfile(normalizeChordIndex38(srcChord));
+        const ChordToneProfile srcProfile = getChordToneProfile(srcChordIdx38);
+
+        // Short-circuit quando o acorde tocado é idêntico ao acorde fonte (ex: Dó Maior/CMaj7 sem inversão de baixo)
+        // para preservar 100% do riff original gravado sem deslocamentos desnecessários:
+        const bool isSameRootAndChord = (normPlayedRoot == normSrcRoot) &&
+            (chordIdx38 == srcChordIdx38 || (targetProfile.thirdSemis == srcProfile.thirdSemis && targetProfile.fifthSemis == srcProfile.fifthSemis && targetProfile.isTriadOnly == srcProfile.isTriadOnly));
+        if (isSameRootAndChord && (!isBassTrack || !korgBassToLowest || normBassPedal == normPlayedRoot) && !korgCloseVoicingEnabled) {
+            int32_t directNote = srcMidiNote;
+            if (isBassTrack && korgOctaveBass && (directNote - 12) >= 24) {
+                directNote -= 12;
+            }
+            return std::clamp(directNote, 0, 127);
+        }
 
         // 1+8 (Uníssono/Oitava) e 1+5 (Power Chord): silencia ou redireciona terças/sétimas nas tracks harmônicas
         const int32_t noteFromSrcRoot = srcMidiNote - normSrcRoot;
@@ -304,14 +317,16 @@ public:
             if (isSlashChord && relPc == 0) {
                 // Nota fundamental do baixo no tempo forte -> Toca a nota mais grave da mão esquerda (Slash Bass)
                 int32_t slashDelta = normBassPedal - normSrcRoot;
-                const int32_t wrapKey = (korgWrapAroundKey >= 0 && korgWrapAroundKey <= 11) ? korgWrapAroundKey : highKey;
+                const int32_t wrapKey = (korgWrapAroundKey >= 0 && korgWrapAroundKey <= 11)
+                    ? korgWrapAroundKey
+                    : std::clamp(highKey, 0, 11);
                 if ((normSrcRoot + ((slashDelta % 12 + 12) % 12)) > wrapKey) {
                     slashDelta = ((slashDelta % 12 + 12) % 12) - 12;
                 } else {
                     slashDelta = ((slashDelta % 12 + 12) % 12);
                 }
                 int32_t outBass = srcMidiNote + slashDelta;
-                return foldKorgBassNote(outBass, noteLow, noteHigh, korgWrapAroundKey, korgOctaveBass);
+                return foldKorgBassNote(outBass, noteLow, noteHigh, korgWrapAroundKey, korgOctaveBass, slashDelta);
             }
 
             // Adaptação Paralela Cirúrgica da Korg (0x06000cdd):
@@ -338,10 +353,10 @@ public:
                 } else if (targetProfile.seventhSemis <= 11) {
                     adaptedPc = targetProfile.seventhSemis;
                 }
-            } else {
-                // Consulta a tabela cromática Korg Parallel Table 5 (offset 177 + chordIdx38 em kAllNttAndKorgTables)
-                const int32_t korgParallelTableIdx = 177 + chordIdx38;
-                if (korgParallelTableIdx >= 177 && korgParallelTableIdx < 215) {
+            } else if (korgNttType >= 0) {
+                // Consulta a tabela cromática Korg Parallel Table 5 (índice 0-based 138..175 em kAllNttAndKorgTables, linha 177 do arquivo)
+                const int32_t korgParallelTableIdx = 138 + chordIdx38;
+                if (korgParallelTableIdx >= 138 && korgParallelTableIdx < 176) {
                     const int8_t delta = vArrangerEngine::kAllNttAndKorgTables[korgParallelTableIdx][relPc];
                     adaptedPc = relPc + delta;
                 }
@@ -358,13 +373,14 @@ public:
             }
 
             int32_t outBass = normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc;
-            return foldKorgBassNote(outBass, noteLow, noteHigh, korgWrapAroundKey, korgOctaveBass);
+            return foldKorgBassNote(outBass, noteLow, noteHigh, korgWrapAroundKey, korgOctaveBass, rootDelta);
         }
 
         // ====================================================================
         // TRACKS DE ACOMPANHAMENTO HARMÔNICO KORG (ACC 1..5 / CHORD 1..2 / PAD / PHRASE 1..2)
         // ====================================================================
         int32_t adaptedPc = relPc;
+        const int32_t effectiveNttType = (korgNttType >= 0) ? korgNttType : 0;
 
         // 1. Verifica modos especiais 1+8 e 1+5
         if (targetProfile.isOnePlusEight) {
@@ -372,25 +388,27 @@ public:
         } else if (targetProfile.isOnePlusFive) {
             adaptedPc = (relPc >= 5 && relPc <= 9) ? 7 : 0;
         } else {
-            // Seleciona a tabela Korg NTT correspondente ao tipo de trilha:
-            //   - Bloco 5 (idx 177..214): Korg Parallel Melody/Phrase (0x081d7b)
-            //   - Bloco 6 (idx 215..252): Korg Minor-Source Parallel (0x082149)
-            //   - Bloco 7 (idx 253..290): Korg Chord / Close Voicing (0x0824fd)
-            //   - Bloco 8 (idx 291..328): Korg 7th-Source Adaptation (0x0828b2)
+            // Seleciona a tabela Korg NTT correspondente ao tipo de trilha (índices 0-based reais em kAllNttAndKorgTables):
+            //   - Bloco 5 (idx 138..175, linha 177): Korg Parallel Melody/Phrase (0x081d7b)
+            //   - Bloco 6 (idx 176..213, linha 215): Korg Minor-Source Parallel (0x082149)
+            //   - Bloco 7 (idx 214..251, linha 253): Korg Chord / Close Voicing (0x0824fd)
+            //   - Bloco 8 (idx 252..289, linha 291): Korg 7th-Source Adaptation (0x0828b2)
             const int32_t srcFamily = classifyChordFamily(srcChord);
-            int32_t baseTableOffset = 177; // Default Maj Source Parallel
-            if (srcFamily == 1) {
-                baseTableOffset = 215; // Minor Source
-            } else if (srcFamily == 2) {
-                baseTableOffset = 291; // 7th Source
-            } else if (ntt == 2 || korgNttType == 2) {
-                baseTableOffset = 253; // Chord / Fixed Voicing
-            }
+            if (korgNttType >= 0) {
+                int32_t baseTableOffset = 138; // Default Maj Source Parallel (0x081d7b)
+                if (srcFamily == 1) {
+                    baseTableOffset = 176; // Minor Source (0x082149)
+                } else if (srcFamily == 2) {
+                    baseTableOffset = 252; // 7th Source (0x0828b2)
+                } else if (ntt == 2 || effectiveNttType == 2) {
+                    baseTableOffset = 214; // Chord / Fixed Voicing (0x0824fd)
+                }
 
-            const int32_t tableIdx = baseTableOffset + chordIdx38;
-            if (tableIdx >= 0 && tableIdx < 439) {
-                const int8_t tableDelta = vArrangerEngine::kAllNttAndKorgTables[tableIdx][relPc];
-                adaptedPc = relPc + tableDelta;
+                const int32_t tableIdx = baseTableOffset + chordIdx38;
+                if (tableIdx >= 0 && tableIdx < 439) {
+                    const int8_t tableDelta = vArrangerEngine::kAllNttAndKorgTables[tableIdx][relPc];
+                    adaptedPc = relPc + tableDelta;
+                }
             }
 
             // Garantia cirúrgica Korg para 3ª, 5ª e 7ª quando o estilo foi gravado em CMaj7/CMaj:
@@ -404,7 +422,7 @@ public:
                 } else if (relPc == 11) {
                     if (targetProfile.isTriadOnly) {
                         // Regra Korg Chord vs Phrase: em Chord (ntt==2) 7ª maior vira 5ª (7) ou Tônica (12); em Phrase vira Tônica (12)
-                        adaptedPc = (ntt == 2 || korgNttType == 3) ? targetProfile.fifthSemis : 12;
+                        adaptedPc = (ntt == 2 || effectiveNttType == 3) ? targetProfile.fifthSemis : 12;
                     } else {
                         adaptedPc = targetProfile.seventhSemis;
                     }
@@ -423,7 +441,7 @@ public:
 
         // 2. Cálculo da Oitava e Condução de Vozes (Korg Close Voicing vs Parallel Root Trans)
         const bool useCloseVoicing = korgCloseVoicingEnabled &&
-            (ntr == 1 || korgNttType == 2 || dstChannel == 11 || dstChannel == 12 || dstChannel == 13);
+            (ntr == 1 || effectiveNttType == 2 || dstChannel == 11 || dstChannel == 12 || dstChannel == 13);
 
         int32_t outNote = 0;
         if (useCloseVoicing) {
@@ -463,18 +481,20 @@ private:
         int32_t noteLow,
         int32_t noteHigh,
         int32_t korgWrapAroundKey,
-        bool korgOctaveBass
+        bool korgOctaveBass,
+        int32_t rootDelta = 0
     ) {
-        // Limite grave padrão do contrabaixo Korg Pa: E1 (MIDI 28) ou noteLow do estilo
-        const int32_t lowLim = std::clamp(std::max(noteLow, 24), 24, 60);
-        // Limite agudo baseado no Wrap-Around Key na oitava C3 (MIDI 48 + wrapKey, tipicamente E3=52..C4=60)
-        const int32_t wrapMidiUpper = (korgWrapAroundKey >= 0 && korgWrapAroundKey <= 11)
-            ? (48 + korgWrapAroundKey)
-            : 55;
+        // Quando o estilo é criado no app, noteLow = minNote - 5 (ajustado para highKey = G = 7, onde rootDelta >= -4).
+        // Se o Wrap-Around Key dobrar o riff para baixo com rootDelta < -5 (ex: -7..-11), ajustamos o limite grave
+        // proporcionalmente para que a tônica do riff NUNCA dobre +12 sozinha deixando a 5ª embaixo (o que invertia o baixo)!
+        const int32_t rawLow = (rootDelta < -5)
+            ? (noteLow + (rootDelta + 5))
+            : noteLow;
+        const int32_t lowLim = std::clamp(std::max(rawLow, 24), 24, 36);
         const int32_t highLim = std::clamp(
-            std::min(noteHigh > 28 ? noteHigh : 60, std::max(wrapMidiUpper, lowLim + 12)),
-            lowLim,
-            72
+            std::max(noteHigh > 28 ? noteHigh : 64, lowLim + 18),
+            lowLim + 12,
+            76
         );
 
         int32_t out = note;
@@ -484,7 +504,7 @@ private:
         while (out < lowLim && (out + 12) <= 127) {
             out += 12;
         }
-        if (korgOctaveBass && (out - 12) >= 28) {
+        if (korgOctaveBass && (out - 12) >= 24) {
             out -= 12;
         }
         return std::clamp(out, 0, 127);
@@ -495,7 +515,7 @@ private:
 // MOTOR 3: KETRON SD / AUDYA ARRANGER ENGINE (SD9 / SD7 / SD90 / Audya .KPAT)
 // Regras Oficiais Implementadas (Doc 4):
 //   1. Ketron NTT12 Chromatic Tables (Blocos 9, 10, 11 e 12 de kAllNttAndKorgTables:
-//      offsets 329..366, 367..404, 405..442 -> 0x082c75, 0x08302b, 0x0833e6, 0x0837c0):
+//      índices 0-based 290..327, 328..365, 366..403 -> 0x082c75, 0x08302b, 0x0833e6):
 //      - Adapta riffs complexos de guitarra, metais e baixos latinos/europeus da Ketron
 //        preservando tensões cromáticas de aproximação.
 //   2. Ketron Live Guitar & Riff Mode:
@@ -562,15 +582,15 @@ public:
             ? (noteFromSrcRoot / 12)
             : ((noteFromSrcRoot - 11) / 12);
 
-        // Tabelas Oficiais Ketron NTT12 (extraídas em kAllNttAndKorgTables):
-        //   - Bloco 329..366 (0x082c75): Ketron Chord / Pad Table
-        //   - Bloco 367..404 (0x08302b): Ketron Riff / Phrase Table
-        //   - Bloco 401..438 (0x0837c0): Ketron Bass / Groove Table
-        int32_t tableBase = 329;
+        // Tabelas Oficiais Ketron NTT12 (índices 0-based reais em kAllNttAndKorgTables):
+        //   - Bloco 290..327 (linha 329, 0x082c75): Ketron Chord / Pad Table
+        //   - Bloco 328..365 (linha 367, 0x08302b): Ketron Riff / Phrase Table
+        //   - Bloco 366..403 (linha 405, 0x0833e6): Ketron Bass / Groove Table
+        int32_t tableBase = 290;
         if (isBassTrack) {
-            tableBase = 367;
+            tableBase = 366;
         } else if (ketronRiffModeEnabled || dstChannel == 14 || dstChannel == 15) {
-            tableBase = 367;
+            tableBase = 328;
         }
 
         int32_t adaptedPc = relPc;
@@ -604,7 +624,7 @@ public:
         int32_t outNote = normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc;
 
         // Voice Leading Ketron para Chord 1 & 2 e Pad (quando NTR == ROOT_FIXED)
-        if (!isBassTrack && !ketronRiffModeEnabled && (ntr == 1 || dstChannel == 11 || dstChannel == 12 || dstChannel == 13)) {
+        if (!isBassTrack && !ketronRiffModeEnabled && (ntr == 1)) {
             const int32_t targetPc = ((effectiveTargetRoot + adaptedPc) % 12 + 12) % 12;
             const int32_t srcPc = ((srcMidiNote % 12) + 12) % 12;
             int32_t delta = targetPc - srcPc;
@@ -613,7 +633,7 @@ public:
             outNote = srcMidiNote + delta;
         }
 
-        const int32_t lowLim = std::clamp(isBassTrack ? std::max(noteLow, 28) : noteLow, 0, 127);
+        const int32_t lowLim = std::clamp(isBassTrack ? std::max(noteLow, 24) : noteLow, 0, 127);
         const int32_t highLim = std::clamp(std::max(lowLim, noteHigh), 0, 127);
         while (outNote < lowLim && outNote + 12 <= 127) outNote += 12;
         while (outNote > highLim && outNote - 12 >= 0) outNote -= 12;
@@ -721,4 +741,67 @@ public:
     }
 };
 
+// =========================================================================================
+// RTOS SEQUENCER & QUANTIZER MATH (1920 PPQN DETERMINISTIC C++ ENGINE)
+// =========================================================================================
+class RtosSequencerMath {
+public:
+    static inline int32_t quantizeTick1920(
+        int32_t rawTick,
+        int32_t gridTicks,
+        int32_t totalTicks
+    ) {
+        if (totalTicks <= 0) return 0;
+        const int32_t safeRaw = ((rawTick % totalTicks) + totalTicks) % totalTicks;
+        if (gridTicks <= 1) return safeRaw;
+
+        int32_t quantized = ((safeRaw + (gridTicks / 2)) / gridTicks) * gridTicks;
+        if (quantized >= totalTicks) {
+            quantized = 0;
+        }
+        return std::clamp(quantized, 0, totalTicks - 1);
+    }
+
+    static inline int32_t computeRecordedDurationTicks(
+        int32_t rawOnTick,
+        int32_t rawOffTick,
+        int32_t originalLoopTick,
+        int32_t currentLoopTick,
+        int32_t totalTicks,
+        int64_t timestampOnNs,
+        int64_t timestampOffNs,
+        float bpm,
+        bool isDrumTrack
+    ) {
+        const int32_t safeTotal = std::max(1, totalTicks);
+        const int32_t minGateTicks = isDrumTrack ? 120 : 45;
+
+        // 1. Monotonic 1920 PPQN clock delta (immune to loop wrap-around)
+        const int32_t clockDelta = (rawOffTick >= rawOnTick && rawOnTick > 0)
+            ? (rawOffTick - rawOnTick)
+            : 0;
+
+        // 2. High-precision nanosecond physical hold time -> 1920 PPQN ticks
+        const float safeBpm = std::clamp(bpm, 20.0f, 300.0f);
+        const double nanosPerTick = (60000000000.0 / static_cast<double>(safeBpm)) / 1920.0;
+        const int64_t elapsedNs = std::max<int64_t>(0, timestampOffNs - timestampOnNs);
+        const int32_t timeDelta = (nanosPerTick > 1.0)
+            ? static_cast<int32_t>(std::llround(static_cast<double>(elapsedNs) / nanosPerTick))
+            : 0;
+
+        // 3. Loop-relative tick delta fallback
+        const int32_t loopDelta = (currentLoopTick >= originalLoopTick)
+            ? (currentLoopTick - originalLoopTick)
+            : std::max(0, safeTotal - originalLoopTick + currentLoopTick);
+
+        int32_t bestMeasured = std::max(clockDelta, timeDelta);
+        if (bestMeasured <= 0) {
+            bestMeasured = loopDelta;
+        }
+
+        return std::clamp(std::max(bestMeasured, minGateTicks), minGateTicks, safeTotal);
+    }
+};
+
 } // namespace MultiArranger
+

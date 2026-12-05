@@ -159,13 +159,16 @@ data class RecordedNote(
     var velocity: Int,
     var durationTicks: Int = 1,
     val timestampMs: Long = System.currentTimeMillis(),
-    val originalTick: Int = tick,
+    var originalTick: Int = tick,
     val timestampNs: Long = 0L,
     val rawOnTick: Int = tick,
     var rawDurationTicks: Int = durationTicks,
     var isBeingRecorded: Boolean = false,
     var panOverride: Int = -1,    // -1 = Usa o Pan da Peça/Canal; 0..127 = Pan L/C/R individual desta batida no loop!
-    var pitchOffset: Int = 0      // -24..+24 semitons de afinação individual desta batida no loop!
+    var pitchOffset: Int = 0,     // -24..+24 semitons de afinação individual desta batida no loop!
+    val recordSequenceId: Long = 0L, // Ordem cronológica estrita (LIFO) de gravação nota por nota!
+    var takeId: Int = 0,          // Identificador do passe/peça de gravação para Quantize (Q) e Unquantize (U) individual por peça!
+    var isQuantized: Boolean = false // Indica se esta nota/peça específica está atualmente quantizada
 )
 
 
@@ -198,6 +201,16 @@ class RhythmTrack(
     @Volatile
     private var ccByTickSnapshot: Map<Int, List<RecordedCC>> = emptyMap()
 
+    @Volatile
+    var unquantizedBackupNotes: List<RecordedNote>? = null
+
+    @Volatile
+    var currentTakeId: Int = 1
+    @Volatile
+    var lastRecordedPitch: Int = -1
+    @Volatile
+    var needNewTakeOnNextNote: Boolean = false
+
     var notesVersion by mutableStateOf(0)
     var ccVersion by mutableStateOf(0)
 
@@ -210,6 +223,12 @@ class RhythmTrack(
         }
         set(value) {
             synchronized(_notes) {
+                if (value.isEmpty()) {
+                    unquantizedBackupNotes = null
+                    currentTakeId = 1
+                    lastRecordedPitch = -1
+                    needNewTakeOnNextNote = false
+                }
                 _notes.clear()
                 _notes.addAll(value)
                 rebuildNoteIndex()
@@ -282,6 +301,37 @@ class RhythmTrack(
             recalculateSmartLimitsFromRecordedNotesLocked()
         }
         notesVersion++
+    }
+
+    /**
+     * Botão UNDO Profissional (LIFO — Da Última Nota Gravada para a Primeira):
+     * Mesmo após quantizar a track (que reordena `_notes` por `tick` da esquerda para a direita no compasso),
+     * o Undo SEMPRE localiza e apaga a nota com o maior `recordSequenceId` (ou `timestampNs`/`timestampMs`),
+     * apagando nota por nota exatamente na ordem inversa em que foram tocadas!
+     */
+    fun undoLastRecordedNote(): RecordedNote? {
+        var removed: RecordedNote? = null
+        synchronized(_notes) {
+            if (_notes.isEmpty()) return null
+            var targetIdx = _notes.lastIndex
+            var bestSeq = Long.MIN_VALUE
+            var bestTsNs = Long.MIN_VALUE
+            for (i in _notes.indices) {
+                val n = _notes[i]
+                val seq = n.recordSequenceId
+                val ts = if (n.timestampNs > 0L) n.timestampNs else (n.timestampMs * 1_000_000L)
+                if (seq > bestSeq || (seq == bestSeq && ts >= bestTsNs)) {
+                    bestSeq = seq
+                    bestTsNs = ts
+                    targetIdx = i
+                }
+            }
+            removed = _notes.removeAt(targetIdx)
+            rebuildNoteIndex()
+            recalculateSmartLimitsFromRecordedNotesLocked()
+        }
+        notesVersion++
+        return removed
     }
 
     fun clearRecordingFlags() {
@@ -610,6 +660,21 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
             confirmButton = {
                 Button(onClick = {
                     val cleanName = rhythmNameInput.ifBlank { "Ritmo" }
+                    // Sincroniza qualquer timbre SoundFont ou Yamaha escolhido no Mixer do Arranjador para todas as seções
+                    // antes de aplicar e salvar, garantindo que o Baixo (Ch 11) e demais tracks nunca percam seu timbre ao salvar!
+                    MidiRhythmState.sectionTracks.values.forEach { trkList ->
+                        trkList.forEach { trk ->
+                            val ch = (trk.channel - 1).coerceIn(0, 15)
+                            if (trk.soundFontVoice == null) {
+                                val activeSf = MidiState.soundFontSynth.getChannelVoice(ch)
+                                    ?: MidiState.voiceManager?.takeIf { it.isChannelSoundFont(ch) }?.channelSoundFontRemap?.get(ch)
+                                    ?: com.example.domain.models.VoiceEngine.channels.getOrNull(ch)?.takeIf { it.isSoundFontMode }?.soundFontVoice
+                                if (activeSf != null) {
+                                    trk.soundFontVoice = activeSf
+                                }
+                            }
+                        }
+                    }
                     MidiRhythmState.tracks.forEach { trk ->
                         MidiRhythmState.applyTrackVoice(trk, force = true)
                     }
@@ -638,6 +703,16 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                             MidiRhythmState.PPQ,
                             MidiRhythmState.bpm.toDouble()
                         )
+                        try {
+                            com.example.domain.songbook.OmbSongbookManager.saveImportedStyToBrowser(
+                                context = context,
+                                fileName = "$cleanName.sty",
+                                bytes = styleData
+                            )
+                            val compiledSty = com.example.data.parser.StyReader().read(styleData, "$cleanName.sty")
+                            MidiRhythmState.currentStyle = compiledSty
+                        } catch (_: Throwable) {
+                        }
                         val saveResult = com.example.domain.midi.FileExporter.saveStyleFile(
                             context = context,
                             styleData = styleData,
@@ -718,7 +793,11 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                             .distinctBy { "${it.filePath}:${it.bank}:${it.program}" }
 
                                         if (allRhythmVoices.isNotEmpty()) {
-                                            MidiState.ensureSoundFontAudioActive(context)
+                                            if (MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
+                                                MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH, context)
+                                            } else {
+                                                MidiState.ensureSoundFontAudioActive(context)
+                                            }
                                         }
 
                                         val liveVoices = listOf(
@@ -732,6 +811,20 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                             MidiRhythmState.applyTrackVoice(track, force = true)
                                         }
                                         com.example.domain.models.VoiceEngine.sendAllToDevice()
+
+                                        // Compila e sincroniza imediatamente o StyFile com o StyleCreator
+                                        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                            try {
+                                                val compiledBytes = com.example.domain.midi.CasmWriter.writeStyle(
+                                                    MidiRhythmState.sectionTracks,
+                                                    MidiRhythmState.PPQ,
+                                                    MidiRhythmState.bpm.toDouble()
+                                                )
+                                                val compiledSty = com.example.data.parser.StyReader().read(compiledBytes, "${loaded.name}.sty")
+                                                MidiRhythmState.currentStyle = compiledSty
+                                            } catch (_: Throwable) {
+                                            }
+                                        }
                                     }
                                     showLoadRhythmDialog = false
                                 },
@@ -1235,7 +1328,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                 androidx.compose.material3.IconButton(onClick = { MidiState.splitPoint = (MidiState.splitPoint - 1).coerceAtLeast(24) }, modifier = Modifier.size(24.dp)) {
                                     Text("-", color = Color.White, fontSize = 12.sp)
                                 }
-                                Text("Split: ${com.example.domain.chord.NoteUtils.NOTE_NAMES[MidiState.splitPoint % 12]} ${(MidiState.splitPoint / 12) - 1}", color = Color.White, fontSize = 10.sp)
+                                Text("Split: ${MidiState.midiNoteName(MidiState.splitPoint)}", color = Color.White, fontSize = 10.sp)
                                 androidx.compose.material3.IconButton(onClick = { MidiState.splitPoint = (MidiState.splitPoint + 1).coerceAtMost(96) }, modifier = Modifier.size(24.dp)) {
                                     Text("+", color = Color.White, fontSize = 12.sp)
                                 }
@@ -1787,7 +1880,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                                                                     MidiRhythmState.selectTrack(index, sendMidiVoice = false)
                                                                                     MidiState.ensureSoundFontAudioActive(context)
                                                                                     if (MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
-                                                                                        MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL, context)
+                                                                                        MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH, context)
                                                                                     }
                                                                                     MidiRhythmState.applyTrackVoice(track, force = true)
                                                                                     val previewNote = if (isSfDrumOrPerc) 36 else 60
@@ -1945,28 +2038,30 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
 
                                         Button(
                                             onClick = {
+                                                val wasSelected = MidiRhythmState.selectedTrackIndex == index
                                                 MidiRhythmState.selectTrack(index)
-                                                showVirtualKeyboardDialog = true
+                                                showVirtualKeyboardDialog = if (wasSelected) !showVirtualKeyboardDialog else true
                                             },
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = if (isBassTrack) Color(0xFFFF8F00) else Color(0xFF5E35B1)
+                                                containerColor = if (showVirtualKeyboardDialog && isSelected) Color(0xFFB71C1C)
+                                                else if (isBassTrack) Color(0xFFFF8F00) else Color(0xFF5E35B1)
                                             ),
                                             modifier = Modifier.height(28.dp),
                                             contentPadding = PaddingValues(horizontal = 6.dp)
                                         ) {
                                             Text(
-                                                text = if (isBassTrack) "🎹 GUIA BAIXO (TOM C)" else "🎹 GUIA NOTAS",
+                                                text = if (showVirtualKeyboardDialog && isSelected) "✕ FECHAR GUIA"
+                                                else if (isBassTrack) "🎹 GUIA BAIXO (TOM C)" else "🎹 GUIA NOTAS",
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isBassTrack) Color.Black else Color.White
+                                                color = if (showVirtualKeyboardDialog && isSelected) Color.White
+                                                else if (isBassTrack) Color.Black else Color.White
                                             )
                                         }
                                     }
 
                                     Button(onClick = { 
-                                        if (track.notes.isNotEmpty()) {
-                                            track.notes = track.notes.dropLast(1)
-                                        }
+                                        track.undoLastRecordedNote()
                                     }, colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray), modifier = Modifier.height(28.dp), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Undo", fontSize = 10.sp) }
 
                                     Button(onClick = { track.notes = emptyList() }, colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray), modifier = Modifier.height(28.dp), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Del", fontSize = 10.sp) }
@@ -2521,6 +2616,9 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                         .offset { androidx.compose.ui.unit.IntOffset(kbdOffsetX.toInt(), kbdOffsetY.toInt()) }
                 ) {
                         if (showVirtualKeyboardDialog) {
+                            androidx.activity.compose.BackHandler {
+                                showVirtualKeyboardDialog = false
+                            }
                             val selectedTrk = MidiRhythmState.tracks.getOrNull(MidiRhythmState.selectedTrackIndex)
                             androidx.compose.material3.Card(
                                 modifier = Modifier.fillMaxWidth().padding(4.dp),
@@ -2542,7 +2640,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            "🎹 Teclado Virtual & Validador (Arraste aqui)",
+                                            "🎹 Teclado Virtual & Guia (Arraste aqui)",
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White,
                                             fontSize = 12.sp,
@@ -2598,11 +2696,13 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                             ) {
                                                 Text(if (MidiRhythmState.isPlaying) "■ STOP" else "▶ PLAY", fontSize = 10.sp, color = Color.White, maxLines = 1, softWrap = false)
                                             }
-                                            androidx.compose.material3.IconButton(
+                                            Button(
                                                 onClick = { showVirtualKeyboardDialog = false },
-                                                modifier = Modifier.size(28.dp)
+                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
+                                                modifier = Modifier.height(26.dp),
+                                                contentPadding = PaddingValues(horizontal = 8.dp)
                                             ) {
-                                                Icon(Icons.Default.Close, contentDescription = "Fechar Teclado", tint = Color.White)
+                                                Text("✕ Fechar", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
                                             }
                                         }
                                     }

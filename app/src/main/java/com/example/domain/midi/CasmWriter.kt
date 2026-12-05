@@ -42,8 +42,11 @@ object CasmWriter {
         trackData.write(0x18) 
         trackData.write(0x08) 
 
-        // Initial setup for all unique tracks across all sections
-        val allTracks = sections.values.flatten().distinctBy { it.channel }
+        // Initial setup for all unique tracks across all sections (prioritizing Main A and tracks with recorded notes)
+        val mainATracks = sections[com.example.StyleSection.MAIN_A] ?: emptyList()
+        val allTracks = (mainATracks + sections.values.flatten())
+            .groupBy { it.channel }
+            .map { (_, list) -> list.firstOrNull { it.notes.isNotEmpty() } ?: list.first() }
         
         allTracks.forEach { track ->
             val outCh = track.channel - 1
@@ -350,7 +353,10 @@ object CasmWriter {
             csegDataOut.write(ByteBuffer.allocate(4).putInt(sdecBytes.size).array())
             csegDataOut.write(sdecBytes)
 
-            val representativeTracks = groupEntries.firstOrNull()?.value ?: emptyList()
+            val allGroupTracks = groupEntries.flatMap { it.value }
+            val representativeTracks = allGroupTracks
+                .groupBy { it.channel }
+                .map { (_, list) -> list.firstOrNull { it.notes.isNotEmpty() } ?: list.first() }
             representativeTracks.forEach { track ->
                 csegDataOut.write("Ctab".toByteArray())
                 val ctabData = ByteArrayOutputStream()

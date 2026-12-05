@@ -562,13 +562,15 @@ bool convertNordFileToSf2SfzJson(const std::string& nordPath,
 
         int16_t zoneDecayTc   = sf2DecayTc;
         int16_t zoneSustainCb = sf2SustainCb;
-        if (z.hasLoop && z.loopDecayPerSample > 0.0f) {
-            double decaySamples60dB = 6.907755 / static_cast<double>(z.loopDecayPerSample);
-            double decaySeconds = std::clamp(decaySamples60dB / static_cast<double>(z.sampleRate), 0.25, 25.0);
+        if (z.hasLoop && !naturalPianoDecay) {
+            // Timbres sustentados (Pads, Strings, Sanfonas, Orgãos): sustain de 100% (0 cB)
+            zoneSustainCb = 0;
+        } else if (z.hasLoop && naturalPianoDecay && z.loopDecayPerSample > 0.0f && z.loopDecayPerSample < 0.999999f) {
+            double lossPerSample = 1.0 - static_cast<double>(z.loopDecayPerSample);
+            double decaySamples60dB = 6.907755 / std::max(1e-7, lossPerSample);
+            double decaySeconds = std::clamp(decaySamples60dB / static_cast<double>(z.sampleRate), 3.5, 25.0);
             zoneDecayTc = secondsToSf2Timecents(decaySeconds);
             zoneSustainCb = 1000;
-        } else if (z.hasLoop && !naturalPianoDecay) {
-            zoneSustainCb = 0;
         }
 
         uint16_t sampleMode = (z.hasLoop && z.loopStartFrame < z.loopEndFrame && z.loopEndFrame < nFrames) ? 1u : 0u;

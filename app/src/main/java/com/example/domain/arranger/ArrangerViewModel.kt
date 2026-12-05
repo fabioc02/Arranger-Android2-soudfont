@@ -79,14 +79,14 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
             val isNoteOff = command == 0x80 || (command == 0x90 && data2 == 0)
 
             if (isNoteOn || isNoteOff) {
-                val physicalNote = data1 - MidiState.keyboardTranspose
-                val isLeftHand = channel == 2 || channel == 3 || (channel <= 1 && physicalNote <= MidiState.splitPoint)
-                if (isLeftHand) {
-                    if (isNoteOn) {
-                        engine.chordDetector.processNoteOn(data1, data2, channel)
-                    } else {
-                        engine.chordDetector.processNoteOff(data1, channel)
-                    }
+                val isFullKeyboard = MidiState.chordFingeringMode == com.example.domain.models.ChordFingeringMode.FULL_KEYBOARD
+                val isLeftHand = (channel in 0..3) && (isFullKeyboard || data1 <= MidiState.splitPoint)
+                if (isNoteOn && isLeftHand) {
+                    state.splitPoint = MidiState.splitPoint
+                    engine.chordDetector.processNoteOn(data1, data2, channel)
+                } else if (isNoteOff && (channel in 0..3)) {
+                    state.splitPoint = MidiState.splitPoint
+                    engine.chordDetector.processNoteOff(data1, channel)
                 }
             }
         }

@@ -130,10 +130,12 @@ class VoiceManager(context: Context) {
     fun setMapping(channel: Int, voice: YamahaVoice) {
         channelVoiceMode[channel] = ChannelVoiceMode.YAMAHA_HARDWARE
         channelRemap[channel] = voice
+        channelSoundFontRemap.remove(channel)
         // Unbind soundfont override from synth
         com.example.MidiState.soundFontSynth.setChannelVoice(channel, null)
         com.example.domain.models.VoiceEngine.channels.getOrNull(channel)?.let {
             it.isSoundFontMode = false
+            it.soundFontVoice = null
             it.voiceName = voice.name
             it.msb = voice.msb
             it.lsb = voice.lsb
@@ -146,6 +148,9 @@ class VoiceManager(context: Context) {
             .putInt("ch${channel}_msb", voice.msb)
             .putInt("ch${channel}_lsb", voice.lsb)
             .putInt("ch${channel}_pc", voice.pc)
+            .remove("ch${channel}_sf_id")
+            .remove("ch${channel}_sf_name")
+            .remove("ch${channel}_sf_path")
             .apply()
     }
 

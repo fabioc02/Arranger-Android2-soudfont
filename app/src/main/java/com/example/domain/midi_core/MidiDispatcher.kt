@@ -28,11 +28,10 @@ object MidiDispatcher {
             return false
         }
         if (com.example.MidiState.soundFontSynth.isChannelSoundFont(channel)) return true
-        if (com.example.MidiState.soundOutputEngine == SoundOutputEngine.SOUNDFONT_INTERNAL) return true
         if (com.example.MidiState.voiceManager?.isChannelSoundFont(channel) == true) return true
         if (ve != null && ve.isEnabled && ve.isSoundFontMode && ve.soundFontVoice != null) return true
-        if (com.example.MidiState.soundFontRepository.defaultPreset != null) return true
-        return hasTrackSoundFont(channel)
+        if (hasTrackSoundFont(channel)) return true
+        return false
     }
 
     fun hasExplicitSoundFont(channel: Int): Boolean {
@@ -94,22 +93,36 @@ object MidiDispatcher {
         if (channel in 0..15 && com.example.domain.models.VoiceEngine.channels.getOrNull(channel)?.isEnabled == false) {
             return
         }
+        if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.PREVIEW_CHANNEL) {
+            dispatchInternalNoteOn(channel, note, velocity)
+            return
+        }
+        val hasSf = hasExplicitSoundFont(channel)
         when (com.example.MidiState.soundOutputEngine) {
             SoundOutputEngine.SOUNDFONT_INTERNAL -> {
-                dispatchInternalNoteOn(channel, note, velocity)
-            }
-            SoundOutputEngine.YAMAHA_HARDWARE -> {
-                if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.PREVIEW_CHANNEL) {
+                if (hasSf || channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
                     dispatchInternalNoteOn(channel, note, velocity)
                 } else {
+                    // Canal configurado para voz do PSR-S750 (sem SoundFont endereçado):
+                    // transmite via USB MIDI para o teclado físico (essencial com Local OFF ativo no app)!
+                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
+                    com.example.MidiState.sendNoteOn(hwCh, note, velocity, targetTimeNs)
+                }
+            }
+            SoundOutputEngine.YAMAHA_HARDWARE -> {
+                if (hasSf) {
+                    dispatchInternalNoteOn(channel, note, velocity)
+                }
+                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
                     val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
                     com.example.MidiState.sendNoteOn(hwCh, note, velocity, targetTimeNs)
                 }
             }
             SoundOutputEngine.HYBRID_BOTH -> {
-                if (isSoundFontChannel(channel)) {
+                if (hasSf) {
                     dispatchInternalNoteOn(channel, note, velocity)
-                } else {
+                }
+                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
                     val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
                     com.example.MidiState.sendNoteOn(hwCh, note, velocity, targetTimeNs)
                 }
@@ -118,22 +131,34 @@ object MidiDispatcher {
     }
 
     fun sendNoteOff(channel: Int, note: Int, velocity: Int, targetTimeNs: Long = 0L) {
+        if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.PREVIEW_CHANNEL) {
+            dispatchInternalNoteOff(channel, note)
+            return
+        }
+        val hasSf = hasExplicitSoundFont(channel)
         when (com.example.MidiState.soundOutputEngine) {
             SoundOutputEngine.SOUNDFONT_INTERNAL -> {
-                dispatchInternalNoteOff(channel, note)
-            }
-            SoundOutputEngine.YAMAHA_HARDWARE -> {
-                if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.PREVIEW_CHANNEL) {
+                if (hasSf || channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
                     dispatchInternalNoteOff(channel, note)
                 } else {
                     val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
                     com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
                 }
             }
-            SoundOutputEngine.HYBRID_BOTH -> {
-                if (isSoundFontChannel(channel)) {
+            SoundOutputEngine.YAMAHA_HARDWARE -> {
+                if (hasSf) {
                     dispatchInternalNoteOff(channel, note)
-                } else {
+                }
+                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
+                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
+                    com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
+                }
+            }
+            SoundOutputEngine.HYBRID_BOTH -> {
+                if (hasSf) {
+                    dispatchInternalNoteOff(channel, note)
+                }
+                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
                     val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
                     com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
                 }
@@ -143,55 +168,27 @@ object MidiDispatcher {
 
     fun sendControlChange(channel: Int, cc: Int, value: Int, targetTimeNs: Long = 0L) {
         val engine = com.example.MidiState.soundOutputEngine
+        val hasSf = hasExplicitSoundFont(channel)
 
-        when (engine) {
-            SoundOutputEngine.YAMAHA_HARDWARE -> {
-                if (channel in 0..15) {
-                    com.example.MidiState.sendControlChange(channel, cc, value, targetTimeNs)
-                }
-                if (isSoundFontChannel(channel)) {
-                    dispatchInternalControlChange(channel, cc, value)
-                }
-            }
-            SoundOutputEngine.SOUNDFONT_INTERNAL -> {
-                dispatchInternalControlChange(channel, cc, value)
-            }
-            SoundOutputEngine.HYBRID_BOTH -> {
-                if (channel in 0..15) {
-                    com.example.MidiState.sendControlChange(channel, cc, value, targetTimeNs)
-                }
-                dispatchInternalControlChange(channel, cc, value)
-            }
+        if (channel in 0..15 && (engine != SoundOutputEngine.SOUNDFONT_INTERNAL || !hasSf)) {
+            com.example.MidiState.sendControlChange(channel, cc, value, targetTimeNs)
+        }
+        if (engine != SoundOutputEngine.YAMAHA_HARDWARE || hasSf) {
+            dispatchInternalControlChange(channel, cc, value)
         }
     }
 
     fun sendProgramChange(channel: Int, bankMsb: Int, bankLsb: Int, program: Int) {
         val engine = com.example.MidiState.soundOutputEngine
+        val hasSf = hasExplicitSoundFont(channel)
 
-        when (engine) {
-            SoundOutputEngine.YAMAHA_HARDWARE -> {
-                if (channel in 0..15) {
-                    com.example.MidiState.sendProgramChange(channel, bankMsb, bankLsb, program)
-                }
-                if (isSoundFontChannel(channel)) {
-                    com.example.MidiState.soundFontSynth.bankSelect(channel, bankMsb)
-                    com.example.MidiState.soundFontSynth.programChange(channel, program)
-                    com.example.domain.audio.NativeAudioBridge.programChange(channel, program)
-                }
-            }
-            SoundOutputEngine.SOUNDFONT_INTERNAL -> {
-                com.example.MidiState.soundFontSynth.bankSelect(channel, bankMsb)
-                com.example.MidiState.soundFontSynth.programChange(channel, program)
-                com.example.domain.audio.NativeAudioBridge.programChange(channel, program)
-            }
-            SoundOutputEngine.HYBRID_BOTH -> {
-                if (channel in 0..15) {
-                    com.example.MidiState.sendProgramChange(channel, bankMsb, bankLsb, program)
-                }
-                com.example.MidiState.soundFontSynth.bankSelect(channel, bankMsb)
-                com.example.MidiState.soundFontSynth.programChange(channel, program)
-                com.example.domain.audio.NativeAudioBridge.programChange(channel, program)
-            }
+        if (channel in 0..15 && (engine != SoundOutputEngine.SOUNDFONT_INTERNAL || !hasSf)) {
+            com.example.MidiState.sendProgramChange(channel, bankMsb, bankLsb, program)
+        }
+        if (engine != SoundOutputEngine.YAMAHA_HARDWARE || hasSf) {
+            com.example.MidiState.soundFontSynth.bankSelect(channel, bankMsb)
+            com.example.MidiState.soundFontSynth.programChange(channel, program)
+            com.example.domain.audio.NativeAudioBridge.programChange(channel, program)
         }
     }
 
@@ -203,35 +200,20 @@ object MidiDispatcher {
             return
         }
         val engine = com.example.MidiState.soundOutputEngine
+        val hasSf = hasExplicitSoundFont(channel)
         val bendVal = (msb shl 7) or lsb
 
-        when (engine) {
-            SoundOutputEngine.YAMAHA_HARDWARE -> {
-                if (channel in 0..15) {
-                    com.example.MidiState.sendPitchBend(channel, lsb, msb, targetTimeNs)
-                }
-                if (isSoundFontChannel(channel)) {
-                    com.example.MidiState.soundFontSynth.pitchBend(channel, bendVal)
-                }
-            }
-            SoundOutputEngine.SOUNDFONT_INTERNAL -> {
-                com.example.MidiState.soundFontSynth.pitchBend(channel, bendVal)
-            }
-            SoundOutputEngine.HYBRID_BOTH -> {
-                if (channel in 0..15) {
-                    com.example.MidiState.sendPitchBend(channel, lsb, msb, targetTimeNs)
-                }
-                com.example.MidiState.soundFontSynth.pitchBend(channel, bendVal)
-            }
+        if (channel in 0..15 && (engine != SoundOutputEngine.SOUNDFONT_INTERNAL || !hasSf)) {
+            com.example.MidiState.sendPitchBend(channel, lsb, msb, targetTimeNs)
+        }
+        if (engine != SoundOutputEngine.YAMAHA_HARDWARE || hasSf) {
+            com.example.MidiState.soundFontSynth.pitchBend(channel, bendVal)
         }
     }
 
     fun sendSysEx(data: ByteArray) {
-        val engine = com.example.MidiState.soundOutputEngine
-        if (engine == SoundOutputEngine.YAMAHA_HARDWARE || engine == SoundOutputEngine.HYBRID_BOTH) {
-            com.example.MidiState.sendSysEx(data)
-        }
-        if (engine == SoundOutputEngine.SOUNDFONT_INTERNAL || engine == SoundOutputEngine.HYBRID_BOTH) {
+        com.example.MidiState.sendSysEx(data)
+        if (com.example.MidiState.soundOutputEngine != SoundOutputEngine.YAMAHA_HARDWARE) {
             com.example.MidiState.soundFontSynth.sysEx(data)
         }
     }

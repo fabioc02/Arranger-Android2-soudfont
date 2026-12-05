@@ -15,7 +15,10 @@ class ChannelVoiceState(val channel: Int) {
     var reverb by mutableStateOf(0)
     var chorus by mutableStateOf(0)
     var dsp by mutableStateOf(0)
-    var octaveShift by mutableStateOf(0) // -2 .. +2 oitavas (48 MultiVoices OMB10)
+    var octaveShift by mutableStateOf(0) // -3 .. +3 oitavas individuais por parte
+    var semitoneShift by mutableStateOf(0) // -12 .. +12 semitons individuais por parte
+    val totalSemitoneShift: Int
+        get() = (octaveShift * 12) + semitoneShift
     var isEnabled by mutableStateOf(true)
 
     // Interchangeable mode (PSR-S750 hardware vs SoundFonts)
@@ -25,6 +28,9 @@ class ChannelVoiceState(val channel: Int) {
     fun sendVoiceConfigToDevice() {
         if (channel == VoiceEngine.CH_LEFT) {
             MidiState.isLeftSplitEnabled = isEnabled
+            if (isEnabled && MidiState.voice3Assignment != 1 && MidiState.voice3Assignment != 2) {
+                MidiState.voice3Assignment = 1
+            }
         }
         if (!isEnabled) return
         if (isSoundFontMode) {
@@ -48,6 +54,7 @@ class ChannelVoiceState(val channel: Int) {
             MidiState.soundFontSynth.setChannelVoice(channel, null)
             MidiState.sendProgramChange(channel, msb, lsb, pc)
             MidiState.sendControlChange(channel, 7, volume)
+            MidiState.sendControlChange(channel, 11, 127)
             MidiState.sendControlChange(channel, 10, pan)
             MidiState.sendControlChange(channel, 91, reverb)
             MidiState.sendControlChange(channel, 93, chorus)

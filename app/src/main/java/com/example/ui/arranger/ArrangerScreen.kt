@@ -764,6 +764,46 @@ fun ArrangerScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // Botão direto de Local OFF / Local ON (CC#122) na interface principal (ideal para teclado com tela quebrada)
+                val isLocalOff = com.example.MidiRhythmState.isLocalControlOff
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = {
+                            com.example.MidiState.setLocalControlOff(!isLocalOff)
+                            mixerRefreshTick++
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isLocalOff) Color(0xFFD84315) else Color(0xFF2E7D32)
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = if (isLocalOff) "🎹 Local OFF (PSR-S750): ATIVO (Sem Som Duplo)"
+                            else "🎹 Local ON (PSR-S750): Teclado Físico Direto",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            com.example.MidiState.setLocalControlOff(isLocalOff)
+                            mixerRefreshTick++
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF37474F)),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text("🔄 Reenviar MIDI", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Surface(
                     color = Color.Black.copy(alpha = 0.35f),
                     shape = RoundedCornerShape(6.dp),
@@ -777,9 +817,9 @@ fun ArrangerScreen(
                             if (isHardwareConnected) "✓ Conectado: ${connectedDevice ?: "Yamaha PSR-S750"} • Som sai nos alto-falantes do teclado"
                             else "⚠️ Conecte o cabo USB ao teclado Yamaha PSR-S750 para ouvir os sons internos"
                         } else if (currentEngine == com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL) {
-                            "🔊 Som gerado no celular/tablet via C++ Oboe SoundFonts"
+                            "🔊 SoundFonts C++ Oboe no celular + Envio USB MIDI automático para canais com timbres do PSR-S750"
                         } else {
-                            "🔀 Som simultâneo: Hardware PSR-S750 + SoundFonts C++ no celular"
+                            "🔀 Som simultâneo: Hardware PSR-S750 (USB MIDI) + SoundFonts C++ no celular"
                         }
 
                         Text(
@@ -1129,14 +1169,15 @@ fun ArrangerScreen(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "⚙️ CHAVEADOR DE MOTOR DE ARRANJOS (C++ / OBOE)",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = Color(0xFFFFD54F)
+                                color = Color(0xFFFFD54F),
+                                modifier = Modifier.weight(1f)
                             )
                             Surface(
                                 color = Color(activeEngine.badgeColorHex),
@@ -1147,6 +1188,7 @@ fun ArrangerScreen(
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
+                                    maxLines = 1,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
                             }
@@ -1180,7 +1222,8 @@ fun ArrangerScreen(
                                             text = engineOption.shortLabel,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color.White
+                                            color = Color.White,
+                                            maxLines = 1
                                         )
                                         Text(
                                             text = engineOption.brandTag,
@@ -1239,33 +1282,50 @@ fun ArrangerScreen(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Text(
-                            text = "Acorde Atual (Debounce 45ms):",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        val holdOn = com.example.MidiRhythmState.isLeftHoldEnabled
-                        Text(
-                            text = if (holdOn) "🔒 Chord Hold: ON (Mantém acorde ao soltar teclas)"
-                            else "🔓 Chord Hold: OFF (Silencia som da mão esq. ao soltar teclas)",
-                            fontSize = 10.sp,
-                            color = if (holdOn) Color(0xFF80DEEA) else Color(0xFFFFCC80)
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        val chordStr = currentChord?.let { "${it.displayName} (${com.example.ui.validation.translateChordName(it.displayName)})" } ?: "Nenhum"
-                        Text(
-                            text = chordStr,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "${activeEngine.shortLabel} • $cvBadgeLabel",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(activeEngine.badgeColorHex)
-                        )
+                Surface(
+                    color = Color(0xFF141E2B),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Acorde Atual (Debounce 45ms):",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                            val holdOn = com.example.MidiRhythmState.isLeftHoldEnabled || com.example.MidiState.isLeftVoiceHoldEnabled
+                            Text(
+                                text = if (holdOn) "🔒 Hold Mão Esq.: ON (Sustenta até novo acorde)"
+                                else "🔓 Hold Mão Esq.: OFF (Corta ao soltar teclas)",
+                                fontSize = 10.sp,
+                                color = if (holdOn) Color(0xFF80DEEA) else Color(0xFFFFCC80)
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            val chordStr = currentChord?.let { "${it.displayName} (${com.example.ui.validation.translateChordName(it.displayName)})" } ?: "Nenhum"
+                            Text(
+                                text = chordStr,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFF4DD0E1),
+                                maxLines = 1
+                            )
+                            Text(
+                                text = "${activeEngine.shortLabel} • $cvBadgeLabel",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(activeEngine.badgeColorHex),
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
 
@@ -1303,7 +1363,8 @@ fun ArrangerScreen(
                     Text(
                         text = "Modo de Reconhecimento & Pedais (OMB 11.0):",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
                     )
                     Surface(
                         color = Color(0xFF1E293B),
@@ -1332,7 +1393,13 @@ fun ArrangerScreen(
                     val leftHoldOn = com.example.MidiRhythmState.isLeftHoldEnabled
                     Button(
                         onClick = {
-                            viewModel.engine.sendCommand(com.example.domain.arranger.ArrangerCommand.ToggleLeftHold(!leftHoldOn))
+                            val nextHold = !leftHoldOn
+                            viewModel.engine.sendCommand(com.example.domain.arranger.ArrangerCommand.ToggleLeftHold(nextHold))
+                            if (!nextHold) {
+                                com.example.MidiState.isLeftVoiceHoldEnabled = false
+                                com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
+                                com.example.domain.midi.GlobalMidiRouter.resetLeftHandLatch()
+                            }
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (leftHoldOn) Color(0xFF0277BD) else Color(0xFF455A64)
@@ -1399,7 +1466,8 @@ fun ArrangerScreen(
                     Text(
                         text = "Auto-Harmony, Normalizador de Estilos & Proteção GM/XG:",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
                     )
                     Surface(
                         color = Color(0xFF1E293B),
@@ -1597,7 +1665,8 @@ fun ArrangerScreen(
                     Text(
                         text = "Efeitos de Harmonia Mão Direita (OMB 10/11) & Curva Touch:",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
                     )
                     Surface(
                         color = Color(0xFF1E293B),
@@ -1889,7 +1958,7 @@ fun ArrangerScreen(
 
                 if (activeEngine != com.example.ArrangerEngineType.YAMAHA) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    var showKorgEnginePanel by remember { mutableStateOf(true) }
+                    var showEngineRulesPanel by remember { mutableStateOf(true) }
                     val noteNames12 = remember { listOf("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B") }
                     Surface(
                         color = Color(0xFF1A1829),
@@ -1907,20 +1976,29 @@ fun ArrangerScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
+                                    val panelHeader = when (activeEngine) {
+                                        com.example.ArrangerEngineType.KORG_PA ->
+                                            "🎛️ Regras Exclusivas KORG Pa (NTT • BassToLowest • Wrap-Around • CV1-CV6)"
+                                        com.example.ArrangerEngineType.KETRON_SD ->
+                                            "🎛️ Regras Exclusivas KETRON SD (NTT12 Riff/Chord • BassToLowest)"
+                                        com.example.ArrangerEngineType.ROLAND_G8 ->
+                                            "🎛️ Regras Exclusivas ROLAND G8 (Adaptive Close Voicing • Bass Inversion)"
+                                        else -> "🎛️ Regras ${activeEngine.shortLabel}"
+                                    }
                                     Text(
-                                        text = "🎛️ Regras ${activeEngine.shortLabel} (NTT • BassToLowest • Wrap-Around • CV1-CV6)",
+                                        text = panelHeader,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFFFFB74D)
                                     )
                                 }
                                 TextButton(
-                                    onClick = { showKorgEnginePanel = !showKorgEnginePanel },
+                                    onClick = { showEngineRulesPanel = !showEngineRulesPanel },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                                     modifier = Modifier.height(26.dp)
                                 ) {
                                     Text(
-                                        if (showKorgEnginePanel) "▲ Ocultar" else "▼ Configurar",
+                                        if (showEngineRulesPanel) "▲ Ocultar" else "▼ Configurar",
                                         fontSize = 11.sp,
                                         color = Color(0xFFFFD54F),
                                         fontWeight = FontWeight.Bold
@@ -1928,9 +2006,9 @@ fun ArrangerScreen(
                                 }
                             }
 
-                            if (showKorgEnginePanel) {
+                            if (showEngineRulesPanel && activeEngine == com.example.ArrangerEngineType.KORG_PA) {
                                 Text(
-                                    text = "Modo NTT / Transposição Harmônica (${com.example.MidiState.korgNttMode.shortLabel}):",
+                                    text = "Modo NTT / Transposição Harmônica Korg Pa (${com.example.MidiState.korgNttMode.shortLabel}):",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFFE2E8F0)
@@ -1964,11 +2042,55 @@ fun ArrangerScreen(
                                     }
                                 }
 
-                                // Chaves de Regras Exclusivas Korg Pa / Ketron / Roland
+                                // Chaves de Regras Exclusivas Korg Pa (Todas ativáveis/desativáveis mantendo 100% da documentação Korg Pa)
                                 Row(
                                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
+                                    val nttTablesOn = com.example.MidiState.korgNttTablesEnabled
+                                    Button(
+                                        onClick = {
+                                            com.example.MidiState.korgNttTablesEnabled = !nttTablesOn
+                                            currentChord?.let { ch ->
+                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (nttTablesOn) Color(0xFF1565C0) else Color(0xFF263238)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(28.dp)
+                                    ) {
+                                        Text(
+                                            if (nttTablesOn) "📊 Tabelas NTT Korg (0x081d7b): ON" else "📊 Tabelas NTT Korg: OFF (Puro 3ª/5ª/7ª)",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+
+                                    val closeVoiceOn = com.example.MidiState.korgCloseVoicingEnabled
+                                    Button(
+                                        onClick = {
+                                            com.example.MidiState.korgCloseVoicingEnabled = !closeVoiceOn
+                                            currentChord?.let { ch ->
+                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (closeVoiceOn) Color(0xFF00838F) else Color(0xFF263238)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(28.dp)
+                                    ) {
+                                        Text(
+                                            if (closeVoiceOn) "🎹 Close Voicing (Acc 1..5): ON" else "🎹 Close Voicing (Acc 1..5): OFF",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+
                                     val bassLowestOn = com.example.MidiState.korgBassToLowest
                                     Button(
                                         onClick = {
@@ -1991,22 +2113,22 @@ fun ArrangerScreen(
                                         )
                                     }
 
-                                    val closeVoiceOn = com.example.MidiState.korgCloseVoicingEnabled
+                                    val wrapAroundOn = com.example.MidiState.korgWrapAroundEnabled
                                     Button(
                                         onClick = {
-                                            com.example.MidiState.korgCloseVoicingEnabled = !closeVoiceOn
+                                            com.example.MidiState.korgWrapAroundEnabled = !wrapAroundOn
                                             currentChord?.let { ch ->
                                                 viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
                                             }
                                         },
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (closeVoiceOn) Color(0xFF00838F) else Color(0xFF263238)
+                                            containerColor = if (wrapAroundOn) Color(0xFFEF6C00) else Color(0xFF263238)
                                         ),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                                         modifier = Modifier.height(28.dp)
                                     ) {
                                         Text(
-                                            if (closeVoiceOn) "🎹 Close Voicing (Acc 1..5): ON" else "🎹 Close Voicing: OFF",
+                                            if (wrapAroundOn) "🔄 Wrap-Around Korg: ON" else "🔄 Wrap-Around Korg: OFF (CASM HighKey)",
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White
@@ -2070,23 +2192,25 @@ fun ArrangerScreen(
                                     }
                                 }
 
-                                // Seletor Wrap-Around Point (Ponto de Quebra do Contrabaixo C..B, padrão G)
+                                // Seletor Wrap-Around Point Korg (Ponto de Quebra do Contrabaixo C..B, padrão G)
                                 Row(
                                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     val wrapKey = com.example.MidiState.korgWrapAroundKey.coerceIn(0, 11)
+                                    val wrapEnabled = com.example.MidiState.korgWrapAroundEnabled
                                     Text(
-                                        text = "Wrap-Around (${noteNames12[wrapKey]}):",
+                                        text = if (wrapEnabled) "Wrap-Around (${noteNames12[wrapKey]}):" else "Wrap-Around (OFF):",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFFFCC80)
+                                        color = if (wrapEnabled) Color(0xFFFFCC80) else Color(0xFF90A4AE)
                                     )
                                     noteNames12.forEachIndexed { keyIdx, keyName ->
-                                        val isKeySel = wrapKey == keyIdx
+                                        val isKeySel = wrapEnabled && wrapKey == keyIdx
                                         Button(
                                             onClick = {
+                                                com.example.MidiState.korgWrapAroundEnabled = true
                                                 com.example.MidiState.korgWrapAroundKey = keyIdx
                                                 currentChord?.let { ch ->
                                                     viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
@@ -2105,6 +2229,104 @@ fun ArrangerScreen(
                                                 color = Color.White
                                             )
                                         }
+                                    }
+                                }
+                            } else if (showEngineRulesPanel && activeEngine == com.example.ArrangerEngineType.KETRON_SD) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    val ketronRiffOn = com.example.MidiState.ketronRiffModeEnabled
+                                    Button(
+                                        onClick = {
+                                            com.example.MidiState.ketronRiffModeEnabled = !ketronRiffOn
+                                            currentChord?.let { ch ->
+                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (ketronRiffOn) Color(0xFF2E7D32) else Color(0xFF1565C0)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(28.dp)
+                                    ) {
+                                        Text(
+                                            if (ketronRiffOn) "📊 Ketron NTT12: RIFF / PARALLEL (NTT 2)" else "📊 Ketron NTT12: CHORD (NTT 1)",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+
+                                    val ketronBassOn = com.example.MidiState.ketronBassToLowest
+                                    Button(
+                                        onClick = {
+                                            com.example.MidiState.ketronBassToLowest = !ketronBassOn
+                                            currentChord?.let { ch ->
+                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (ketronBassOn) Color(0xFFE65100) else Color(0xFF263238)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(28.dp)
+                                    ) {
+                                        Text(
+                                            if (ketronBassOn) "🎸 Ketron BassToLowest: ON" else "🎸 Ketron BassToLowest: OFF",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
+                            } else if (showEngineRulesPanel && activeEngine == com.example.ArrangerEngineType.ROLAND_G8) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    val rolandCloseOn = com.example.MidiState.rolandCloseVoicingEnabled
+                                    Button(
+                                        onClick = {
+                                            com.example.MidiState.rolandCloseVoicingEnabled = !rolandCloseOn
+                                            currentChord?.let { ch ->
+                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (rolandCloseOn) Color(0xFF6A1B9A) else Color(0xFF263238)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(28.dp)
+                                    ) {
+                                        Text(
+                                            if (rolandCloseOn) "🎹 Roland Adaptive Close Voicing: ON" else "🎹 Roland Adaptive Close Voicing: OFF",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+
+                                    val rolandBassOn = com.example.MidiState.rolandBassInversionEnabled
+                                    Button(
+                                        onClick = {
+                                            com.example.MidiState.rolandBassInversionEnabled = !rolandBassOn
+                                            currentChord?.let { ch ->
+                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (rolandBassOn) Color(0xFFE65100) else Color(0xFF263238)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(28.dp)
+                                    ) {
+                                        Text(
+                                            if (rolandBassOn) "🎸 Roland Bass Inversion: ON" else "🎸 Roland Bass Inversion: OFF",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
                                     }
                                 }
                             }
@@ -3105,6 +3327,7 @@ fun ArrangerScreen(
                 val leftChIdx = com.example.domain.models.VoiceEngine.CH_LEFT
                 val leftVeState = com.example.domain.models.VoiceEngine.channels[leftChIdx]
                 val isSplitOn = com.example.MidiState.isLeftSplitEnabled && leftVeState.isEnabled
+                val isLeftHoldOn = com.example.MidiState.isLeftVoiceHoldEnabled
                 Surface(
                     color = Color(0xFF1A222D),
                     shape = RoundedCornerShape(8.dp),
@@ -3122,7 +3345,9 @@ fun ArrangerScreen(
                             Button(
                                 onClick = {
                                     com.example.MidiState.isLeftSplitEnabled = false
+                                    com.example.MidiState.isLeftVoiceHoldEnabled = false
                                     leftVeState.isEnabled = false
+                                    com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
                                     com.example.domain.audio.NativeAudioBridge.allNotesOff(leftChIdx)
                                     com.example.domain.midi_core.MidiDispatcher.sendControlChange(leftChIdx, 123, 0)
                                     mixerRefreshTick++
@@ -3130,16 +3355,17 @@ fun ArrangerScreen(
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (!isSplitOn) Color(0xFF00897B) else Color(0xFF2C3542)
                                 ),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(6.dp),
                                 modifier = Modifier.weight(1f).height(34.dp)
                             ) {
                                 Text(
-                                    text = if (!isSplitOn) "🎹 Teclado Completo (ATIVO)" else "🎹 Teclado Completo (Sem Split)",
+                                    text = if (!isSplitOn) "🎹 Teclado Completo" else "🎹 Sem Split",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
 
@@ -3148,29 +3374,71 @@ fun ArrangerScreen(
                                     val nextSplit = !isSplitOn
                                     com.example.MidiState.isLeftSplitEnabled = nextSplit
                                     leftVeState.isEnabled = nextSplit
-                                    if (!nextSplit) {
-                                        com.example.domain.audio.NativeAudioBridge.allNotesOff(leftChIdx)
-                                        com.example.domain.midi_core.MidiDispatcher.sendControlChange(leftChIdx, 123, 0)
-                                    } else {
+                                    if (nextSplit) {
+                                        if (com.example.MidiState.voice3Assignment != 1 && com.example.MidiState.voice3Assignment != 2) {
+                                            com.example.MidiState.voice3Assignment = 1
+                                        }
+                                        leftVeState.sendVoiceConfigToDevice()
                                         com.example.domain.audio.NativeAudioBridge.allNotesOff(com.example.domain.models.VoiceEngine.CH_RIGHT1)
                                         com.example.domain.audio.NativeAudioBridge.allNotesOff(com.example.domain.models.VoiceEngine.CH_RIGHT2)
+                                    } else {
+                                        com.example.MidiState.isLeftVoiceHoldEnabled = false
+                                        com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
+                                        com.example.domain.audio.NativeAudioBridge.allNotesOff(leftChIdx)
+                                        com.example.domain.midi_core.MidiDispatcher.sendControlChange(leftChIdx, 123, 0)
                                     }
                                     mixerRefreshTick++
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isSplitOn) Color(0xFF00838F) else Color(0xFF2C3542)
                                 ),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.weight(1f).height(34.dp)
+                                modifier = Modifier.weight(1.1f).height(34.dp)
                             ) {
                                 Text(
-                                    text = if (isSplitOn) "✂️ Split Mão Esq. ON (${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)})"
-                                    else "✂️ Ativar Split Mão Esq.",
+                                    text = if (isSplitOn) "✂️ Split ON (${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)})"
+                                    else "✂️ Split Mão Esq.",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            Button(
+                                onClick = {
+                                    val nextHold = !com.example.MidiState.isLeftVoiceHoldEnabled
+                                    com.example.MidiState.isLeftVoiceHoldEnabled = nextHold
+                                    if (nextHold) {
+                                        com.example.MidiState.isLeftSplitEnabled = true
+                                        leftVeState.isEnabled = true
+                                        if (com.example.MidiState.voice3Assignment != 1 && com.example.MidiState.voice3Assignment != 2) {
+                                            com.example.MidiState.voice3Assignment = 1
+                                        }
+                                        leftVeState.sendVoiceConfigToDevice()
+                                    } else {
+                                        com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
+                                        com.example.domain.audio.NativeAudioBridge.allNotesOff(leftChIdx)
+                                        com.example.domain.midi_core.MidiDispatcher.sendControlChange(leftChIdx, 123, 0)
+                                    }
+                                    mixerRefreshTick++
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isLeftHoldOn) Color(0xFFD84315) else Color(0xFF2C3542)
+                                ),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.weight(0.95f).height(34.dp)
+                            ) {
+                                Text(
+                                    text = if (isLeftHoldOn) "🔒 Left Hold: ON" else "🔓 Left Hold",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -3182,9 +3450,12 @@ fun ArrangerScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Ponto de Split (Mão Esq. ≤ ${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)} / Nota ${com.example.MidiState.splitPoint}):",
+                                    text = "Ponto Split (≤ ${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)} / Nota ${com.example.MidiState.splitPoint}):",
                                     fontSize = 10.sp,
-                                    color = Color(0xFF80DEEA)
+                                    color = Color(0xFF80DEEA),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Button(
@@ -3194,20 +3465,20 @@ fun ArrangerScreen(
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF37474F)),
                                         contentPadding = PaddingValues(0.dp),
-                                        modifier = Modifier.size(width = 30.dp, height = 24.dp)
+                                        modifier = Modifier.size(width = 28.dp, height = 24.dp)
                                     ) {
                                         Text("-1", fontSize = 9.sp, color = Color.White)
                                     }
                                     Button(
                                         onClick = {
-                                            com.example.MidiState.splitPoint = 54 // Standard Yamaha F#2
+                                            com.example.MidiState.splitPoint = 54 // Standard Yamaha F#2 (Tecla 19 PSR-S750)
                                             mixerRefreshTick++
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
                                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
                                         modifier = Modifier.height(24.dp)
                                     ) {
-                                        Text("F#2 (Padrão)", fontSize = 9.sp, color = Color(0xFF80CBC4))
+                                        Text("F#2 (T.19)", fontSize = 9.sp, color = Color(0xFF80CBC4))
                                     }
                                     Button(
                                         onClick = {
@@ -3216,9 +3487,29 @@ fun ArrangerScreen(
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF37474F)),
                                         contentPadding = PaddingValues(0.dp),
-                                        modifier = Modifier.size(width = 30.dp, height = 24.dp)
+                                        modifier = Modifier.size(width = 28.dp, height = 24.dp)
                                     ) {
                                         Text("+1", fontSize = 9.sp, color = Color.White)
+                                    }
+                                    val isPolyLeft = com.example.MidiState.voice3Assignment != 2
+                                    Button(
+                                        onClick = {
+                                            com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
+                                            com.example.MidiState.voice3Assignment = if (isPolyLeft) 2 else 1
+                                            mixerRefreshTick++
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (isPolyLeft) Color(0xFF00695C) else Color(0xFF4E342E)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                                        modifier = Modifier.height(24.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isPolyLeft) "🎹 Polifônico" else "🎸 Mono Bass",
+                                            fontSize = 9.sp,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
                                 }
                             }
@@ -3245,130 +3536,319 @@ fun ArrangerScreen(
                     val hasCustomSynth = com.example.domain.soundfont.synth.SoundFontSynthParamsManager.channelConfigs[ch]?.customEnabled == true
 
                     Surface(
-                        color = if (isPartOn) MaterialTheme.colorScheme.surface else Color(0xFF1A1D24),
+                        color = if (isPartOn) Color(0xFF161F2C) else Color(0xFF10141C),
                         shape = RoundedCornerShape(8.dp),
                         border = androidx.compose.foundation.BorderStroke(
                             width = 1.dp,
-                            color = if (isPartOn) badgeColor.copy(alpha = 0.7f) else Color(0xFF37474F)
+                            color = if (isPartOn) badgeColor.copy(alpha = 0.85f) else Color(0xFF263238)
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            // Linha 1: Botão ON/OFF + Título da Parte e Timbre Ativo (Largura Total sem espremer texto!)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    modifier = Modifier.weight(1f),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // PSR-S750 Style PART ON/OFF Toggle Button
-                                    Button(
-                                        onClick = {
-                                            val nextOn = !isPartOn
-                                            ve.isEnabled = nextOn
-                                            if (ch == com.example.domain.models.VoiceEngine.CH_LEFT) {
-                                                com.example.MidiState.isLeftSplitEnabled = nextOn
+                                Button(
+                                    onClick = {
+                                        val nextOn = !isPartOn
+                                        ve.isEnabled = nextOn
+                                        if (ch == com.example.domain.models.VoiceEngine.CH_LEFT) {
+                                            com.example.MidiState.isLeftSplitEnabled = nextOn
+                                            if (nextOn && com.example.MidiState.voice3Assignment != 1 && com.example.MidiState.voice3Assignment != 2) {
+                                                com.example.MidiState.voice3Assignment = 1
                                             }
                                             if (!nextOn) {
-                                                com.example.domain.audio.NativeAudioBridge.allNotesOff(ch)
-                                                com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 123, 0)
-                                            } else if (activeSf != null) {
-                                                com.example.MidiState.soundFontSynth.setChannelVoice(ch, activeSf)
+                                                com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
+                                            }
+                                        }
+                                        if (!nextOn) {
+                                            com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
+                                        } else if (activeSf != null) {
+                                            com.example.MidiState.soundFontSynth.setChannelVoice(ch, activeSf)
+                                        }
+                                        mixerRefreshTick++
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (isPartOn) Color(0xFF00C853) else Color(0xFF455A64)
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                    shape = RoundedCornerShape(6.dp),
+                                    modifier = Modifier.height(28.dp)
+                                ) {
+                                    Text(
+                                        text = if (isPartOn) "ON" else "OFF",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                }
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = partTitle,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        color = if (isPartOn) Color.White else Color(0xFF90A4AE),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    val regionHint = when {
+                                        !isPartOn -> "Desativado (OFF)"
+                                        ch == com.example.domain.models.VoiceEngine.CH_LEFT ->
+                                            "Mão Esq. (≤ ${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)})"
+                                        com.example.MidiState.isLeftSplitEnabled && com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_LEFT].isEnabled ->
+                                            "Mão Dir. (> ${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)})"
+                                        else -> "Teclado Completo"
+                                    }
+                                    Text(
+                                        text = if (activeSf != null) "🎵 SF2: ${activeSf.name} • $regionHint"
+                                        else "🎹 PSR-S750: ${ve.voiceName} • $regionHint",
+                                        fontSize = 10.sp,
+                                        color = if (!isPartOn) Color(0xFF78909C)
+                                        else if (activeSf != null) Color(0xFFE1BEE7)
+                                        else Color(0xFF80DEEA),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                if (ch == com.example.domain.models.VoiceEngine.CH_LEFT) {
+                                    Button(
+                                        onClick = {
+                                            val nextHold = !com.example.MidiState.isLeftVoiceHoldEnabled
+                                            com.example.MidiState.isLeftVoiceHoldEnabled = nextHold
+                                            if (nextHold) {
+                                                com.example.MidiState.isLeftSplitEnabled = true
+                                                ve.isEnabled = true
+                                                if (com.example.MidiState.voice3Assignment != 1 && com.example.MidiState.voice3Assignment != 2) {
+                                                    com.example.MidiState.voice3Assignment = 1
+                                                }
+                                            } else {
+                                                com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
                                             }
                                             mixerRefreshTick++
                                         },
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (isPartOn) Color(0xFF00C853) else Color(0xFF455A64)
+                                            containerColor = if (com.example.MidiState.isLeftVoiceHoldEnabled) Color(0xFFD84315) else Color(0xFF263238)
                                         ),
-                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                         shape = RoundedCornerShape(6.dp),
                                         modifier = Modifier.height(28.dp)
                                     ) {
                                         Text(
-                                            text = if (isPartOn) "ON" else "OFF",
+                                            text = if (com.example.MidiState.isLeftVoiceHoldEnabled) "🔒 Hold ON" else "🔓 Hold",
                                             fontSize = 10.sp,
-                                            fontWeight = FontWeight.ExtraBold,
+                                            fontWeight = FontWeight.Bold,
                                             color = Color.White
                                         )
                                     }
+                                }
+                            }
 
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = partTitle,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 12.sp,
-                                            color = if (isPartOn) Color.White else Color(0xFF90A4AE)
-                                        )
-                                        val regionHint = when {
-                                            !isPartOn -> "Desativado (OFF)"
-                                            ch == com.example.domain.models.VoiceEngine.CH_LEFT -> "Mão Esq. (≤ ${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)})"
-                                            com.example.MidiState.isLeftSplitEnabled && com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_LEFT].isEnabled ->
-                                                "Mão Dir. (> ${com.example.MidiState.midiNoteName(com.example.MidiState.splitPoint)})"
-                                            else -> "Teclado Completo (Todas as Teclas)"
+                            // Linha 2: Botões de Seleção de Timbre (PSR-S750 / SoundFont SF2 / Synth DSP) organizados horizontalmente
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = { channelForYamahaPicker = ch },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00838F)),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                    shape = RoundedCornerShape(6.dp),
+                                    modifier = Modifier.weight(1f).height(28.dp)
+                                ) {
+                                    Text("🎹 PSR-S750", fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+                                }
+                                Button(
+                                    onClick = { channelForSfPicker = ch },
+                                    colors = ButtonDefaults.buttonColors(containerColor = badgeColor),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                    shape = RoundedCornerShape(6.dp),
+                                    modifier = Modifier.weight(1f).height(28.dp)
+                                ) {
+                                    Text("🎵 Timbre SF2", fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+                                }
+                                if (activeSf != null) {
+                                    Surface(
+                                        onClick = {
+                                            viewModel.voiceManager.clearMapping(ch)
+                                            mixerRefreshTick++
+                                        },
+                                        color = Color(0xFF4E342E),
+                                        shape = RoundedCornerShape(6.dp),
+                                        modifier = Modifier.size(width = 28.dp, height = 28.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text("✕", fontSize = 11.sp, color = Color(0xFFEF9A9A), fontWeight = FontWeight.Bold)
                                         }
-                                        Text(
-                                            text = if (activeSf != null) "🎵 SF2: ${activeSf.name} • $regionHint"
-                                            else "🎹 Hardware: ${ve.voiceName} • $regionHint",
-                                            fontSize = 10.sp,
-                                            color = if (!isPartOn) Color(0xFF78909C)
-                                            else if (activeSf != null) Color(0xFFCE93D8)
-                                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1
-                                        )
                                     }
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Button(
-                                        onClick = { channelForYamahaPicker = ch },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00838F)),
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        modifier = Modifier.height(28.dp)
+                                Button(
+                                    onClick = { com.example.MidiState.openSynthForChannel(ch) },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (hasCustomSynth) Color(0xFF2E7D32) else Color(0xFF37474F)
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                    shape = RoundedCornerShape(6.dp),
+                                    modifier = Modifier.height(28.dp)
+                                ) {
+                                    Text(if (hasCustomSynth) "🎛️ Synth ⚡" else "🎛️ Synth", fontSize = 10.sp, color = Color.White, maxLines = 1)
+                                }
+                            }
+
+                            // Linha 3: Controle Individual de Oitava (-3..+3) e Transpose (-12..+12 st) por Parte (Mão Esq. e Dir. Independentes!)
+                            Surface(
+                                color = Color(0xFF0D131A),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    // Oitava Individual da Parte
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
-                                        Text("🎹 PSR-S750", fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold)
-                                    }
-                                    Button(
-                                        onClick = { channelForSfPicker = ch },
-                                        colors = ButtonDefaults.buttonColors(containerColor = badgeColor),
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        modifier = Modifier.height(28.dp)
-                                    ) {
-                                        Text("🎵 Timbre SF2", fontSize = 10.sp, color = Color.White)
-                                    }
-                                    if (activeSf != null) {
-                                        Surface(
+                                        Text(
+                                            text = "Oitava:",
+                                            fontSize = 10.sp,
+                                            color = Color(0xFFB0BEC5),
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Button(
                                             onClick = {
-                                                viewModel.voiceManager.clearMapping(ch)
+                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
+                                                ve.octaveShift = (ve.octaveShift - 1).coerceIn(-3, 3)
                                                 mixerRefreshTick++
                                             },
-                                            color = Color(0xFF4E342E),
-                                            shape = RoundedCornerShape(6.dp),
-                                            modifier = Modifier.size(width = 26.dp, height = 28.dp)
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
+                                            contentPadding = PaddingValues(0.dp),
+                                            shape = RoundedCornerShape(4.dp),
+                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
                                         ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Text("✕", fontSize = 11.sp, color = Color(0xFFEF9A9A), fontWeight = FontWeight.Bold)
+                                            Text("-1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                                        }
+                                        val octText = if (ve.octaveShift > 0) "+${ve.octaveShift}" else "${ve.octaveShift}"
+                                        Surface(
+                                            onClick = {
+                                                if (ve.octaveShift != 0) {
+                                                    com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
+                                                    ve.octaveShift = 0
+                                                    mixerRefreshTick++
+                                                }
+                                            },
+                                            color = if (ve.octaveShift != 0) Color(0xFF00838F) else Color(0xFF1C2632),
+                                            shape = RoundedCornerShape(4.dp),
+                                            modifier = Modifier.height(22.dp).widthIn(min = 28.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
+                                                Text(
+                                                    text = octText,
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = if (ve.octaveShift != 0) Color.White else Color(0xFF90A4AE)
+                                                )
                                             }
                                         }
+                                        Button(
+                                            onClick = {
+                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
+                                                ve.octaveShift = (ve.octaveShift + 1).coerceIn(-3, 3)
+                                                mixerRefreshTick++
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
+                                            contentPadding = PaddingValues(0.dp),
+                                            shape = RoundedCornerShape(4.dp),
+                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
+                                        ) {
+                                            Text("+1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                                        }
                                     }
-                                    Button(
-                                        onClick = { com.example.MidiState.openSynthForChannel(ch) },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (hasCustomSynth) Color(0xFF2E7D32) else Color(0xFF37474F)
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        modifier = Modifier.height(28.dp)
+
+                                    // Transposição Individual em Semitons da Parte
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
-                                        Text(if (hasCustomSynth) "🎛️ Synth ⚡" else "🎛️ Synth", fontSize = 10.sp, color = Color.White)
+                                        Text(
+                                            text = "Transp:",
+                                            fontSize = 10.sp,
+                                            color = Color(0xFFB0BEC5),
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Button(
+                                            onClick = {
+                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
+                                                ve.semitoneShift = (ve.semitoneShift - 1).coerceIn(-12, 12)
+                                                mixerRefreshTick++
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
+                                            contentPadding = PaddingValues(0.dp),
+                                            shape = RoundedCornerShape(4.dp),
+                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
+                                        ) {
+                                            Text("-1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                                        }
+                                        val semiText = if (ve.semitoneShift > 0) "+${ve.semitoneShift}" else "${ve.semitoneShift}"
+                                        Surface(
+                                            onClick = {
+                                                if (ve.semitoneShift != 0) {
+                                                    com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
+                                                    ve.semitoneShift = 0
+                                                    mixerRefreshTick++
+                                                }
+                                            },
+                                            color = if (ve.semitoneShift != 0) Color(0xFF6A1B9A) else Color(0xFF1C2632),
+                                            shape = RoundedCornerShape(4.dp),
+                                            modifier = Modifier.height(22.dp).widthIn(min = 28.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
+                                                Text(
+                                                    text = "${semiText}st",
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = if (ve.semitoneShift != 0) Color.White else Color(0xFF90A4AE)
+                                                )
+                                            }
+                                        }
+                                        Button(
+                                            onClick = {
+                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
+                                                ve.semitoneShift = (ve.semitoneShift + 1).coerceIn(-12, 12)
+                                                mixerRefreshTick++
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
+                                            contentPadding = PaddingValues(0.dp),
+                                            shape = RoundedCornerShape(4.dp),
+                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
+                                        ) {
+                                            Text("+1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                                        }
                                     }
                                 }
                             }
+
+                            // Linha 4: Volume da Parte
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Vol: ${ve.volume}", fontSize = 10.sp, modifier = Modifier.width(48.dp))
+                                Text(
+                                    text = "Vol: ${ve.volume}",
+                                    fontSize = 10.sp,
+                                    color = Color(0xFFCFD8DC),
+                                    modifier = Modifier.width(48.dp)
+                                )
                                 Slider(
                                     value = ve.volume.toFloat(),
                                     onValueChange = {
@@ -3379,7 +3859,7 @@ fun ArrangerScreen(
                                         mixerRefreshTick++
                                     },
                                     valueRange = 0f..127f,
-                                    modifier = Modifier.weight(1f).height(24.dp)
+                                    modifier = Modifier.weight(1f).height(22.dp)
                                 )
                             }
                         }
@@ -3524,11 +4004,13 @@ fun ArrangerScreen(
                 // setSoundFontMapping automatically calls setChannelVoice(targetCh, sf), enables the part,
                 // and activates Left Split if targetCh == CH_LEFT
                 viewModel.voiceManager.setSoundFontMapping(targetCh, sf)
-                com.example.MidiRhythmState.tracks.filter { it.channel - 1 == targetCh }.forEach { trk ->
-                    trk.soundFontVoice = sf
+                com.example.MidiRhythmState.sectionTracks.values.forEach { secTrks ->
+                    secTrks.filter { it.channel - 1 == targetCh }.forEach { trk ->
+                        trk.soundFontVoice = sf
+                    }
                 }
                 if (com.example.MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
-                    com.example.MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL, context)
+                    com.example.MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH, context)
                 }
                 mixerRefreshTick++
                 channelForSfPicker = null
@@ -3553,7 +4035,7 @@ fun ArrangerScreen(
                 com.example.MidiState.ensureSoundFontAudioActive(context)
                 com.example.domain.preset.MultiVoicePresetBank.bindSoundFontToLayer(slotNum, sf)
                 if (com.example.MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
-                    com.example.MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL, context)
+                    com.example.MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH, context)
                 }
                 mixerRefreshTick++
                 mvLayerSlotForSfPicker = null
