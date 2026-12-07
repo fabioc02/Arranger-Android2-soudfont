@@ -145,6 +145,7 @@ object CasmWriter {
                 com.example.StyleSection.FILL_B -> "Fill In BB"
                 com.example.StyleSection.FILL_C -> "Fill In CC"
                 com.example.StyleSection.FILL_D -> "Fill In DD"
+                com.example.StyleSection.BREAK -> "Fill In BA"
                 com.example.StyleSection.INTRO_A -> "Intro A"
                 com.example.StyleSection.INTRO_B -> "Intro B"
                 com.example.StyleSection.INTRO_C -> "Intro C"
@@ -178,33 +179,32 @@ object CasmWriter {
             
             tracks.forEach { track ->
                 val outCh = (track.channel - 1).coerceIn(0, 15)
-                // Injeção Automática do Cabeçalho de Mixagem no Tick 0 da Seção (SInt / Section Init):
-                // Garante Bank MSB/LSB, Program Change, Volume (CC#7), Pan (CC#10), Reverb (CC#91), Chorus (CC#93) e DSP (CC#94)
-                allEvents.add(Ev(currentTick, 0xB0, outCh, 0, track.bankMsb.coerceIn(0, 127), seqOrder = orderCounter++))
-                allEvents.add(Ev(currentTick, 0xB0, outCh, 32, track.bankLsb.coerceIn(0, 127), seqOrder = orderCounter++))
-                allEvents.add(Ev(currentTick, 0xC0, outCh, track.program.coerceIn(0, 127), -1, seqOrder = orderCounter++))
-                allEvents.add(Ev(currentTick, 0xB0, outCh, 7, track.volume.coerceIn(0, 127), seqOrder = orderCounter++))
-                allEvents.add(Ev(currentTick, 0xB0, outCh, 10, track.pan.coerceIn(0, 127), seqOrder = orderCounter++))
-                allEvents.add(Ev(currentTick, 0xB0, outCh, 91, track.reverb.coerceIn(0, 127), seqOrder = orderCounter++))
-                allEvents.add(Ev(currentTick, 0xB0, outCh, 93, track.chorus.coerceIn(0, 127), seqOrder = orderCounter++))
-                allEvents.add(Ev(currentTick, 0xB0, outCh, 94, track.dsp.coerceIn(0, 127), seqOrder = orderCounter++))
+                // Para currentTick > 0L (seções subsequentes), escreve o cabeçalho de mixagem da seção.
+                // Para currentTick == 0L, o cabeçalho global (linhas 51-114) já emitiu Bank/PC/CCs/NRPNs exatamente no tick 0!
+                if (currentTick > 0L) {
+                    allEvents.add(Ev(currentTick, 0xB0, outCh, 0, track.bankMsb.coerceIn(0, 127), seqOrder = orderCounter++))
+                    allEvents.add(Ev(currentTick, 0xB0, outCh, 32, track.bankLsb.coerceIn(0, 127), seqOrder = orderCounter++))
+                    allEvents.add(Ev(currentTick, 0xC0, outCh, track.program.coerceIn(0, 127), -1, seqOrder = orderCounter++))
+                    allEvents.add(Ev(currentTick, 0xB0, outCh, 7, track.volume.coerceIn(0, 127), seqOrder = orderCounter++))
+                    allEvents.add(Ev(currentTick, 0xB0, outCh, 10, track.pan.coerceIn(0, 127), seqOrder = orderCounter++))
+                    allEvents.add(Ev(currentTick, 0xB0, outCh, 91, track.reverb.coerceIn(0, 127), seqOrder = orderCounter++))
+                    allEvents.add(Ev(currentTick, 0xB0, outCh, 93, track.chorus.coerceIn(0, 127), seqOrder = orderCounter++))
+                    allEvents.add(Ev(currentTick, 0xB0, outCh, 94, track.dsp.coerceIn(0, 127), seqOrder = orderCounter++))
 
-                // IMPORTANTE (PSR-S750 Data List p. 90):
-                // Como todo início de seção envia Program Change (0xC0) no tick 0 da seção,
-                // é OBRIGATÓRIO gravar os NRPNs do Drum Setup LOGO APÓS o Program Change de cada seção!
-                if (track.isDrumTrack && track.drumParams.isNotEmpty()) {
-                    track.drumParams.forEach { (key, params) ->
-                        fun addSectionDrumNRPN(nrpnMsb: Int, value: Int) {
-                            allEvents.add(Ev(currentTick, 0xB0, outCh, 99, nrpnMsb.coerceIn(0, 127), seqOrder = orderCounter++))
-                            allEvents.add(Ev(currentTick, 0xB0, outCh, 98, key.coerceIn(0, 127), seqOrder = orderCounter++))
-                            allEvents.add(Ev(currentTick, 0xB0, outCh, 6, value.coerceIn(0, 127), seqOrder = orderCounter++))
+                    if (track.isDrumTrack && track.drumParams.isNotEmpty()) {
+                        track.drumParams.forEach { (key, params) ->
+                            fun addSectionDrumNRPN(nrpnMsb: Int, value: Int) {
+                                allEvents.add(Ev(currentTick, 0xB0, outCh, 99, nrpnMsb.coerceIn(0, 127), seqOrder = orderCounter++))
+                                allEvents.add(Ev(currentTick, 0xB0, outCh, 98, key.coerceIn(0, 127), seqOrder = orderCounter++))
+                                allEvents.add(Ev(currentTick, 0xB0, outCh, 6, value.coerceIn(0, 127), seqOrder = orderCounter++))
+                            }
+                            addSectionDrumNRPN(24, params.pitchCoarse)
+                            addSectionDrumNRPN(25, params.pitchFine)
+                            addSectionDrumNRPN(26, params.level)
+                            addSectionDrumNRPN(28, params.pan)
+                            addSectionDrumNRPN(29, params.reverb)
+                            addSectionDrumNRPN(30, params.chorus)
                         }
-                        addSectionDrumNRPN(24, params.pitchCoarse)
-                        addSectionDrumNRPN(25, params.pitchFine)
-                        addSectionDrumNRPN(26, params.level)
-                        addSectionDrumNRPN(28, params.pan)
-                        addSectionDrumNRPN(29, params.reverb)
-                        addSectionDrumNRPN(30, params.chorus)
                     }
                 }
 
@@ -214,27 +214,46 @@ object CasmWriter {
                     emptySet()
                 }
 
-                track.notes.forEach { note ->
-                    if (note.tick in 0 until (sectionTicks - 2L).coerceAtLeast(1L)) {
-                        val absOn = currentTick + note.tick
-                        val absOff = (absOn + note.durationTicks.coerceAtLeast(1))
-                            .coerceAtMost(maxAllowedOffTick)
-                            .coerceAtLeast(absOn + 1L)
-                        // Se a peça tiver Pan L/R ou Pitch individual em qualquer batida do loop, escreve os NRPNs exatos antes de cada batida dessa peça!
-                        if (track.isDrumTrack && (note.panOverride in 0..127 || note.pitchOffset != 0 || note.note in keysWithHitOverrides)) {
-                            val baseParams = track.drumParams[note.note]
-                            val effPan = if (note.panOverride in 0..127) note.panOverride else (baseParams?.pan ?: 64)
-                            val effCoarse = ((baseParams?.pitchCoarse ?: 64) + note.pitchOffset).coerceIn(0, 127)
-                            allEvents.add(Ev(absOn, 0xB0, outCh, 99, 28, seqOrder = orderCounter++))
-                            allEvents.add(Ev(absOn, 0xB0, outCh, 98, note.note.coerceIn(0, 127), seqOrder = orderCounter++))
-                            allEvents.add(Ev(absOn, 0xB0, outCh, 6, effPan.coerceIn(0, 127), seqOrder = orderCounter++))
-                            allEvents.add(Ev(absOn, 0xB0, outCh, 99, 24, seqOrder = orderCounter++))
-                            allEvents.add(Ev(absOn, 0xB0, outCh, 98, note.note.coerceIn(0, 127), seqOrder = orderCounter++))
-                            allEvents.add(Ev(absOn, 0xB0, outCh, 6, effCoarse.coerceIn(0, 127), seqOrder = orderCounter++))
-                        }
-                        allEvents.add(Ev(absOn, 0x90, outCh, note.note.coerceIn(0, 127), note.velocity.coerceIn(1, 127), seqOrder = orderCounter++))
-                        allEvents.add(Ev(absOff, 0x80, outCh, note.note.coerceIn(0, 127), 0, seqOrder = orderCounter++))
+                val validSortedNotes = track.notes
+                    .filter { it.tick in 0 until (sectionTicks - 2L).coerceAtLeast(1L) }
+                    .sortedWith(compareBy<com.example.RecordedNote> { it.tick }.thenByDescending { it.durationTicks })
+                val deduplicatedNotes = ArrayList<com.example.RecordedNote>(validSortedNotes.size)
+                for (n in validSortedNotes) {
+                    val lastSame = deduplicatedNotes.lastOrNull { it.note == n.note && it.tick == n.tick }
+                    if (lastSame == null) {
+                        deduplicatedNotes.add(n)
                     }
+                }
+
+                for (idx in deduplicatedNotes.indices) {
+                    val note = deduplicatedNotes[idx]
+                    val absOn = currentTick + note.tick
+                    var nextSamePitchOn = maxAllowedOffTick
+                    for (nextIdx in (idx + 1) until deduplicatedNotes.size) {
+                        val nextNote = deduplicatedNotes[nextIdx]
+                        if (nextNote.note == note.note && nextNote.tick > note.tick) {
+                            nextSamePitchOn = (currentTick + nextNote.tick - 1L).coerceAtLeast(absOn + 1L)
+                            break
+                        }
+                    }
+                    val absOff = (absOn + note.durationTicks.coerceAtLeast(1))
+                        .coerceAtMost(nextSamePitchOn)
+                        .coerceAtMost(maxAllowedOffTick)
+                        .coerceAtLeast(absOn + 1L)
+                    // Se a peça tiver Pan L/R ou Pitch individual em qualquer batida do loop, escreve os NRPNs exatos antes de cada batida dessa peça!
+                    if (track.isDrumTrack && (note.panOverride in 0..127 || note.pitchOffset != 0 || note.note in keysWithHitOverrides)) {
+                        val baseParams = track.drumParams[note.note]
+                        val effPan = if (note.panOverride in 0..127) note.panOverride else (baseParams?.pan ?: 64)
+                        val effCoarse = ((baseParams?.pitchCoarse ?: 64) + note.pitchOffset).coerceIn(0, 127)
+                        allEvents.add(Ev(absOn, 0xB0, outCh, 99, 28, seqOrder = orderCounter++))
+                        allEvents.add(Ev(absOn, 0xB0, outCh, 98, note.note.coerceIn(0, 127), seqOrder = orderCounter++))
+                        allEvents.add(Ev(absOn, 0xB0, outCh, 6, effPan.coerceIn(0, 127), seqOrder = orderCounter++))
+                        allEvents.add(Ev(absOn, 0xB0, outCh, 99, 24, seqOrder = orderCounter++))
+                        allEvents.add(Ev(absOn, 0xB0, outCh, 98, note.note.coerceIn(0, 127), seqOrder = orderCounter++))
+                        allEvents.add(Ev(absOn, 0xB0, outCh, 6, effCoarse.coerceIn(0, 127), seqOrder = orderCounter++))
+                    }
+                    allEvents.add(Ev(absOn, 0x90, outCh, note.note.coerceIn(0, 127), note.velocity.coerceIn(1, 127), seqOrder = orderCounter++))
+                    allEvents.add(Ev(absOff, 0x80, outCh, note.note.coerceIn(0, 127), 0, seqOrder = orderCounter++))
                 }
                 track.ccEvents.forEach { cc ->
                     if (cc.tick in 0 until sectionTicks && cc.cc in 0..127) {
@@ -315,6 +334,7 @@ object CasmWriter {
         com.example.StyleSection.FILL_B -> "Fill In BB"
         com.example.StyleSection.FILL_C -> "Fill In CC"
         com.example.StyleSection.FILL_D -> "Fill In DD"
+        com.example.StyleSection.BREAK -> "Fill In BA"
         com.example.StyleSection.INTRO_A -> "Intro A"
         com.example.StyleSection.INTRO_B -> "Intro B"
         com.example.StyleSection.INTRO_C -> "Intro C"
@@ -329,10 +349,10 @@ object CasmWriter {
         val allCsegsOut = ByteArrayOutputStream()
 
         // Separa em até 2 CSEGs como no Stylemaker do One Man Band 10:
-        // 1. Main A..D e Fill In AA..DD (Phrase 1/2 usa NTT = MELODY = 1)
+        // 1. Main A..D, Fill In AA..DD e Fill In BA (Break) (Phrase 1/2 usa NTT = MELODY = 1)
         // 2. Intro A..C e Ending A..C (Phrase 1/2 usa NTT = MELODIC_MINOR = 4)
         val mainAndFillEntries = sections.entries.filter {
-            it.key.name.startsWith("MAIN_") || it.key.name.startsWith("FILL_")
+            it.key.name.startsWith("MAIN_") || it.key.name.startsWith("FILL_") || it.key == com.example.StyleSection.BREAK
         }
         val introAndEndingEntries = sections.entries.filter {
             it.key.name.startsWith("INTRO_") || it.key.name.startsWith("ENDING_")

@@ -260,10 +260,8 @@ public:
         const ChordToneProfile targetProfile = getChordToneProfile(chordIdx38);
         const ChordToneProfile srcProfile = getChordToneProfile(srcChordIdx38);
 
-        // Short-circuit quando o acorde tocado é idêntico ao acorde fonte (ex: Dó Maior/CMaj7 sem inversão de baixo)
-        // para preservar 100% do riff original gravado sem deslocamentos desnecessários:
-        const bool isSameRootAndChord = (normPlayedRoot == normSrcRoot) &&
-            (chordIdx38 == srcChordIdx38 || (targetProfile.thirdSemis == srcProfile.thirdSemis && targetProfile.fifthSemis == srcProfile.fifthSemis && targetProfile.isTriadOnly == srcProfile.isTriadOnly));
+        // Short-circuit apenas quando o acorde tocado é estritamente idêntico ao acorde fonte (mesma tônica e mesmo tipo)
+        const bool isSameRootAndChord = (normPlayedRoot == normSrcRoot) && (chordIdx38 == srcChordIdx38);
         if (isSameRootAndChord && (!isBassTrack || !korgBassToLowest || normBassPedal == normPlayedRoot) && !korgCloseVoicingEnabled) {
             int32_t directNote = srcMidiNote;
             if (isBassTrack && korgOctaveBass && (directNote - 12) >= 24) {
@@ -310,28 +308,27 @@ public:
             // Na Korg, quando BassToLowest está ativo e há um acorde invertido (ex: C/E),
             // a Tônica do riff (relPc == 0) vai para o Baixo Invertido (E = normBassPedal),
             // enquanto as notas de passagem (3ª, 5ª, 7ª) seguem a escala do acorde principal (normPlayedRoot)
-            // ou toda a linha acompanha o baixo conforme o grau!
             const bool isSlashChord = korgBassToLowest && (normBassPedal != normPlayedRoot);
 
             int32_t adaptedPc = relPc;
             if (isSlashChord && relPc == 0) {
                 // Nota fundamental do baixo no tempo forte -> Toca a nota mais grave da mão esquerda (Slash Bass)
-                int32_t slashDelta = normBassPedal - normSrcRoot;
+                int32_t slashDelta = (normBassPedal - normSrcRoot + 12) % 12;
                 const int32_t wrapKey = (korgWrapAroundKey >= 0 && korgWrapAroundKey <= 11)
                     ? korgWrapAroundKey
                     : std::clamp(highKey, 0, 11);
-                if ((normSrcRoot + ((slashDelta % 12 + 12) % 12)) > wrapKey) {
-                    slashDelta = ((slashDelta % 12 + 12) % 12) - 12;
-                } else {
-                    slashDelta = ((slashDelta % 12 + 12) % 12);
+                if ((normSrcRoot + slashDelta) > wrapKey) {
+                    slashDelta -= 12;
                 }
                 int32_t outBass = srcMidiNote + slashDelta;
                 return foldKorgBassNote(outBass, noteLow, noteHigh, korgWrapAroundKey, korgOctaveBass, slashDelta);
             }
 
             // Adaptação Paralela Cirúrgica da Korg (0x06000cdd):
-            // Preserva a linha melódica original do baixo e adapta 3ª, 5ª e 7ª ao acorde tocado:
-            if (relPc == 3 || relPc == 4) {
+            // Trava a Tônica (relPc == 0) sempre em 0 para impedir que a coluna 0 da tabela 138..175 desloque a fundamental!
+            if (relPc == 0) {
+                adaptedPc = 0;
+            } else if (relPc == 3 || relPc == 4) {
                 // Se o estilo original tinha 3ª menor (3) ou 3ª maior (4), adapta para a 3ª do acorde atual
                 if (targetProfile.isOnePlusEight) {
                     adaptedPc = 0;
@@ -348,16 +345,15 @@ public:
             } else if (relPc == 10 || relPc == 11) {
                 // Sétima no baixo (walking bass / slap octave-7th)
                 if (targetProfile.isTriadOnly) {
-                    // Em tríade pura, walking bass na 7ª maior (11) vira tônica (0) ou 6ª/7ª conforme NTT Korg
                     adaptedPc = (relPc == 11) ? 0 : 10;
                 } else if (targetProfile.seventhSemis <= 11) {
                     adaptedPc = targetProfile.seventhSemis;
                 }
             } else if (korgNttType >= 0) {
-                // Consulta a tabela cromática Korg Parallel Table 5 (índice 0-based 138..175 em kAllNttAndKorgTables, linha 177 do arquivo)
-                const int32_t korgParallelTableIdx = 138 + chordIdx38;
-                if (korgParallelTableIdx >= 138 && korgParallelTableIdx < 176) {
-                    const int8_t delta = vArrangerEngine::kAllNttAndKorgTables[korgParallelTableIdx][relPc];
+                // Consulta a tabela cromática Korg Chord/Bass (índice 0-based 214..251 em kAllNttAndKorgTables) para notas de passagem (2ª, 4ª, 6ª)
+                const int32_t korgBassTableIdx = 214 + chordIdx38;
+                if (korgBassTableIdx >= 214 && korgBassTableIdx < 252) {
+                    const int8_t delta = vArrangerEngine::kAllNttAndKorgTables[korgBassTableIdx][relPc];
                     adaptedPc = relPc + delta;
                 }
             }
@@ -396,12 +392,12 @@ public:
             const int32_t srcFamily = classifyChordFamily(srcChord);
             if (korgNttType >= 0) {
                 int32_t baseTableOffset = 138; // Default Maj Source Parallel (0x081d7b)
-                if (srcFamily == 1) {
+                if (ntt == 2 || effectiveNttType == 2) {
+                    baseTableOffset = 214; // Chord / Fixed Voicing (0x0824fd)
+                } else if (srcFamily == 1) {
                     baseTableOffset = 176; // Minor Source (0x082149)
                 } else if (srcFamily == 2) {
                     baseTableOffset = 252; // 7th Source (0x0828b2)
-                } else if (ntt == 2 || effectiveNttType == 2) {
-                    baseTableOffset = 214; // Chord / Fixed Voicing (0x0824fd)
                 }
 
                 const int32_t tableIdx = baseTableOffset + chordIdx38;
@@ -411,36 +407,27 @@ public:
                 }
             }
 
-            // Garantia cirúrgica Korg para 3ª, 5ª e 7ª quando o estilo foi gravado em CMaj7/CMaj:
-            if (srcFamily == 0) {
-                if (relPc == 4) {
-                    adaptedPc = targetProfile.thirdSemis;
-                } else if (relPc == 3 && targetProfile.thirdSemis == 4) {
-                    adaptedPc = 4;
-                } else if (relPc == 7) {
-                    adaptedPc = targetProfile.fifthSemis;
-                } else if (relPc == 11) {
-                    if (targetProfile.isTriadOnly) {
-                        // Regra Korg Chord vs Phrase: em Chord (ntt==2) 7ª maior vira 5ª (7) ou Tônica (12); em Phrase vira Tônica (12)
-                        adaptedPc = (ntt == 2 || effectiveNttType == 3) ? targetProfile.fifthSemis : 12;
-                    } else {
-                        adaptedPc = targetProfile.seventhSemis;
-                    }
-                }
-            } else if (srcFamily == 1) {
-                // Estilo gravado originalmente em Menor (ex: Am ou Cm)
-                if (relPc == 3) {
-                    adaptedPc = targetProfile.thirdSemis;
-                } else if (relPc == 7) {
-                    adaptedPc = targetProfile.fifthSemis;
-                } else if (relPc == 10) {
-                    adaptedPc = targetProfile.isTriadOnly ? 12 : targetProfile.seventhSemis;
+            // Garantia cirúrgica Korg para Tônica (0), 3ª (3/4), 5ª (7) e 7ª (10/11) em todas as famílias (MAJ/MIN/7TH)
+            // para que Parallel, Parallel Riff e Fixed / Close Voicing transponham todos os acordes sem erro:
+            if (relPc == 0) {
+                adaptedPc = 0;
+            } else if (relPc == 3 || relPc == 4) {
+                adaptedPc = targetProfile.thirdSemis;
+            } else if (relPc == 7) {
+                adaptedPc = targetProfile.fifthSemis;
+            } else if (relPc == 10 || relPc == 11) {
+                if (targetProfile.isTriadOnly) {
+                    adaptedPc = (ntt == 2 || effectiveNttType == 2 || effectiveNttType == 3)
+                        ? targetProfile.fifthSemis
+                        : 12;
+                } else {
+                    adaptedPc = targetProfile.seventhSemis;
                 }
             }
         }
 
         // 2. Cálculo da Oitava e Condução de Vozes (Korg Close Voicing vs Parallel Root Trans)
-        const bool useCloseVoicing = korgCloseVoicingEnabled &&
+        const bool useCloseVoicing = (korgCloseVoicingEnabled || effectiveNttType == 2) &&
             (ntr == 1 || effectiveNttType == 2 || dstChannel == 11 || dstChannel == 12 || dstChannel == 13);
 
         int32_t outNote = 0;
@@ -480,20 +467,19 @@ private:
         int32_t note,
         int32_t noteLow,
         int32_t noteHigh,
-        int32_t korgWrapAroundKey,
+        int32_t /* korgWrapAroundKey */,
         bool korgOctaveBass,
         int32_t rootDelta = 0
     ) {
-        // Quando o estilo é criado no app, noteLow = minNote - 5 (ajustado para highKey = G = 7, onde rootDelta >= -4).
-        // Se o Wrap-Around Key dobrar o riff para baixo com rootDelta < -5 (ex: -7..-11), ajustamos o limite grave
-        // proporcionalmente para que a tônica do riff NUNCA dobre +12 sozinha deixando a 5ª embaixo (o que invertia o baixo)!
-        const int32_t rawLow = (rootDelta < -5)
-            ? (noteLow + (rootDelta + 5))
+        // Desloca o limite grave junto com rootDelta negativo para que a Tônica do baixo nunca dobre +12 sozinha
+        // acima da 5ª quando o Wrap-Around joga o riff para baixo:
+        const int32_t shiftedLow = (rootDelta < 0)
+            ? (noteLow + rootDelta)
             : noteLow;
-        const int32_t lowLim = std::clamp(std::max(rawLow, 24), 24, 36);
+        const int32_t lowLim = std::clamp(std::min(shiftedLow, 28), 24, 32);
         const int32_t highLim = std::clamp(
-            std::max(noteHigh > 28 ? noteHigh : 64, lowLim + 18),
-            lowLim + 12,
+            std::max(noteHigh > 28 ? noteHigh : 64, lowLim + 24),
+            lowLim + 16,
             76
         );
 
@@ -599,14 +585,16 @@ public:
             adaptedPc = relPc + vArrangerEngine::kAllNttAndKorgTables[tableIdx][relPc];
         }
 
-        // Ajuste cirúrgico Ketron para 3ª, 5ª e 7ª
-        if (relPc == 4) {
+        // Ajuste cirúrgico Ketron para Tônica (0), 3ª (3/4), 5ª (7) e 7ª (10/11)
+        if (relPc == 0) {
+            adaptedPc = 0;
+        } else if (relPc == 3 || relPc == 4) {
             adaptedPc = targetProfile.thirdSemis;
         } else if (relPc == 7) {
             adaptedPc = targetProfile.fifthSemis;
-        } else if (relPc == 11 && targetProfile.isTriadOnly) {
+        } else if ((relPc == 10 || relPc == 11) && targetProfile.isTriadOnly) {
             adaptedPc = isBassTrack ? 0 : targetProfile.fifthSemis;
-        } else if (relPc == 11 && !targetProfile.isTriadOnly) {
+        } else if ((relPc == 10 || relPc == 11) && !targetProfile.isTriadOnly) {
             adaptedPc = targetProfile.seventhSemis;
         }
 
@@ -633,7 +621,9 @@ public:
             outNote = srcMidiNote + delta;
         }
 
-        const int32_t lowLim = std::clamp(isBassTrack ? std::max(noteLow, 24) : noteLow, 0, 127);
+        const int32_t lowLim = isBassTrack
+            ? std::clamp(std::min(noteLow, 28), 24, 32)
+            : std::clamp(noteLow, 0, 127);
         const int32_t highLim = std::clamp(std::max(lowLim, noteHigh), 0, 127);
         while (outNote < lowLim && outNote + 12 <= 127) outNote += 12;
         while (outNote > highLim && outNote - 12 >= 0) outNote -= 12;
@@ -690,20 +680,22 @@ public:
             ? (noteFromSrcRoot / 12)
             : ((noteFromSrcRoot - 11) / 12);
 
-        // Tabelas Roland / NTT12 (Blocos 0..33 para Melody/Phrase e 34..67 para Bass/Chord)
-        const int32_t tableBase = isBassTrack ? 34 : 0;
+        // Tabelas Roland / NTT12 (Bloco 34..67 possui coluna 0 = 0 para manter a Tônica intacta)
+        const int32_t tableBase = 34;
         int32_t adaptedPc = relPc;
         const int32_t tableIdx = tableBase + chordIdx34;
         if (tableIdx >= 0 && tableIdx < 68) {
             adaptedPc = relPc + vArrangerEngine::kAllNttAndKorgTables[tableIdx][relPc];
         }
 
-        // Adaptação Harmônica Roland MAJ/MIN/7TH
-        if (relPc == 4) {
+        // Adaptação Harmônica Roland MAJ/MIN/7TH (Tônica, 3ª, 5ª e 7ª sempre exatas)
+        if (relPc == 0) {
+            adaptedPc = 0;
+        } else if (relPc == 3 || relPc == 4) {
             adaptedPc = targetProfile.thirdSemis;
         } else if (relPc == 7) {
             adaptedPc = targetProfile.fifthSemis;
-        } else if (relPc == 11) {
+        } else if (relPc == 10 || relPc == 11) {
             if (targetProfile.isTriadOnly) {
                 adaptedPc = isBassTrack ? 0 : 7;
             } else {
@@ -711,7 +703,7 @@ public:
             }
         }
 
-        const int32_t effectiveRoot = (isBassTrack && rolandBassInversion)
+        const int32_t effectiveRoot = (isBassTrack && rolandBassInversion && relPc == 0)
             ? normBassPedal
             : normPlayedRoot;
 
@@ -732,7 +724,9 @@ public:
             outNote = normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc;
         }
 
-        const int32_t lowLim = std::clamp(isBassTrack ? std::max(noteLow, 28) : noteLow, 0, 127);
+        const int32_t lowLim = isBassTrack
+            ? std::clamp(std::min(noteLow, 28), 24, 32)
+            : std::clamp(noteLow, 0, 127);
         const int32_t highLim = std::clamp(std::max(lowLim, noteHigh), 0, 127);
         while (outNote < lowLim && outNote + 12 <= 127) outNote += 12;
         while (outNote > highLim && outNote - 12 >= 0) outNote -= 12;

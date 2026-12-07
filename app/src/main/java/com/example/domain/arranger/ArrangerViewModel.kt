@@ -71,22 +71,33 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    private val activeChordKeyChannel = IntArray(128) { -1 }
+
     private val noteMidiListener: (Int, Int, Int) -> Unit = { status, data1, data2 ->
-        if (MidiState.currentTab == "arranger" && !com.example.MidiRhythmState.isRecording) {
+        if ((MidiState.currentTab == "arranger" || MidiState.isArrangerMode) && !com.example.MidiRhythmState.isRecording) {
             val command = status and 0xF0
             val channel = status and 0x0F
             val isNoteOn = command == 0x90 && data2 > 0
             val isNoteOff = command == 0x80 || (command == 0x90 && data2 == 0)
 
-            if (isNoteOn || isNoteOff) {
+            if ((isNoteOn || isNoteOff) && (channel in 0..3)) {
+                val safePitch = data1 and 0x7F
                 val isFullKeyboard = MidiState.chordFingeringMode == com.example.domain.models.ChordFingeringMode.FULL_KEYBOARD
-                val isLeftHand = (channel in 0..3) && (isFullKeyboard || data1 <= MidiState.splitPoint)
+                val isLeftHand = isFullKeyboard || data1 <= MidiState.splitPoint
                 if (isNoteOn && isLeftHand) {
-                    state.splitPoint = MidiState.splitPoint
-                    engine.chordDetector.processNoteOn(data1, data2, channel)
-                } else if (isNoteOff && (channel in 0..3)) {
-                    state.splitPoint = MidiState.splitPoint
-                    engine.chordDetector.processNoteOff(data1, channel)
+                    val prevCh = activeChordKeyChannel[safePitch]
+                    if (prevCh == -1 || prevCh == channel) {
+                        activeChordKeyChannel[safePitch] = channel
+                        state.splitPoint = MidiState.splitPoint
+                        engine.chordDetector.processNoteOn(data1, data2, channel)
+                    }
+                } else if (isNoteOff) {
+                    val prevCh = activeChordKeyChannel[safePitch]
+                    if (prevCh != -1) {
+                        activeChordKeyChannel[safePitch] = -1
+                        state.splitPoint = MidiState.splitPoint
+                        engine.chordDetector.processNoteOff(data1, channel)
+                    }
                 }
             }
         }
@@ -106,9 +117,10 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
             voiceManager.applyLoadedMappingsToEngine()
             var lastWasPlaying = false
             while (true) {
-                val playing = state.isPlaying.get()
+                val creatorPlaying = com.example.MidiRhythmState.isPlaying
+                val playing = state.isPlaying.get() || creatorPlaying
                 if (playing || lastWasPlaying) {
-                    val tick = state.currentTick.get()
+                    val tick = if (creatorPlaying) com.example.MidiRhythmState.currentTick else state.currentTick.get()
                     _currentTick.value = tick
                     val beat = (tick / 1920).coerceAtLeast(0)
                     if (_currentBeat.value != beat) {
@@ -117,9 +129,38 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
                 }
                 lastWasPlaying = playing
                 _isPlaying.value = playing
-                _currentSection.value = state.currentSection.get()
-                _currentChord.value = state.currentChord.get()
-                _bpm.value = state.bpm
+                if (creatorPlaying) {
+                    val mappedSec = when (com.example.MidiRhythmState.currentSection) {
+                        com.example.StyleSection.INTRO_A -> StyleSection.IntroA
+                        com.example.StyleSection.INTRO_B -> StyleSection.IntroB
+                        com.example.StyleSection.INTRO_C -> StyleSection.IntroC
+                        com.example.StyleSection.MAIN_A -> StyleSection.MainA
+                        com.example.StyleSection.MAIN_B -> StyleSection.MainB
+                        com.example.StyleSection.MAIN_C -> StyleSection.MainC
+                        com.example.StyleSection.MAIN_D -> StyleSection.MainD
+                        com.example.StyleSection.FILL_A -> StyleSection.FillInAA
+                        com.example.StyleSection.FILL_B -> StyleSection.FillInBB
+                        com.example.StyleSection.FILL_C -> StyleSection.FillInCC
+                        com.example.StyleSection.FILL_D -> StyleSection.FillInDD
+                        com.example.StyleSection.BREAK -> StyleSection.FillInBA
+                        com.example.StyleSection.ENDING_A -> StyleSection.EndingA
+                        com.example.StyleSection.ENDING_B -> StyleSection.EndingB
+                        com.example.StyleSection.ENDING_C -> StyleSection.EndingC
+                    }
+                    _currentSection.value = mappedSec
+                    val creatorDetected = com.example.MidiRhythmState.detectedChord
+                    val mainDetectedChord = state.currentChord.get()
+                    if (creatorDetected != null && creatorDetected != mainDetectedChord) {
+                        state.currentChord.set(creatorDetected)
+                        state.currentBassNote = creatorDetected.bassKey
+                    }
+                    _currentChord.value = creatorDetected ?: mainDetectedChord
+                    _bpm.value = com.example.MidiRhythmState.bpm
+                } else {
+                    _currentSection.value = state.currentSection.get()
+                    _currentChord.value = state.currentChord.get() ?: com.example.MidiRhythmState.detectedChord
+                    _bpm.value = state.bpm
+                }
                 _metronomeEnabled.value = state.metronomeEnabled.get() || com.example.domain.metronome.MetronomeConfig.enabled
                 _autoFillEnabled.value = state.autoFillEnabled.get()
                 kotlinx.coroutines.delay(66) // ~15 fps lightweight telemetry (isolated from full-screen UI)
@@ -158,7 +199,7 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
 
     private fun executeMidiAction(action: MidiAction) {
         when (action) {
-            MidiAction.START_STOP -> if (state.isPlaying.get()) stop() else play()
+            MidiAction.START_STOP -> if (state.isPlaying.get() || com.example.MidiRhythmState.isPlaying) stop() else play()
             MidiAction.START -> play()
             MidiAction.STOP -> stop()
             MidiAction.MAIN_A -> setSection(StyleSection.MainA)
@@ -185,14 +226,46 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
     }
     
     fun stop() {
+        if (com.example.MidiRhythmState.isPlaying) {
+            com.example.MidiRhythmState.isPlaying = false
+            com.example.MidiRhythmState.isPaused = false
+            com.example.MidiRhythmState.currentTick = 0
+            com.example.MidiRhythmState.uiTick = 0
+            com.example.MidiRhythmState.syncPlaybackEngine()
+        }
         engine.stop()
     }
     
     fun setBpm(newBpm: Float) {
+        if (com.example.MidiRhythmState.isPlaying) {
+            com.example.MidiRhythmState.bpm = newBpm
+        }
         engine.sendCommand(ArrangerCommand.UpdateBpm(newBpm))
     }
     
     fun setSection(section: StyleSection) {
+        if (com.example.MidiRhythmState.isPlaying) {
+            val creatorSec = when (section) {
+                StyleSection.IntroA -> com.example.StyleSection.INTRO_A
+                StyleSection.IntroB -> com.example.StyleSection.INTRO_B
+                StyleSection.IntroC -> com.example.StyleSection.INTRO_C
+                StyleSection.MainA -> com.example.StyleSection.MAIN_A
+                StyleSection.MainB -> com.example.StyleSection.MAIN_B
+                StyleSection.MainC -> com.example.StyleSection.MAIN_C
+                StyleSection.MainD -> com.example.StyleSection.MAIN_D
+                StyleSection.FillInAA -> com.example.StyleSection.FILL_A
+                StyleSection.FillInBB -> com.example.StyleSection.FILL_B
+                StyleSection.FillInCC -> com.example.StyleSection.FILL_C
+                StyleSection.FillInDD -> com.example.StyleSection.FILL_D
+                StyleSection.FillInBA, StyleSection.Break -> com.example.StyleSection.BREAK
+                StyleSection.EndingA -> com.example.StyleSection.ENDING_A
+                StyleSection.EndingB -> com.example.StyleSection.ENDING_B
+                StyleSection.EndingC -> com.example.StyleSection.ENDING_C
+                else -> com.example.StyleSection.MAIN_A
+            }
+            com.example.MidiRhythmState.switchSection(creatorSec)
+            return
+        }
         engine.sendCommand(ArrangerCommand.ChangeSection(section))
     }
     
@@ -206,10 +279,22 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
     
     fun pressLeftNote(note: Int) {
         engine.chordDetector.processNoteOn(note, 100, channel = 2)
+        if (com.example.MidiRhythmState.isPlaying) {
+            val detected = state.currentChord.get()
+            if (detected != null) {
+                com.example.MidiRhythmState.updateDetectedChordThreadSafe(detected)
+            }
+        }
     }
     
     fun releaseLeftNote(note: Int) {
         engine.chordDetector.processNoteOff(note, channel = 2)
+        if (com.example.MidiRhythmState.isPlaying) {
+            val detected = state.currentChord.get()
+            if (detected != null) {
+                com.example.MidiRhythmState.updateDetectedChordThreadSafe(detected)
+            }
+        }
     }
     
     fun setLeftHold(enabled: Boolean) {

@@ -470,7 +470,7 @@ class SoundFontSynthEngine(
         val prevProg = channels[ch].program
         channels[ch].program = program
         if (channels[ch].assignedSoundFontVoice == null) {
-            if (prevProg != program || channels[ch].activePreset == null) {
+            if (prevProg != program) {
                 updateChannelPreset(ch)
             }
         }

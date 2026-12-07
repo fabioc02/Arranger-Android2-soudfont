@@ -46,8 +46,8 @@ class ArrangerClock(
 
                 if (elapsedNs < 0L) {
                     elapsedNs = 0L
-                } else if (elapsedNs > 350_000_000L) {
-                    // App foi suspenso em segundo plano (>350ms): evita rajada ensurdecedora sem perder sincronia em operação normal
+                } else if (elapsedNs > 1_500_000_000L) {
+                    // App foi suspenso em segundo plano (>1.5s): evita rajada ensurdecedora sem perder sincronia em operação normal
                     elapsedNs = 0L
                     fractionalTicks = 0.0
                 }
@@ -60,7 +60,7 @@ class ArrangerClock(
                 val rawTicks = fractionalTicks.toInt()
                 val ticksToAdvance = rawTicks.coerceAtMost(maxBurstTicks)
                 if (ticksToAdvance > 0) {
-                    fractionalTicks -= rawTicks.toDouble()
+                    fractionalTicks -= ticksToAdvance.toDouble()
                     val nanosPerTick = 60_000_000_000.0 / (currentBpm * ppq.toDouble())
                     val batchStartNs = now - ((ticksToAdvance - 1) * nanosPerTick).toLong()
                     for (step in 0 until ticksToAdvance) {

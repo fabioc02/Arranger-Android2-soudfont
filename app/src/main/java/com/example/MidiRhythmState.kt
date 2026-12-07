@@ -124,6 +124,40 @@ object MidiRhythmState {
             }
         }
     }
+
+    fun postUiTickThreadSafe(tick: Int) {
+        val handler = mainHandler
+        if (handler == null || isOnMainThreadOrJvmTest()) {
+            uiTick = tick
+        } else {
+            handler.post {
+                uiTick = tick
+            }
+        }
+    }
+
+    fun setPlayingThreadSafe(playing: Boolean) {
+        val handler = mainHandler
+        if (handler == null || isOnMainThreadOrJvmTest()) {
+            isPlaying = playing
+        } else {
+            handler.post {
+                isPlaying = playing
+            }
+        }
+    }
+
+    fun switchSectionThreadSafe(newSection: StyleSection) {
+        val handler = mainHandler
+        if (handler == null || isOnMainThreadOrJvmTest()) {
+            switchSection(newSection)
+        } else {
+            handler.post {
+                switchSection(newSection)
+            }
+        }
+    }
+
     private val _bpmState = mutableStateOf(120f)
     var bpm: Float
         get() = _bpmState.value
@@ -138,6 +172,9 @@ object MidiRhythmState {
     fun syncPlaybackEngine() {
         creatorCoreState.bpm = bpm
         if (isPlaying && !isPaused) {
+            if (com.example.MidiState.isMainArrangerPlaying) {
+                com.example.MidiState.stopMainArrangerEngine?.invoke()
+            }
             creatorEngine.start()
         } else {
             creatorEngine.stop()
@@ -145,7 +182,7 @@ object MidiRhythmState {
         }
     }
     fun defaultMeasuresForSection(sec: StyleSection): Int = when (sec) {
-        StyleSection.FILL_A, StyleSection.FILL_B, StyleSection.FILL_C, StyleSection.FILL_D -> 1
+        StyleSection.FILL_A, StyleSection.FILL_B, StyleSection.FILL_C, StyleSection.FILL_D, StyleSection.BREAK -> 1
         else -> 2
     }
 
@@ -482,11 +519,18 @@ object MidiRhythmState {
         val active = activePitchNotes[safePitch] ?: return false
         if (!active.isBeingRecorded) return false
         val total = getTotalTicks()
-        val elapsedTicks = creatorCoreState.currentTick.get() - active.rawOnTick
-        if (total > 0 && elapsedTicks >= total) {
-            active.isBeingRecorded = false
-            activePitchNotes[safePitch] = null
-            return false
+        val elapsedTicks = (creatorCoreState.currentTick.get() - active.rawOnTick).toInt()
+        if (total > 0) {
+            val liveDur = elapsedTicks.coerceIn(240, total)
+            if (liveDur > active.durationTicks) {
+                active.rawDurationTicks = liveDur
+                active.durationTicks = liveDur
+            }
+            if (elapsedTicks >= total) {
+                active.isBeingRecorded = false
+                activePitchNotes[safePitch] = null
+                return false
+            }
         }
         return true
     }
@@ -615,12 +659,13 @@ object MidiRhythmState {
                     previousPitchNote.durationTicks = realDur
                 }
 
-                // Determina o takeId da nota atual para permitir Quantize (Q) e Unquantize (U) individual por peça / por passe:
+                // Determina o takeId do passe de gravação atual:
+                // Todas as notas gravadas desde o último Quantize (Q) compartilham o mesmo takeId,
+                // permitindo que 1 único clique em Unquantize (U) desfaça o passe inteiro de uma vez,
+                // sem jamais desfazer passes anteriores já quantizados!
                 if (track.needNewTakeOnNextNote) {
                     track.currentTakeId++
                     track.needNewTakeOnNextNote = false
-                } else if (track.isDrumTrack && track.lastRecordedPitch != -1 && track.lastRecordedPitch != finalNote) {
-                    track.currentTakeId++
                 }
                 track.lastRecordedPitch = finalNote
 
@@ -683,6 +728,13 @@ object MidiRhythmState {
                 if (!track.isDrumTrack || finalDuration >= 120) {
                     activeNote.rawDurationTicks = finalDuration
                     activeNote.durationTicks = finalDuration
+                    for (tn in track.notes) {
+                        if (tn.recordSequenceId == activeNote.recordSequenceId) {
+                            tn.isBeingRecorded = false
+                            tn.rawDurationTicks = finalDuration
+                            tn.durationTicks = finalDuration
+                        }
+                    }
                     track.notifyNoteModified()
                 }
                 lastReleasedNoteByPitch[rawPitch] = activeNote
@@ -721,13 +773,14 @@ object MidiRhythmState {
     }
 
     /**
-     * Quantize de Gravação / Edição Profissional em C++ RTOS (1920 PPQN, Individual por Peça / Passe):
+     * Quantize de Gravação / Edição Profissional em C++ RTOS (1920 PPQN, Individual por Passe / Lote):
      * - Se houver notas ainda não quantizadas (`!note.isQuantized`, como a última peça de bateria ou último passe gravado),
-     *   quantiza APENAS essa nova peça/passe mantendo 100% intactas as peças anteriores já quantizadas (mesmo que tenham
-     *   sido quantizadas em outra subdivisão, ex: Bumbo em 1/16 e Chimbal em 1/16T)!
+     *   quantiza APENAS esse novo passe mantendo 100% intactos os passes anteriores já quantizados (mesmo que tenham
+     *   sido quantizados em outra subdivisão, ex: Bumbo em 1/16 e Chimbal em 1/16T), agrupando todo o passe sob um
+     *   único `batchTakeId` para que 1 clique em `U` reverta o passe inteiro!
      * - Se todas as notas da track já estavam quantizadas e o usuário mudou a subdivisão e apertou Q novamente,
-     *   re-quantiza apenas a última peça/take gravado (`maxTakeId`) para a nova subdivisão!
-     * - Marca `track.needNewTakeOnNextNote = true` para que a próxima peça gravada entre em um novo `takeId` isolado.
+     *   re-quantiza apenas o último passe quantizado (`maxTakeId`) para a nova subdivisão!
+     * - Marca `track.needNewTakeOnNextNote = true` para que o próximo passe gravado entre em um novo `takeId` isolado.
      */
     fun quantizeTrack(trackIndex: Int = selectedTrackIndex, targetDrumNotePitch: Int? = null) {
         val track = tracks.getOrNull(trackIndex) ?: return
@@ -742,6 +795,7 @@ object MidiRhythmState {
 
         val hasUnquantizedNotes = currentNotes.any { !it.isQuantized }
         val maxTakeId = currentNotes.maxOfOrNull { it.takeId } ?: 0
+        val newBatchTakeId = if (hasUnquantizedNotes || targetDrumNotePitch != null) (maxTakeId + 1) else maxTakeId.coerceAtLeast(1)
 
         val snapped = currentNotes.map { note ->
             val shouldQuantizeThisNote = when {
@@ -758,10 +812,11 @@ object MidiRhythmState {
                     durationTicks = realDur,
                     originalTick = note.originalTick,
                     rawDurationTicks = realDur,
+                    takeId = newBatchTakeId,
                     isQuantized = true
                 )
             } else {
-                // Preserva 100% a posição e duração já aprovadas das peças/takes anteriores!
+                // Preserva 100% a posição e duração já aprovadas dos passes anteriores!
                 note.copy()
             }
         }.sortedWith(compareBy<RecordedNote> { it.tick }.thenBy { it.note }.thenByDescending { it.velocity })
@@ -795,16 +850,17 @@ object MidiRhythmState {
             }
         }
 
+        track.currentTakeId = newBatchTakeId
         track.needNewTakeOnNextNote = true
         track.notes = snapped
     }
 
     /**
-     * Unquantize (Botão U) Individual por Peça / Passe (LIFO):
-     * - Localiza apenas a ÚLTIMA peça ou passe que foi quantizado (`latestQuantizedTakeId`)
-     *   e desfaz a quantização SOMENTE dessa peça (restaurando seu `originalTick` e `rawDurationTicks`),
-     *   sem jamais desfazer a quantização das peças gravadas e quantizadas anteriormente!
-     * - Se o usuário apertar U novamente, desfaz a peça anterior em ordem cronológica reversa.
+     * Unquantize (Botão U) Individual por Passe (LIFO):
+     * - Localiza o ÚLTIMO passe que foi quantizado (`latestQuantizedTakeId`)
+     *   e desfaz a quantização de TODAS as notas desse passe de uma só vez (restaurando `originalTick` e `rawDurationTicks`),
+     *   sem jamais desfazer a quantização das peças/passes gravados e quantizados anteriormente!
+     * - Se o usuário apertar U novamente, desfaz o passe anterior em ordem cronológica reversa.
      */
     fun unquantizeTrack(trackIndex: Int = selectedTrackIndex, targetDrumNotePitch: Int? = null) {
         val track = tracks.getOrNull(trackIndex) ?: return
@@ -831,11 +887,12 @@ object MidiRhythmState {
                     isQuantized = false
                 )
             } else {
-                // Mantém as peças anteriores 100% quantizadas!
+                // Mantém os passes anteriores 100% quantizados!
                 note.copy()
             }
         }.sortedWith(compareBy<RecordedNote> { it.tick }.thenBy { it.note })
 
+        track.needNewTakeOnNextNote = true
         track.notes = restored
     }
 
@@ -946,10 +1003,12 @@ object MidiRhythmState {
                     applyDrumTuningToChannel(ch, track.drumParams)
                 }
 
-                val rhythmVoices = sectionTracks.values.flatten().mapNotNull { it.soundFontVoice }
-                val liveVoices = (com.example.domain.models.VoiceEngine.channels.mapNotNull { it.soundFontVoice } +
-                    listOfNotNull(com.example.domain.metronome.MetronomeConfig.metronomeSoundFontVoice))
-                MidiState.soundFontRepository.preloadActiveRhythmAndParts(rhythmVoices, liveVoices)
+                if (force) {
+                    val rhythmVoices = sectionTracks.values.flatten().mapNotNull { it.soundFontVoice }
+                    val liveVoices = (com.example.domain.models.VoiceEngine.channels.mapNotNull { it.soundFontVoice } +
+                        listOfNotNull(com.example.domain.metronome.MetronomeConfig.metronomeSoundFontVoice))
+                    MidiState.soundFontRepository.preloadActiveRhythmAndParts(rhythmVoices, liveVoices)
+                }
 
                 // Se o usuário estiver no Motor Yamaha (YAMAHA_HARDWARE), envia também o Program Change e CCs para o hardware Yamaha,
                 // mas PRESERVA o mapeamento SoundFont no VoiceEngine e no VoiceManager para que o timbre não se perca ao salvar!
@@ -1026,14 +1085,14 @@ object MidiRhythmState {
     }
 
     fun createDefaultTracks(): List<RhythmTrack> = listOf(
-        RhythmTrack("Rhythm 1", 9, 127, 0, 0, true).apply { volume = 125 },
-        RhythmTrack("Rhythm 2", 10, 127, 0, 0, true).apply { volume = 125 },
-        RhythmTrack("Bass", 11, 0, 112, 33, false).apply { volume = 125 },
-        RhythmTrack("Chord 1", 12, 0, 112, 0, false).apply { volume = 122 },
-        RhythmTrack("Chord 2", 13, 0, 112, 27, false).apply { volume = 122 },
-        RhythmTrack("Pad", 14, 0, 112, 88, false).apply { volume = 120 },
-        RhythmTrack("Phrase 1", 15, 0, 112, 61, false).apply { volume = 122 },
-        RhythmTrack("Phrase 2", 16, 0, 112, 48, false).apply { volume = 122 }
+        RhythmTrack("Rhythm 1", 9, 127, 0, 0, true).apply { volume = 100 },
+        RhythmTrack("Rhythm 2", 10, 127, 0, 0, true).apply { volume = 100 },
+        RhythmTrack("Bass", 11, 0, 112, 33, false).apply { volume = 100 },
+        RhythmTrack("Chord 1", 12, 0, 112, 0, false).apply { volume = 100 },
+        RhythmTrack("Chord 2", 13, 0, 112, 27, false).apply { volume = 100 },
+        RhythmTrack("Pad", 14, 0, 112, 88, false).apply { volume = 100 },
+        RhythmTrack("Phrase 1", 15, 0, 112, 61, false).apply { volume = 100 },
+        RhythmTrack("Phrase 2", 16, 0, 112, 48, false).apply { volume = 100 }
     )    
     fun executeMidiAction(action: com.example.domain.midi_core.MidiAction) {
         when (action) {
@@ -1078,7 +1137,10 @@ object MidiRhythmState {
                 fillMode = FillMode.YAMAHA_TRANSITION
                 switchSection(com.example.StyleSection.FILL_D)
             }
-            com.example.domain.midi_core.MidiAction.BREAK -> switchSection(com.example.StyleSection.FILL_A)
+            com.example.domain.midi_core.MidiAction.BREAK -> {
+                fillMode = FillMode.YAMAHA_TRANSITION
+                switchSection(com.example.StyleSection.BREAK)
+            }
             com.example.domain.midi_core.MidiAction.AUTO_FILL -> {
                 fillMode = if (fillMode == FillMode.RECORD_LOOP) FillMode.YAMAHA_TRANSITION else FillMode.RECORD_LOOP
             }

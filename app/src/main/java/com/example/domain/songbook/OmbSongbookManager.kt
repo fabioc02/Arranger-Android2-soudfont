@@ -300,10 +300,29 @@ object OmbSongbookManager {
             (context.filesDir.listFiles()?.filter { it.name.endsWith(".sty", ignoreCase = true) || it.name.endsWith(".prs", ignoreCase = true) || it.name.endsWith(".sst", ignoreCase = true) } ?: emptyList())
         styFiles.distinctBy { it.name.lowercase() }.forEach { file ->
             if (styleBrowserItems.none { it.name.equals(file.name, ignoreCase = true) }) {
-                val isSff2 = try {
+                var isSff2 = false
+                var detectedBpm = com.example.domain.preset.UserPresetBankManager.getSavedBpmForStyleOrNull(context, file.name)?.let { kotlin.math.round(it).toInt() }
+                try {
                     val bytes = file.readBytes()
-                    String(bytes, Charsets.ISO_8859_1).contains("Ctb2") || String(bytes, Charsets.ISO_8859_1).contains("SFF2")
-                } catch (_: Exception) { false }
+                    val latin = String(bytes, Charsets.ISO_8859_1)
+                    isSff2 = latin.contains("Ctb2") || latin.contains("SFF2")
+                    if (detectedBpm == null) {
+                        for (idx in 0 until (bytes.size - 5)) {
+                            if ((bytes[idx].toInt() and 0xFF) == 0xFF &&
+                                (bytes[idx + 1].toInt() and 0xFF) == 0x51 &&
+                                (bytes[idx + 2].toInt() and 0xFF) == 0x03
+                            ) {
+                                val micros = ((bytes[idx + 3].toInt() and 0xFF) shl 16) or
+                                    ((bytes[idx + 4].toInt() and 0xFF) shl 8) or
+                                    (bytes[idx + 5].toInt() and 0xFF)
+                                if (micros in 200_000..3_000_000) {
+                                    detectedBpm = kotlin.math.round(60_000_000.0 / micros.toDouble()).toInt().coerceIn(20, 300)
+                                    break
+                                }
+                            }
+                        }
+                    }
+                } catch (_: Exception) { }
                 styleBrowserItems.add(
                     0,
                     OmbStyleBrowserItem(
@@ -311,7 +330,7 @@ object OmbSongbookManager {
                         name = file.name,
                         category = "Meus Estilos (.STY)",
                         formatBadge = if (isSff2) "SFF2 (Ctb2 GE)" else "SFF1 (Ctab)",
-                        defaultBpm = 120,
+                        defaultBpm = detectedBpm ?: 120,
                         description = "Arquivo .STY importado pelo usuário (${file.length() / 1024} KB)",
                         isBuiltIn = false,
                         localFilePath = file.absolutePath
@@ -353,8 +372,8 @@ object OmbSongbookManager {
     }
 
     private fun buildEmbeddedOmbStyle(item: OmbStyleBrowserItem): com.example.domain.models.StyFile {
-        val ppq = 480
-        val barTicks = ppq * 4L // 1920L
+        val ppq = 1920
+        val barTicks = ppq * 4L // 7680L
         val isBossa = item.id.contains("bossa") || item.id.contains("spanish")
         val isSwing = item.id.contains("swing")
         val isFunk = item.id.contains("funk")
@@ -455,28 +474,28 @@ object OmbSongbookManager {
                 // Hi-Hat or Ride
                 val hatNote = if (densityLevel >= 3) 51 else 42
                 drumEvents.add(com.example.domain.models.MidiEvent.NoteOn(tick, 9, hatNote, if (step % 2 == 0) 92 else 72))
-                drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 120L, 9, hatNote, 0))
+                drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 480L, 9, hatNote, 0))
 
                 // Kick on 1 and 3 (or syncopated Bossa/Funk)
                 if (step == 0 || step == 4 || (isBossa && step == 3) || (isFunk && step == 5)) {
                     drumEvents.add(com.example.domain.models.MidiEvent.NoteOn(tick, 9, 36, 108))
-                    drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 180L, 9, 36, 0))
+                    drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 720L, 9, 36, 0))
                 }
                 // Snare / Rimshot on 2 and 4
                 if (step == 2 || step == 6) {
                     val snareNote = if (isBossa && densityLevel <= 2) 37 else 38
                     drumEvents.add(com.example.domain.models.MidiEvent.NoteOn(tick, 9, snareNote, 100))
-                    drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 180L, 9, snareNote, 0))
+                    drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 720L, 9, snareNote, 0))
                 }
                 if (isFill && step >= 4) {
                     val tom = when (step) { 4 -> 48; 5 -> 47; 6 -> 45; else -> 43 }
                     drumEvents.add(com.example.domain.models.MidiEvent.NoteOn(tick, 9, tom, 112))
-                    drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 160L, 9, tom, 0))
+                    drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(tick + 640L, 9, tom, 0))
                 }
             }
             if (isFill || sec == StyleSection.IntroA || sec == StyleSection.EndingA) {
                 drumEvents.add(com.example.domain.models.MidiEvent.NoteOn(0L, 9, 49, 110))
-                drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(400L, 9, 49, 0))
+                drumEvents.add(com.example.domain.models.MidiEvent.NoteOff(1600L, 9, 49, 0))
             }
             tracksMap[9] = com.example.domain.models.StyleTrack(drumEvents.size, drumEvents.sortedBy { it.tick })
 
@@ -490,15 +509,15 @@ object OmbSongbookManager {
                 com.example.domain.models.MidiEvent.ProgramChange(0L, 10, bassProg)
             )
             val bassPattern = if (isSwing) {
-                listOf(Triple(0L, 36, 440L), Triple(480L, 40, 440L), Triple(960L, 43, 440L), Triple(1440L, 47, 440L))
+                listOf(Triple(0L, 36, 1760L), Triple(1920L, 40, 1760L), Triple(3840L, 43, 1760L), Triple(5760L, 47, 1760L))
             } else if (isBossa) {
-                listOf(Triple(0L, 36, 680L), Triple(720L, 43, 220L), Triple(960L, 43, 680L), Triple(1680L, 36, 220L))
+                listOf(Triple(0L, 36, 2720L), Triple(2880L, 43, 880L), Triple(3840L, 43, 2720L), Triple(6720L, 36, 880L))
             } else {
-                listOf(Triple(0L, 36, 440L), Triple(720L, 43, 220L), Triple(960L, 36, 440L), Triple(1440L, 43, 440L))
+                listOf(Triple(0L, 36, 1760L), Triple(2880L, 43, 880L), Triple(3840L, 36, 1760L), Triple(5760L, 43, 1760L))
             }
             for ((t, pitch, dur) in bassPattern) {
                 bassEvents.add(com.example.domain.models.MidiEvent.NoteOn(t, 10, pitch, (88 + densityLevel * 5).coerceAtMost(120)))
-                bassEvents.add(com.example.domain.models.MidiEvent.NoteOff((t + dur).coerceAtMost(barTicks - 4), 10, pitch, 0))
+                bassEvents.add(com.example.domain.models.MidiEvent.NoteOff((t + dur).coerceAtMost(barTicks - 16), 10, pitch, 0))
             }
             tracksMap[10] = com.example.domain.models.StyleTrack(bassEvents.size, bassEvents.sortedBy { it.tick })
 
@@ -512,12 +531,12 @@ object OmbSongbookManager {
             val ch1Events = mutableListOf<com.example.domain.models.MidiEvent>(
                 com.example.domain.models.MidiEvent.ProgramChange(0L, 11, ch1Prog)
             )
-            val strumHits = if (densityLevel >= 2) listOf(0L, 480L, 720L, 1200L, 1440L) else listOf(0L, 960L)
+            val strumHits = if (densityLevel >= 2) listOf(0L, 1920L, 2880L, 4800L, 5760L) else listOf(0L, 3840L)
             val chordPitches = intArrayOf(60, 64, 67, 71)
             for (hitTick in strumHits) {
                 chordPitches.forEachIndexed { idx, pitch ->
-                    val onTick = (hitTick + idx * 10L).coerceAtMost(barTicks - 30)
-                    val offTick = (hitTick + 380L).coerceAtMost(barTicks - 4)
+                    val onTick = (hitTick + idx * 40L).coerceAtMost(barTicks - 120)
+                    val offTick = (hitTick + 1520L).coerceAtMost(barTicks - 16)
                     val vel = (82 + densityLevel * 4 - idx * 2).coerceIn(50, 115)
                     ch1Events.add(com.example.domain.models.MidiEvent.NoteOn(onTick, 11, pitch, vel))
                     ch1Events.add(com.example.domain.models.MidiEvent.NoteOff(offTick, 11, pitch, 0))
@@ -530,11 +549,11 @@ object OmbSongbookManager {
             val ch2Events = mutableListOf<com.example.domain.models.MidiEvent>(
                 com.example.domain.models.MidiEvent.ProgramChange(0L, 12, ch2Prog)
             )
-            val pianoBeats = if (densityLevel >= 3) listOf(0L, 480L, 960L, 1440L) else listOf(0L, 960L)
+            val pianoBeats = if (densityLevel >= 3) listOf(0L, 1920L, 3840L, 5760L) else listOf(0L, 3840L)
             for (bt in pianoBeats) {
                 for (pitch in intArrayOf(60, 64, 67, 71)) {
                     ch2Events.add(com.example.domain.models.MidiEvent.NoteOn(bt, 12, pitch, 76 + densityLevel * 4))
-                    ch2Events.add(com.example.domain.models.MidiEvent.NoteOff((bt + 420L).coerceAtMost(barTicks - 4), 12, pitch, 0))
+                    ch2Events.add(com.example.domain.models.MidiEvent.NoteOff((bt + 1680L).coerceAtMost(barTicks - 16), 12, pitch, 0))
                 }
             }
             tracksMap[12] = com.example.domain.models.StyleTrack(ch2Events.size, ch2Events.sortedBy { it.tick })
@@ -546,7 +565,7 @@ object OmbSongbookManager {
                 )
                 for (pitch in intArrayOf(60, 64, 67, 71)) {
                     padEvents.add(com.example.domain.models.MidiEvent.NoteOn(0L, 13, pitch, 68 + densityLevel * 5))
-                    padEvents.add(com.example.domain.models.MidiEvent.NoteOff(barTicks - 6L, 13, pitch, 0))
+                    padEvents.add(com.example.domain.models.MidiEvent.NoteOff(barTicks - 24L, 13, pitch, 0))
                 }
                 tracksMap[13] = com.example.domain.models.StyleTrack(padEvents.size, padEvents.sortedBy { it.tick })
             }
@@ -557,10 +576,10 @@ object OmbSongbookManager {
                 val phrEvents = mutableListOf<com.example.domain.models.MidiEvent>(
                     com.example.domain.models.MidiEvent.ProgramChange(0L, 14, phrProg)
                 )
-                val melodyNotes = listOf(Triple(0L, 72, 420L), Triple(480L, 71, 420L), Triple(960L, 67, 420L), Triple(1440L, 64, 420L))
+                val melodyNotes = listOf(Triple(0L, 72, 1680L), Triple(1920L, 71, 1680L), Triple(3840L, 67, 1680L), Triple(5760L, 64, 1680L))
                 for ((t, p, d) in melodyNotes) {
                     phrEvents.add(com.example.domain.models.MidiEvent.NoteOn(t, 14, p, 84))
-                    phrEvents.add(com.example.domain.models.MidiEvent.NoteOff((t + d).coerceAtMost(barTicks - 4), 14, p, 0))
+                    phrEvents.add(com.example.domain.models.MidiEvent.NoteOff((t + d).coerceAtMost(barTicks - 16), 14, p, 0))
                 }
                 tracksMap[14] = com.example.domain.models.StyleTrack(phrEvents.size, phrEvents.sortedBy { it.tick })
             }

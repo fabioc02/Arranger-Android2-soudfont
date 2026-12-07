@@ -89,6 +89,20 @@ object MidiDispatcher {
         com.example.MidiState.soundFontSynth.controlChange(channel, cc, value)
     }
 
+    private fun shouldSendNoteToHardware(channel: Int, hasSf: Boolean, engine: SoundOutputEngine): Boolean {
+        if (channel in 0..3 && !com.example.MidiRhythmState.isLocalControlOff && !com.example.domain.midi.GlobalMidiRouter.enableLiveMidiEcho) {
+            // Quando Local Control está ON no Yamaha PSR-S750, as teclas físicas já soam nativamente no teclado
+            // pelo Canal 1 (Right 1). Reenviar NoteOn/NoteOff de volta pelos canais 0..3 via USB MIDI gera
+            // transmissão duplicada em dois canais e trava notas no hardware!
+            return false
+        }
+        return when (engine) {
+            SoundOutputEngine.SOUNDFONT_INTERNAL -> !hasSf && channel != com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL
+            SoundOutputEngine.YAMAHA_HARDWARE -> !hasSf
+            SoundOutputEngine.HYBRID_BOTH -> !hasSf || channel in 8..15
+        }
+    }
+
     fun sendNoteOn(channel: Int, note: Int, velocity: Int, targetTimeNs: Long = 0L) {
         if (channel in 0..15 && com.example.domain.models.VoiceEngine.channels.getOrNull(channel)?.isEnabled == false) {
             return
@@ -97,36 +111,14 @@ object MidiDispatcher {
             dispatchInternalNoteOn(channel, note, velocity)
             return
         }
+        val engine = com.example.MidiState.soundOutputEngine
         val hasSf = hasExplicitSoundFont(channel)
-        when (com.example.MidiState.soundOutputEngine) {
-            SoundOutputEngine.SOUNDFONT_INTERNAL -> {
-                if (hasSf || channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
-                    dispatchInternalNoteOn(channel, note, velocity)
-                } else {
-                    // Canal configurado para voz do PSR-S750 (sem SoundFont endereçado):
-                    // transmite via USB MIDI para o teclado físico (essencial com Local OFF ativo no app)!
-                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
-                    com.example.MidiState.sendNoteOn(hwCh, note, velocity, targetTimeNs)
-                }
-            }
-            SoundOutputEngine.YAMAHA_HARDWARE -> {
-                if (hasSf) {
-                    dispatchInternalNoteOn(channel, note, velocity)
-                }
-                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
-                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
-                    com.example.MidiState.sendNoteOn(hwCh, note, velocity, targetTimeNs)
-                }
-            }
-            SoundOutputEngine.HYBRID_BOTH -> {
-                if (hasSf) {
-                    dispatchInternalNoteOn(channel, note, velocity)
-                }
-                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
-                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
-                    com.example.MidiState.sendNoteOn(hwCh, note, velocity, targetTimeNs)
-                }
-            }
+        if (hasSf || (engine == SoundOutputEngine.SOUNDFONT_INTERNAL && channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL)) {
+            dispatchInternalNoteOn(channel, note, velocity)
+        }
+        if (shouldSendNoteToHardware(channel, hasSf, engine)) {
+            val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
+            com.example.MidiState.sendNoteOn(hwCh, note, velocity, targetTimeNs)
         }
     }
 
@@ -135,34 +127,14 @@ object MidiDispatcher {
             dispatchInternalNoteOff(channel, note)
             return
         }
+        val engine = com.example.MidiState.soundOutputEngine
         val hasSf = hasExplicitSoundFont(channel)
-        when (com.example.MidiState.soundOutputEngine) {
-            SoundOutputEngine.SOUNDFONT_INTERNAL -> {
-                if (hasSf || channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
-                    dispatchInternalNoteOff(channel, note)
-                } else {
-                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
-                    com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
-                }
-            }
-            SoundOutputEngine.YAMAHA_HARDWARE -> {
-                if (hasSf) {
-                    dispatchInternalNoteOff(channel, note)
-                }
-                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
-                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
-                    com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
-                }
-            }
-            SoundOutputEngine.HYBRID_BOTH -> {
-                if (hasSf) {
-                    dispatchInternalNoteOff(channel, note)
-                }
-                if (!hasSf || com.example.MidiState.midiInputPorts.isNotEmpty()) {
-                    val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
-                    com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
-                }
-            }
+        if (hasSf || (engine == SoundOutputEngine.SOUNDFONT_INTERNAL && channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL)) {
+            dispatchInternalNoteOff(channel, note)
+        }
+        if (shouldSendNoteToHardware(channel, hasSf, engine) || (channel in 8..15 && !hasSf)) {
+            val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
+            com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
         }
     }
 

@@ -33,6 +33,7 @@ class StyleCreatorEngine(
         com.example.StyleSection.FILL_B -> StyleSection.FillInBB
         com.example.StyleSection.FILL_C -> StyleSection.FillInCC
         com.example.StyleSection.FILL_D -> StyleSection.FillInDD
+        com.example.StyleSection.BREAK -> StyleSection.FillInBA
         com.example.StyleSection.ENDING_A -> StyleSection.EndingA
         com.example.StyleSection.ENDING_B -> StyleSection.EndingB
         com.example.StyleSection.ENDING_C -> StyleSection.EndingC
@@ -54,7 +55,7 @@ class StyleCreatorEngine(
         val originalNote: Int,
         var note: Int,
         val velocity: Int,
-        val absoluteOffTick: Long,
+        var absoluteOffTick: Long,
         val isDrum: Boolean,
         val overrideSourceRootKey: Int?,
         val overrideSourceChordType: com.example.domain.models.ChordType?,
@@ -122,7 +123,8 @@ class StyleCreatorEngine(
                 if (pNote.isDrum) continue
 
                 val baseRule = casmEngine.resolveActiveRule(pNote.channel, secName, newChord)
-                if (baseRule == null || baseRule.retriggerRule == RTR.STOP) {
+                    ?: casmEngine.createDefaultRule(pNote.channel, secName)
+                if (baseRule.retriggerRule == RTR.STOP && pNote.channel != 10 && pNote.nttCode != 3) {
                     if (pNote.note in 0..127) {
                         MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
                     }
@@ -154,6 +156,15 @@ class StyleCreatorEngine(
                     continue
                 }
                 targetPitch[i] = newTransposed
+                val curClockTick = state.currentTick.get().toLong()
+                val remainingTicks = pNote.absoluteOffTick - curClockTick
+                if (remainingTicks <= 160L) {
+                    if (pNote.note in 0..127) {
+                        MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                    }
+                    toRemove[i] = true
+                    continue
+                }
                 val isKorgStyleRetrigger = com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KORG_PA &&
                     com.example.MidiState.korgMidMeasureRetriggerEnabled
                 if (newTransposed != pNote.note || isKorgStyleRetrigger || rule.retriggerRule == RTR.RETRIGGER || rule.retriggerRule == RTR.RETRIGGER_TO_ROOT) {
@@ -164,18 +175,24 @@ class StyleCreatorEngine(
                 }
             }
 
-            // Fase 2: Deduplica (channel, targetPitch) e envia NoteOn apenas uma vez por nota ativa!
-            val occupied = HashSet<Int>(activePlayingNotes.size * 2)
+            // Fase 2: Deduplica (channel, targetPitch), preserva a maior duração (absoluteOffTick) e envia NoteOn apenas uma vez por nota ativa!
+            val occupied = HashMap<Int, PlayingNote>(activePlayingNotes.size * 2)
             for (i in activePlayingNotes.indices) {
                 if (toRemove[i] || needsRetrigger[i]) continue
                 val pNote = activePlayingNotes[i]
                 if (pNote.isDrum) continue
                 val key = (pNote.channel shl 8) or (targetPitch[i] and 0xFF)
-                if (!occupied.add(key)) {
-                    if (pNote.note in 0..127) {
+                val existing = occupied[key]
+                if (existing != null) {
+                    if (pNote.absoluteOffTick > existing.absoluteOffTick) {
+                        existing.absoluteOffTick = pNote.absoluteOffTick
+                    }
+                    if (pNote.note in 0..127 && pNote.note != targetPitch[i]) {
                         MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
                     }
                     toRemove[i] = true
+                } else {
+                    occupied[key] = pNote
                 }
             }
             for (i in activePlayingNotes.indices) {
@@ -183,12 +200,17 @@ class StyleCreatorEngine(
                 val pNote = activePlayingNotes[i]
                 val newPitch = targetPitch[i]
                 val key = (pNote.channel shl 8) or (newPitch and 0xFF)
-                if (!occupied.add(key)) {
+                val existing = occupied[key]
+                if (existing != null) {
+                    if (pNote.absoluteOffTick > existing.absoluteOffTick) {
+                        existing.absoluteOffTick = pNote.absoluteOffTick
+                    }
                     toRemove[i] = true
                 } else {
                     val retriggerVel = (pNote.velocity * 0.85f).toInt().coerceIn(1, 127)
                     MidiDispatcher.sendNoteOn(pNote.channel, newPitch, retriggerVel, targetTimeNs)
                     pNote.note = newPitch
+                    occupied[key] = pNote
                 }
             }
             for (i in activePlayingNotes.indices.reversed()) {
@@ -290,7 +312,7 @@ class StyleCreatorEngine(
             com.example.MidiRhythmState.pendingSectionTickReset = false
             currentTick = 0
             com.example.MidiRhythmState.currentTick = 0
-            com.example.MidiRhythmState.uiTick = 0
+            com.example.MidiRhythmState.postUiTickThreadSafe(0)
             synchronized(activePlayingNotes) {
                 for (i in activePlayingNotes.indices.reversed()) {
                     val pNote = activePlayingNotes[i]
@@ -426,7 +448,12 @@ class StyleCreatorEngine(
                         val elapsedTicksSinceOn = clockTick - note.rawOnTick
                         val ageNs = kotlin.math.abs(wallNowForRecGuard - note.timestampNs)
                         if (note.isBeingRecorded) {
-                            if (isRecActive && !isDrum && elapsedTicksSinceOn < (totalTicks - 20) && ageNs < 3_500_000_000L) {
+                            if (isRecActive && !isDrum && elapsedTicksSinceOn in 0 until (totalTicks - 20) && ageNs < 3_500_000_000L) {
+                                val liveDur = elapsedTicksSinceOn.toInt().coerceIn(240, totalTicks.coerceAtLeast(240))
+                                if (liveDur > note.durationTicks) {
+                                    note.rawDurationTicks = liveDur
+                                    note.durationTicks = liveDur
+                                }
                                 continue
                             } else {
                                 note.isBeingRecorded = false
@@ -438,7 +465,7 @@ class StyleCreatorEngine(
 
                         val varIdx = when (com.example.MidiRhythmState.currentSection) {
                             com.example.StyleSection.MAIN_A, com.example.StyleSection.INTRO_A, com.example.StyleSection.ENDING_A, com.example.StyleSection.FILL_A -> 0
-                            com.example.StyleSection.MAIN_B, com.example.StyleSection.INTRO_B, com.example.StyleSection.ENDING_B, com.example.StyleSection.FILL_B -> 1
+                            com.example.StyleSection.MAIN_B, com.example.StyleSection.INTRO_B, com.example.StyleSection.ENDING_B, com.example.StyleSection.FILL_B, com.example.StyleSection.BREAK -> 1
                             com.example.StyleSection.MAIN_C, com.example.StyleSection.INTRO_C, com.example.StyleSection.ENDING_C, com.example.StyleSection.FILL_C -> 2
                             com.example.StyleSection.MAIN_D, com.example.StyleSection.FILL_D -> 3
                         }
@@ -527,11 +554,14 @@ class StyleCreatorEngine(
                         }
 
                         val preservedDuration = (if (note.durationTicks > 0) note.durationTicks else note.rawDurationTicks).coerceIn(1, totalTicks)
-                        val absOffTick = clockTick + preservedDuration
+                        var absOffTick = (clockTick + preservedDuration).toLong()
                         synchronized(activePlayingNotes) {
                             for (k in activePlayingNotes.indices.reversed()) {
                                 val existing = activePlayingNotes[k]
                                 if (existing.channel == targetCh && existing.note == finalNote) {
+                                    if (existing.absoluteOffTick > absOffTick) {
+                                        absOffTick = existing.absoluteOffTick
+                                    }
                                     MidiDispatcher.sendNoteOff(existing.channel, existing.note, 0, targetTimeNs)
                                     activePlayingNotes.removeAt(k)
                                 }
@@ -547,7 +577,7 @@ class StyleCreatorEngine(
                                     originalNote = note.note,
                                     note = finalNote,
                                     velocity = finalVel,
-                                    absoluteOffTick = absOffTick.toLong(),
+                                    absoluteOffTick = absOffTick,
                                     isDrum = isDrum,
                                     overrideSourceRootKey = trackSourceChord.rootKey,
                                     overrideSourceChordType = trackSourceChord.type,
@@ -574,6 +604,7 @@ class StyleCreatorEngine(
                 com.example.StyleSection.FILL_B -> com.example.StyleSection.MAIN_B
                 com.example.StyleSection.FILL_C -> com.example.StyleSection.MAIN_C
                 com.example.StyleSection.FILL_D -> com.example.StyleSection.MAIN_D
+                com.example.StyleSection.BREAK -> com.example.StyleSection.MAIN_A
                 com.example.StyleSection.INTRO_A -> com.example.StyleSection.MAIN_A
                 com.example.StyleSection.INTRO_B -> com.example.StyleSection.MAIN_B
                 com.example.StyleSection.INTRO_C -> com.example.StyleSection.MAIN_C
@@ -586,7 +617,7 @@ class StyleCreatorEngine(
             if (nextSection != null) {
                 currentTick = 0
                 lastSection = nextSection
-                com.example.MidiRhythmState.switchSection(nextSection)
+                com.example.MidiRhythmState.switchSectionThreadSafe(nextSection)
                 com.example.MidiRhythmState.pendingSectionTickReset = false
                 syncSectionVoicesAndDrumTuning()
                 return
@@ -595,7 +626,7 @@ class StyleCreatorEngine(
                 curSec == com.example.StyleSection.ENDING_C
             ) {
                 stop()
-                com.example.MidiRhythmState.isPlaying = false
+                com.example.MidiRhythmState.setPlayingThreadSafe(false)
                 return
             }
         }
@@ -605,7 +636,7 @@ class StyleCreatorEngine(
         val nowNs = targetTimeNs
         if (nowNs - lastUiUpdateNs >= 50_000_000L && MidiState.currentTab == "creator") {
             lastUiUpdateNs = nowNs
-            com.example.MidiRhythmState.uiTick = currentTick
+            com.example.MidiRhythmState.postUiTickThreadSafe(currentTick)
         }
     }
 }

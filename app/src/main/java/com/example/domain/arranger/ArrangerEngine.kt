@@ -29,6 +29,10 @@ class ArrangerEngine(
 
     private val commandQueue = ConcurrentLinkedQueue<ArrangerCommand>()
 
+    init {
+        com.example.MidiState.stopMainArrangerEngine = { stop() }
+    }
+
     data class ActiveStyleNote(
         val srcChannel: Int,
         var dstChannel: Int,
@@ -37,7 +41,8 @@ class ArrangerEngine(
         var soundingMidiNote: Int,
         val velocity: Int,
         var rule: CasmChannel,
-        val customNoteOffTick: Long = -1L
+        val customNoteOffTick: Long = -1L,
+        var baseTransposedNote: Int = soundingMidiNote
     )
 
     private class IndexedTrack(
@@ -155,6 +160,8 @@ class ArrangerEngine(
 
     // Key: packed Int ((srcChannel shl 8) or originalMidiNote) — zero Pair boxing!
     private val activeStyleNotes = HashMap<Int, ActiveStyleNote>(64)
+    private val lastSoundingPitchByKey = IntArray(4096) { -1 }
+    private val lastDstChannelByKey = IntArray(4096) { -1 }
     private var hasCustomNoteOffs: Boolean = false
 
     private fun packNoteKey(srcChannel: Int, note: Int): Int = ((srcChannel and 0xFF) shl 8) or (note and 0xFF)
@@ -162,6 +169,8 @@ class ArrangerEngine(
     @Synchronized
     private fun clearActiveStyleNotes() {
         activeStyleNotes.clear()
+        lastSoundingPitchByKey.fill(-1)
+        lastDstChannelByKey.fill(-1)
         hasCustomNoteOffs = false
     }
 
@@ -631,7 +640,7 @@ class ArrangerEngine(
                     } else {
                         val isDrumCh = (dstCh == 8 || dstCh == 9)
                         val kitSig = "$effMsb:$effLsb:$effPc"
-                        if (!isDrumCh || lastDrumKitSignature[dstCh] != kitSig) {
+                        if (lastDrumKitSignature[dstCh] != kitSig) {
                             lastDrumKitSignature[dstCh] = kitSig
                             com.example.MidiRhythmState.sendXgPartModeForTrack(dstCh, isDrumCh)
                             MidiDispatcher.sendProgramChange(dstCh, effMsb, effLsb, effPc)
@@ -807,7 +816,7 @@ class ArrangerEngine(
                 newRule.retriggerRule == RTR.RETRIGGER ||
                 newRule.retriggerRule == RTR.RETRIGGER_TO_ROOT
             val newDst = newRule.destChannel.coerceIn(0, 15)
-            val needsRetrigger = newMidiNote != active.soundingMidiNote || active.dstChannel != newDst || shouldRetriggerAlways
+            val needsRetrigger = newMidiNote != active.baseTransposedNote || newMidiNote != active.soundingMidiNote && shouldRetriggerAlways || active.dstChannel != newDst || shouldRetriggerAlways
             val retriggerVel = (active.velocity * 0.85f).toInt().coerceIn(1, 127)
 
             updates.add(
@@ -833,6 +842,10 @@ class ArrangerEngine(
                     MidiDispatcher.sendNoteOff(u.active.dstChannel, u.active.soundingMidiNote, 0, timestampNs)
                 }
                 activeStyleNotes.remove(u.key)
+                if (u.key in 0 until 4096) {
+                    lastSoundingPitchByKey[u.key] = -1
+                    lastDstChannelByKey[u.key] = -1
+                }
             } else if (u.shouldRetrigger) {
                 if (u.active.soundingMidiNote in 0..127) {
                     MidiDispatcher.sendNoteOff(u.active.dstChannel, u.active.soundingMidiNote, 0, timestampNs)
@@ -847,10 +860,15 @@ class ArrangerEngine(
         for (i in 0 until updates.size) {
             val u = updates[i]
             if (!u.shouldStop && !u.shouldRetrigger) {
-                val pitchKey = (u.newDst shl 8) or (u.newMidiNote and 0xFF)
+                val effectiveSounding = u.active.soundingMidiNote
+                val pitchKey = (u.newDst shl 8) or (effectiveSounding and 0xFF)
                 if (!occupiedPitches.add(pitchKey)) {
                     MidiDispatcher.sendNoteOff(u.active.dstChannel, u.active.soundingMidiNote, 0, timestampNs)
                     activeStyleNotes.remove(u.key)
+                    if (u.key in 0 until 4096) {
+                        lastSoundingPitchByKey[u.key] = effectiveSounding
+                        lastDstChannelByKey[u.key] = u.newDst
+                    }
                 } else if (u.newRule != null) {
                     u.active.rule = u.newRule
                 }
@@ -862,14 +880,24 @@ class ArrangerEngine(
             if (!u.shouldStop && u.shouldRetrigger) {
                 val pitchKey = (u.newDst shl 8) or (u.newMidiNote and 0xFF)
                 if (!occupiedPitches.add(pitchKey)) {
-                    // Outra voz já ocupou exatamente este (newDst, newMidiNote): remove a duplicata sem disparar NoteOn duplo
+                    // Outra voz já ocupou exatamente este (newDst, newMidiNote): remove a duplicata sem disparar NoteOn duplo,
+                    // mas memoriza (newDst, newMidiNote) para o NoteOff futuro!
                     activeStyleNotes.remove(u.key)
+                    if (u.key in 0 until 4096) {
+                        lastSoundingPitchByKey[u.key] = u.newMidiNote
+                        lastDstChannelByKey[u.key] = u.newDst
+                    }
                 } else {
                     MidiDispatcher.sendNoteOn(u.newDst, u.newMidiNote, u.retriggerVel, timestampNs)
                     u.active.dstChannel = u.newDst
                     u.active.soundingMidiNote = u.newMidiNote
+                    u.active.baseTransposedNote = u.newMidiNote
                     if (u.newRule != null) {
                         u.active.rule = u.newRule
+                    }
+                    if (u.key in 0 until 4096) {
+                        lastSoundingPitchByKey[u.key] = u.newMidiNote
+                        lastDstChannelByKey[u.key] = u.newDst
                     }
                 }
             }
@@ -878,19 +906,85 @@ class ArrangerEngine(
 
     /**
      * Garante que nunca existam duas entradas ativas em `activeStyleNotes` tocando simultaneamente
-     * o mesmo `(dstChannel, soundingMidiNote)` (por exemplo, quando o Sub-Octave Bass da Korg dobra
-     * duas notas originais diferentes para a mesma nota grave), evitando vozes empilhadas ou presas!
+     * o mesmo `(dstChannel, soundingMidiNote)` (por exemplo, quando o Sub-Octave Bass da Korg ou um Acorde Menor
+     * dobra duas notas originais diferentes para a mesma nota), memorizando o pitch transposto para o NoteOff!
      */
     @Synchronized
     private fun releaseDuplicateSoundingPitch(dstChannel: Int, soundingNote: Int, timestampNs: Long) {
         if (soundingNote !in 0..127) return
         val iter = activeStyleNotes.entries.iterator()
         while (iter.hasNext()) {
-            val existing = iter.next().value
+            val entry = iter.next()
+            val existingKey = entry.key
+            val existing = entry.value
             if (existing.dstChannel == dstChannel && existing.soundingMidiNote == soundingNote) {
                 MidiDispatcher.sendNoteOff(existing.dstChannel, existing.soundingMidiNote, 0, timestampNs)
+                if (existingKey in 0 until 4096) {
+                    lastSoundingPitchByKey[existingKey] = existing.soundingMidiNote
+                    lastDstChannelByKey[existingKey] = existing.dstChannel
+                }
                 iter.remove()
             }
+        }
+    }
+
+    @Synchronized
+    private fun handleStyleNoteOff(
+        key: Int,
+        srcChannel: Int,
+        originalNote: Int,
+        offVelocity: Int,
+        sectionName: String,
+        currentChord: Chord,
+        targetTimeNs: Long
+    ) {
+        val active = activeStyleNotes.remove(key)
+        if (active != null) {
+            if (key in 0 until 4096) {
+                lastSoundingPitchByKey[key] = -1
+                lastDstChannelByKey[key] = -1
+            }
+            if (activeStyleNotes.values.none { it.dstChannel == active.dstChannel && it.soundingMidiNote == active.soundingMidiNote }) {
+                MidiDispatcher.sendNoteOff(active.dstChannel, active.soundingMidiNote, offVelocity, targetTimeNs)
+            }
+            return
+        }
+
+        val rememberedPitch = if (key in 0 until 4096) lastSoundingPitchByKey[key] else -1
+        val rememberedDst = if (key in 0 until 4096) lastDstChannelByKey[key] else -1
+        if (key in 0 until 4096) {
+            lastSoundingPitchByKey[key] = -1
+            lastDstChannelByKey[key] = -1
+        }
+        if (rememberedPitch in 0..127 && rememberedDst in 0..15) {
+            if (activeStyleNotes.values.none { it.dstChannel == rememberedDst && it.soundingMidiNote == rememberedPitch }) {
+                MidiDispatcher.sendNoteOff(rememberedDst, rememberedPitch, offVelocity, targetTimeNs)
+            }
+            return
+        }
+
+        val fallbackRule = casmEngine.resolveActiveRule(srcChannel, sectionName, currentChord)
+        val dstChannel = (fallbackRule?.destChannel ?: srcChannel).coerceIn(0, 15)
+        val isDrumChannel = (srcChannel == 8 || srcChannel == 9 || dstChannel == 8 || dstChannel == 9)
+        val fallbackTransposed = if (isDrumChannel) {
+            com.example.domain.yamaha.YamahaDrumMap.resolveDrumNote(
+                originalNote = originalNote,
+                userOverrides = voiceManager?.drumNoteRemap
+            )
+        } else if (fallbackRule != null) {
+            casmEngine.processNoteWithRule(
+                originalNote = originalNote,
+                rule = fallbackRule,
+                currentChord = currentChord,
+                currentBassNote = state.currentBassNote
+            )
+        } else {
+            originalNote
+        }
+        if (fallbackTransposed in 0..127 &&
+            activeStyleNotes.values.none { it.dstChannel == dstChannel && it.soundingMidiNote == fallbackTransposed }
+        ) {
+            MidiDispatcher.sendNoteOff(dstChannel, fallbackTransposed, offVelocity, targetTimeNs)
         }
     }
 
@@ -955,6 +1049,13 @@ class ArrangerEngine(
 
     fun start() {
         if (!state.isPlaying.get()) {
+            if (com.example.MidiRhythmState.isPlaying) {
+                com.example.MidiRhythmState.isRecording = false
+                com.example.MidiRhythmState.isPlaying = false
+                com.example.MidiRhythmState.isPaused = false
+                com.example.MidiRhythmState.syncPlaybackEngine()
+            }
+            com.example.MidiState.isMainArrangerPlaying = true
             state.resetTick()
             state.isPlaying.set(true)
             state.isPaused.set(false)
@@ -984,6 +1085,7 @@ class ArrangerEngine(
     }
 
     fun stop() {
+        com.example.MidiState.isMainArrangerPlaying = false
         state.isPlaying.set(false)
         clock.stop()
         state.resetTick()
@@ -1050,6 +1152,8 @@ class ArrangerEngine(
     @Synchronized
     private fun cutActiveTransposedNotes() {
         if (activeStyleNotes.isEmpty()) {
+            lastSoundingPitchByKey.fill(-1)
+            lastDstChannelByKey.fill(-1)
             hasCustomNoteOffs = false
             return
         }
@@ -1058,6 +1162,8 @@ class ArrangerEngine(
             MidiDispatcher.sendNoteOff(active.dstChannel, active.soundingMidiNote, 0, now)
         }
         activeStyleNotes.clear()
+        lastSoundingPitchByKey.fill(-1)
+        lastDstChannelByKey.fill(-1)
         hasCustomNoteOffs = false
     }
 
@@ -1182,6 +1288,12 @@ class ArrangerEngine(
         nowNs: Long = System.nanoTime(),
         preserveMainSection: Boolean = false
     ) {
+        if (com.example.MidiRhythmState.isPlaying) {
+            com.example.MidiRhythmState.isRecording = false
+            com.example.MidiRhythmState.isPlaying = false
+            com.example.MidiRhythmState.isPaused = false
+            com.example.MidiRhythmState.syncPlaybackEngine()
+        }
         cutActiveTransposedNotes()
         isMegaVoiceChannel.fill(false)
         channelOriginalProgram.fill(-1)
@@ -1192,6 +1304,9 @@ class ArrangerEngine(
         for (c in 0..15) {
             channelPendingMsb[c] = if (c == 8 || c == 9) 127 else 0
             channelPendingLsb[c] = 0
+        }
+        if (!com.example.MidiState.blockTempoLocked && !preserveMainSection && styFile.defaultBpm in 20.0..300.0) {
+            state.bpm = styFile.defaultBpm.toFloat()
         }
         state.loadedStyle.set(styFile)
         ensureIndexedStyle(styFile)
@@ -1365,6 +1480,7 @@ class ArrangerEngine(
 
                             val isHumanizerActive = !isInStylemaker && com.example.MidiState.humanizer5AxisEnabled
 
+                            val baseTransposedBeforeHumanizer = transposedNote
                             if (isDrumChannel) {
                                 transposedNote = com.example.domain.yamaha.YamahaDrumMap.resolveDrumNote(
                                     originalNote = event.note,
@@ -1500,6 +1616,10 @@ class ArrangerEngine(
 
                             releaseDuplicateSoundingPitch(dstChannel, transposedNote, noteOnTimestampNs)
                             MidiDispatcher.sendNoteOn(dstChannel, transposedNote, finalVelocity, noteOnTimestampNs)
+                            if (key in 0 until 4096) {
+                                lastSoundingPitchByKey[key] = transposedNote
+                                lastDstChannelByKey[key] = dstChannel
+                            }
                             activeStyleNotes[key] = ActiveStyleNote(
                                 srcChannel = event.channel,
                                 dstChannel = dstChannel,
@@ -1508,33 +1628,16 @@ class ArrangerEngine(
                                 soundingMidiNote = transposedNote,
                                 velocity = finalVelocity,
                                 rule = rule,
-                                customNoteOffTick = customNoteOffTick
+                                customNoteOffTick = customNoteOffTick,
+                                baseTransposedNote = if (isDrumChannel) transposedNote else baseTransposedBeforeHumanizer
                             )
                         } else {
-                            val active = activeStyleNotes.remove(key)
-                            if (active != null) {
-                                MidiDispatcher.sendNoteOff(active.dstChannel, active.soundingMidiNote, 0, targetTimeNs)
-                            } else {
-                                val fallbackRule = casmEngine.resolveActiveRule(event.channel, sectionName, currentChord)
-                                val dstChannel = (fallbackRule?.destChannel ?: event.channel).coerceIn(0, 15)
-                                if (activeStyleNotes.values.none { it.dstChannel == dstChannel && it.soundingMidiNote == event.note }) {
-                                    MidiDispatcher.sendNoteOff(dstChannel, event.note, 0, targetTimeNs)
-                                }
-                            }
+                            handleStyleNoteOff(key, event.channel, event.note, 0, sectionName, currentChord, targetTimeNs)
                         }
                     }
                     is MidiEvent.NoteOff -> {
                         val key = packNoteKey(event.channel, event.note)
-                        val active = activeStyleNotes.remove(key)
-                        if (active != null) {
-                            MidiDispatcher.sendNoteOff(active.dstChannel, active.soundingMidiNote, event.velocity, targetTimeNs)
-                        } else {
-                            val fallbackRule = casmEngine.resolveActiveRule(event.channel, sectionName, currentChord)
-                            val dstChannel = (fallbackRule?.destChannel ?: event.channel).coerceIn(0, 15)
-                            if (activeStyleNotes.values.none { it.dstChannel == dstChannel && it.soundingMidiNote == event.note }) {
-                                MidiDispatcher.sendNoteOff(dstChannel, event.note, event.velocity, targetTimeNs)
-                            }
-                        }
+                        handleStyleNoteOff(key, event.channel, event.note, event.velocity, sectionName, currentChord, targetTimeNs)
                     }
                     is MidiEvent.ControlChange -> {
                         val rule = casmEngine.resolveActiveRule(event.channel, sectionName, currentChord)
@@ -1588,7 +1691,7 @@ class ArrangerEngine(
                         } else {
                             val isDrumCh = (dstChannel == 8 || dstChannel == 9)
                             val kitSig = "$effMsb:$effLsb:$effPc"
-                            if (!isDrumCh || lastDrumKitSignature[dstChannel] != kitSig) {
+                            if (lastDrumKitSignature[dstChannel] != kitSig) {
                                 lastDrumKitSignature[dstChannel] = kitSig
                                 com.example.MidiRhythmState.sendXgPartModeForTrack(dstChannel, isDrumCh)
                                 MidiDispatcher.sendProgramChange(dstChannel, effMsb, effLsb, effPc)

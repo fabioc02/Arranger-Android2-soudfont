@@ -150,17 +150,9 @@ fun ArrangerScreen(
                         val styFile = reader.read(bytes, fileName)
                         launch(Dispatchers.Main) {
                             loadedStyleName = fileName
-                            // Restore saved or embedded SoundFont kits, instruments, drum tunings & Synth SF2 parameters
-                            val restoredBefore = com.example.domain.preset.UserPresetBankManager.restoreForLoadedSty(
-                                context = context,
-                                styFile = styFile,
-                                styleName = fileName,
-                                onUpdateBpm = { savedBpm ->
-                                    if (!com.example.MidiState.blockTempoLocked) {
-                                        viewModel.setBpm(savedBpm)
-                                    }
-                                }
-                            )
+                            if (!com.example.MidiState.blockTempoLocked && styFile.defaultBpm in 20.0..300.0) {
+                                viewModel.setBpm(styFile.defaultBpm.toFloat())
+                            }
                             viewModel.loadStyle(styFile)
                             val restored = com.example.domain.preset.UserPresetBankManager.restoreForLoadedSty(
                                 context = context,
@@ -171,7 +163,7 @@ fun ArrangerScreen(
                                         viewModel.setBpm(savedBpm)
                                     }
                                 }
-                            ) || restoredBefore
+                            )
                             mixerRefreshTick++
                             if (restored) {
                                 android.widget.Toast.makeText(
@@ -3406,41 +3398,6 @@ fun ArrangerScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-
-                            Button(
-                                onClick = {
-                                    val nextHold = !com.example.MidiState.isLeftVoiceHoldEnabled
-                                    com.example.MidiState.isLeftVoiceHoldEnabled = nextHold
-                                    if (nextHold) {
-                                        com.example.MidiState.isLeftSplitEnabled = true
-                                        leftVeState.isEnabled = true
-                                        if (com.example.MidiState.voice3Assignment != 1 && com.example.MidiState.voice3Assignment != 2) {
-                                            com.example.MidiState.voice3Assignment = 1
-                                        }
-                                        leftVeState.sendVoiceConfigToDevice()
-                                    } else {
-                                        com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
-                                        com.example.domain.audio.NativeAudioBridge.allNotesOff(leftChIdx)
-                                        com.example.domain.midi_core.MidiDispatcher.sendControlChange(leftChIdx, 123, 0)
-                                    }
-                                    mixerRefreshTick++
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isLeftHoldOn) Color(0xFFD84315) else Color(0xFF2C3542)
-                                ),
-                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                                shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.weight(0.95f).height(34.dp)
-                            ) {
-                                Text(
-                                    text = if (isLeftHoldOn) "🔒 Left Hold: ON" else "🔓 Left Hold",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
                         }
 
                         if (isSplitOn) {
@@ -3617,38 +3574,6 @@ fun ArrangerScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
-
-                                if (ch == com.example.domain.models.VoiceEngine.CH_LEFT) {
-                                    Button(
-                                        onClick = {
-                                            val nextHold = !com.example.MidiState.isLeftVoiceHoldEnabled
-                                            com.example.MidiState.isLeftVoiceHoldEnabled = nextHold
-                                            if (nextHold) {
-                                                com.example.MidiState.isLeftSplitEnabled = true
-                                                ve.isEnabled = true
-                                                if (com.example.MidiState.voice3Assignment != 1 && com.example.MidiState.voice3Assignment != 2) {
-                                                    com.example.MidiState.voice3Assignment = 1
-                                                }
-                                            } else {
-                                                com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
-                                            }
-                                            mixerRefreshTick++
-                                        },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (com.example.MidiState.isLeftVoiceHoldEnabled) Color(0xFFD84315) else Color(0xFF263238)
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        shape = RoundedCornerShape(6.dp),
-                                        modifier = Modifier.height(28.dp)
-                                    ) {
-                                        Text(
-                                            text = if (com.example.MidiState.isLeftVoiceHoldEnabled) "🔒 Hold ON" else "🔓 Hold",
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White
-                                        )
-                                    }
-                                }
                             }
 
                             // Linha 2: Botões de Seleção de Timbre (PSR-S750 / SoundFont SF2 / Synth DSP) organizados horizontalmente
@@ -3703,142 +3628,7 @@ fun ArrangerScreen(
                                 }
                             }
 
-                            // Linha 3: Controle Individual de Oitava (-3..+3) e Transpose (-12..+12 st) por Parte (Mão Esq. e Dir. Independentes!)
-                            Surface(
-                                color = Color(0xFF0D131A),
-                                shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // Oitava Individual da Parte
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                    ) {
-                                        Text(
-                                            text = "Oitava:",
-                                            fontSize = 10.sp,
-                                            color = Color(0xFFB0BEC5),
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Button(
-                                            onClick = {
-                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
-                                                ve.octaveShift = (ve.octaveShift - 1).coerceIn(-3, 3)
-                                                mixerRefreshTick++
-                                            },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
-                                            contentPadding = PaddingValues(0.dp),
-                                            shape = RoundedCornerShape(4.dp),
-                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
-                                        ) {
-                                            Text("-1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
-                                        }
-                                        val octText = if (ve.octaveShift > 0) "+${ve.octaveShift}" else "${ve.octaveShift}"
-                                        Surface(
-                                            onClick = {
-                                                if (ve.octaveShift != 0) {
-                                                    com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
-                                                    ve.octaveShift = 0
-                                                    mixerRefreshTick++
-                                                }
-                                            },
-                                            color = if (ve.octaveShift != 0) Color(0xFF00838F) else Color(0xFF1C2632),
-                                            shape = RoundedCornerShape(4.dp),
-                                            modifier = Modifier.height(22.dp).widthIn(min = 28.dp)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
-                                                Text(
-                                                    text = octText,
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = if (ve.octaveShift != 0) Color.White else Color(0xFF90A4AE)
-                                                )
-                                            }
-                                        }
-                                        Button(
-                                            onClick = {
-                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
-                                                ve.octaveShift = (ve.octaveShift + 1).coerceIn(-3, 3)
-                                                mixerRefreshTick++
-                                            },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
-                                            contentPadding = PaddingValues(0.dp),
-                                            shape = RoundedCornerShape(4.dp),
-                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
-                                        ) {
-                                            Text("+1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-
-                                    // Transposição Individual em Semitons da Parte
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                    ) {
-                                        Text(
-                                            text = "Transp:",
-                                            fontSize = 10.sp,
-                                            color = Color(0xFFB0BEC5),
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Button(
-                                            onClick = {
-                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
-                                                ve.semitoneShift = (ve.semitoneShift - 1).coerceIn(-12, 12)
-                                                mixerRefreshTick++
-                                            },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
-                                            contentPadding = PaddingValues(0.dp),
-                                            shape = RoundedCornerShape(4.dp),
-                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
-                                        ) {
-                                            Text("-1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
-                                        }
-                                        val semiText = if (ve.semitoneShift > 0) "+${ve.semitoneShift}" else "${ve.semitoneShift}"
-                                        Surface(
-                                            onClick = {
-                                                if (ve.semitoneShift != 0) {
-                                                    com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
-                                                    ve.semitoneShift = 0
-                                                    mixerRefreshTick++
-                                                }
-                                            },
-                                            color = if (ve.semitoneShift != 0) Color(0xFF6A1B9A) else Color(0xFF1C2632),
-                                            shape = RoundedCornerShape(4.dp),
-                                            modifier = Modifier.height(22.dp).widthIn(min = 28.dp)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
-                                                Text(
-                                                    text = "${semiText}st",
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = if (ve.semitoneShift != 0) Color.White else Color(0xFF90A4AE)
-                                                )
-                                            }
-                                        }
-                                        Button(
-                                            onClick = {
-                                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(ch)
-                                                ve.semitoneShift = (ve.semitoneShift + 1).coerceIn(-12, 12)
-                                                mixerRefreshTick++
-                                            },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF263238)),
-                                            contentPadding = PaddingValues(0.dp),
-                                            shape = RoundedCornerShape(4.dp),
-                                            modifier = Modifier.size(width = 26.dp, height = 22.dp)
-                                        ) {
-                                            Text("+1", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Linha 4: Volume da Parte
+                            // Linha 3: Volume da Parte
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
@@ -4408,9 +4198,12 @@ fun Omb11StyleBrowserTopPanel(
     onShowHelp: (String, String) -> Unit
 ) {
     val context = LocalContext.current
+    val panelScope = rememberCoroutineScope()
     val songbook = com.example.domain.songbook.OmbSongbookManager
     LaunchedEffect(Unit) {
-        songbook.refreshUserStyles(context)
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            songbook.refreshUserStyles(context)
+        }
     }
 
     val categories = remember(songbook.styleBrowserItems.size) {
@@ -4612,34 +4405,45 @@ fun Omb11StyleBrowserTopPanel(
 
                                 Button(
                                     onClick = {
-                                        try {
-                                            val styFile = songbook.loadOrBuildStyFile(context, item)
-                                            com.example.domain.preset.UserPresetBankManager.restoreForLoadedSty(
-                                                context = context,
-                                                styFile = styFile,
-                                                styleName = item.name,
-                                                onUpdateBpm = { savedBpm ->
+                                        panelScope.launch(Dispatchers.IO) {
+                                            try {
+                                                val styFile = songbook.loadOrBuildStyFile(context, item)
+                                                kotlinx.coroutines.withContext(Dispatchers.Main) {
                                                     if (!com.example.MidiState.blockTempoLocked) {
-                                                        viewModel.setBpm(savedBpm)
+                                                        val fileBpm = if (styFile.defaultBpm in 20.0..300.0) {
+                                                            styFile.defaultBpm.toFloat()
+                                                        } else {
+                                                            item.defaultBpm.toFloat()
+                                                        }
+                                                        viewModel.setBpm(fileBpm)
                                                     }
+                                                    viewModel.loadStyle(styFile)
+                                                    com.example.domain.preset.UserPresetBankManager.restoreForLoadedSty(
+                                                        context = context,
+                                                        styFile = styFile,
+                                                        styleName = item.name,
+                                                        onUpdateBpm = { savedBpm ->
+                                                            if (!com.example.MidiState.blockTempoLocked) {
+                                                                viewModel.setBpm(savedBpm)
+                                                            }
+                                                        }
+                                                    )
+                                                    onStyleLoaded(item.name)
+                                                    android.widget.Toast.makeText(
+                                                        context,
+                                                        "▶ Estilo '${item.name}' (${item.formatBadge}) carregado!",
+                                                        android.widget.Toast.LENGTH_SHORT
+                                                    ).show()
                                                 }
-                                            )
-                                            if (!com.example.MidiState.blockTempoLocked) {
-                                                viewModel.setBpm(item.defaultBpm.toFloat())
+                                            } catch (e: Exception) {
+                                                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                                                    android.widget.Toast.makeText(
+                                                        context,
+                                                        "Erro ao carregar estilo: ${e.message}",
+                                                        android.widget.Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
                                             }
-                                            viewModel.loadStyle(styFile)
-                                            onStyleLoaded(item.name)
-                                            android.widget.Toast.makeText(
-                                                context,
-                                                "▶ Estilo '${item.name}' (${item.formatBadge}) carregado!",
-                                                android.widget.Toast.LENGTH_SHORT
-                                            ).show()
-                                        } catch (e: Exception) {
-                                            android.widget.Toast.makeText(
-                                                context,
-                                                "Erro ao carregar estilo: ${e.message}",
-                                                android.widget.Toast.LENGTH_SHORT
-                                            ).show()
                                         }
                                     },
                                     colors = ButtonDefaults.buttonColors(

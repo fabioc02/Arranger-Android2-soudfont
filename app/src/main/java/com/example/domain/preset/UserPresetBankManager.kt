@@ -922,7 +922,18 @@ object UserPresetBankManager {
         }
 
         // Fallback: no saved profile or embedded JSON -> read Yamaha voices & Drum Setup directly from .STY MIDI events!
+        if (styFile.defaultBpm in 20.0..300.0) {
+            onUpdateBpm?.invoke(styFile.defaultBpm.toFloat())
+        }
         return extractNativeStySetupAndApply(context, styFile)
+    }
+
+    fun getSavedBpmForStyleOrNull(context: Context, styleName: String): Float? {
+        init(context)
+        val key = normalizeStyleKey(styleName)
+        val rawKey = styleName.trim().lowercase().substringAfterLast('/')
+        val snap = styleProfiles[key] ?: styleProfiles[rawKey] ?: return null
+        return snap.bpm?.takeIf { it in 20f..300f }
     }
 
     fun loadStyleProfileIfExists(

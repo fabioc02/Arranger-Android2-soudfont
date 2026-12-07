@@ -71,7 +71,28 @@ object OmbStylemakerToolkit {
         val isDrum: Boolean,
         val notes1920: List<RecordedNote>,
         val ccs1920: List<RecordedCC>,
-        val casmRule: CasmChannel? = null
+        val casmRule: CasmChannel? = null,
+        val fileName: String = "",
+        val detectedBpm: Double = 120.0,
+        val timeSigNum: Int = 4,
+        val timeSigDen: Int = 4
+    )
+
+    data class SectionBatchImportSummary(
+        val targetSection: com.example.StyleSection,
+        val importedTrackCount: Int,
+        val totalNotesImported: Int,
+        val detectedMeasures: Int,
+        val detectedBpm: Int,
+        val channelAssignments: List<String>
+    )
+
+    data class MultiSectionBatchImportSummary(
+        val sectionsUpdated: List<SectionBatchImportSummary>,
+        val totalFilesProcessed: Int,
+        val totalTracksImported: Int,
+        val totalNotesImported: Int,
+        val detectedBpm: Int
     )
 
     val OFFICIAL_OMB10_BLOCKS: List<OmbCatalogBlock> = listOf(
@@ -582,6 +603,138 @@ object OmbStylemakerToolkit {
         clampTrackNotesToLoopBoundary(targetTrack, loopLengthTicks)
     }
 
+    private fun extractEventMidiChannel(ev: MidiEvent): Int = when (ev) {
+        is MidiEvent.NoteOn -> ev.channel
+        is MidiEvent.NoteOff -> ev.channel
+        is MidiEvent.ControlChange -> ev.channel
+        is MidiEvent.ProgramChange -> ev.channel
+        is MidiEvent.PitchBend -> ev.channel
+        else -> -1
+    }
+
+    private fun extractCandidatesFromStySection(
+        secData: com.example.domain.models.SectionData,
+        secEnumName: String,
+        casmSec: com.example.domain.models.CasmSection?,
+        scale: Double,
+        fileName: String,
+        detectedBpm: Double,
+        timeSigStr: String
+    ): List<ImportableTrackCandidate> {
+        val result = mutableListOf<ImportableTrackCandidate>()
+        val secLabel = secData.name.ifBlank { secEnumName }
+        val tsParts = timeSigStr.split("/")
+        val tsNum = tsParts.getOrNull(0)?.toIntOrNull()?.coerceIn(1, 16) ?: 4
+        val tsDen = tsParts.getOrNull(1)?.toIntOrNull()?.coerceIn(1, 16) ?: 4
+
+        // Verifica se é Format 0 (1 MTrk com vários canais) ou Format 1 (múltiplos MTrk)
+        val nonEmptyTracks = secData.tracks.entries.filter { (_, trk) ->
+            trk.events.any { it is MidiEvent.NoteOn && it.velocity > 0 }
+        }
+
+        if (nonEmptyTracks.size <= 1) {
+            // Agrupa todos os eventos por canal MIDI real (0..15)
+            val allEvents = secData.tracks.values.flatMap { it.events }
+            val byChannel = HashMap<Int, MutableList<MidiEvent>>()
+            for (ev in allEvents) {
+                val ch = extractEventMidiChannel(ev)
+                if (ch in 0..15) {
+                    byChannel.getOrPut(ch) { mutableListOf() }.add(ev)
+                }
+            }
+            for ((chZero, evList) in byChannel.entries.sortedBy { it.key }) {
+                val recordedNotes = convertMidiEventsToRecordedNotes(evList, scale)
+                if (recordedNotes.isEmpty()) continue
+                val ccs = convertMidiEventsToRecordedCCs(evList, scale)
+                val initBankMsb = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 0 }?.value
+                    ?: (if (chZero == 8 || chZero == 9) 127 else 0)
+                val initBankLsb = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 32 }?.value ?: 0
+                val initProg = evList.filterIsInstance<MidiEvent.ProgramChange>().firstOrNull()?.program ?: 0
+                val initVol = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 7 }?.value ?: 110
+                val initPan = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 10 }?.value ?: 64
+                val initRev = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 91 }?.value ?: 24
+                val initCho = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 93 }?.value ?: 0
+                val casmRule = casmSec?.findChannel(chZero)
+                val roleName = casmRule?.partName?.takeIf { it.isNotBlank() } ?: roleNameForChannel(chZero + 1)
+
+                result.add(
+                    ImportableTrackCandidate(
+                        sectionName = secLabel,
+                        sourceChannel1Based = chZero + 1,
+                        trackLabel = "${fileName.take(18)} • $secLabel • Ch ${chZero + 1} ($roleName)",
+                        noteCount = recordedNotes.size,
+                        bankMsb = initBankMsb,
+                        bankLsb = initBankLsb,
+                        program = initProg,
+                        volume = initVol,
+                        pan = initPan,
+                        reverb = initRev,
+                        chorus = initCho,
+                        isDrum = (chZero == 8 || chZero == 9),
+                        notes1920 = recordedNotes,
+                        ccs1920 = ccs,
+                        casmRule = casmRule,
+                        fileName = fileName,
+                        detectedBpm = detectedBpm,
+                        timeSigNum = tsNum,
+                        timeSigDen = tsDen
+                    )
+                )
+            }
+        } else {
+            // Format 1 com múltiplos MTrk: extrai por (MTrk, Canal MIDI) para preservar stems exportados no mesmo canal (ex: vários MTrk no Ch 1)
+            for ((mtrkIdx, trk) in nonEmptyTracks) {
+                val byChannel = HashMap<Int, MutableList<MidiEvent>>()
+                for (ev in trk.events) {
+                    val ch = extractEventMidiChannel(ev)
+                    if (ch in 0..15) {
+                        byChannel.getOrPut(ch) { mutableListOf() }.add(ev)
+                    }
+                }
+                for ((chZero, evList) in byChannel.entries.sortedBy { it.key }) {
+                    val recordedNotes = convertMidiEventsToRecordedNotes(evList, scale)
+                    if (recordedNotes.isEmpty()) continue
+                    val ccs = convertMidiEventsToRecordedCCs(evList, scale)
+                    val initBankMsb = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 0 }?.value
+                        ?: (if (chZero == 8 || chZero == 9) 127 else 0)
+                    val initBankLsb = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 32 }?.value ?: 0
+                    val initProg = evList.filterIsInstance<MidiEvent.ProgramChange>().firstOrNull()?.program ?: 0
+                    val initVol = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 7 }?.value ?: 110
+                    val initPan = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 10 }?.value ?: 64
+                    val initRev = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 91 }?.value ?: 24
+                    val initCho = evList.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 93 }?.value ?: 0
+                    val casmRule = casmSec?.findChannel(chZero)
+                    val roleName = casmRule?.partName?.takeIf { it.isNotBlank() } ?: roleNameForChannel(chZero + 1)
+
+                    result.add(
+                        ImportableTrackCandidate(
+                            sectionName = secLabel,
+                            sourceChannel1Based = chZero + 1,
+                            trackLabel = "${fileName.take(16)} • Trk ${mtrkIdx + 1} Ch ${chZero + 1} ($roleName)",
+                            noteCount = recordedNotes.size,
+                            bankMsb = initBankMsb,
+                            bankLsb = initBankLsb,
+                            program = initProg,
+                            volume = initVol,
+                            pan = initPan,
+                            reverb = initRev,
+                            chorus = initCho,
+                            isDrum = (chZero == 8 || chZero == 9),
+                            notes1920 = recordedNotes,
+                            ccs1920 = ccs,
+                            casmRule = casmRule,
+                            fileName = fileName,
+                            detectedBpm = detectedBpm,
+                            timeSigNum = tsNum,
+                            timeSigDen = tsDen
+                        )
+                    )
+                }
+            }
+        }
+        return result
+    }
+
     /**
      * Style Assembly ("Mix & Match"):
      * Inspeciona qualquer arquivo `.sty`, `.mid` ou `.trk` ("OMB trackfile") e extrai todas as
@@ -598,41 +751,17 @@ object OmbStylemakerToolkit {
                 val scale = if (sty.ppq > 0) ENGINE_PPQ.toDouble() / sty.ppq.toDouble() else 1.0
                 for ((secEnum, secData) in sty.sections) {
                     val casmSec = sty.casm.findSection(secData.name)
-                    for ((chZero, trk) in secData.tracks) {
-                        val recordedNotes = convertMidiEventsToRecordedNotes(trk.events, scale)
-                        if (recordedNotes.isEmpty()) continue
-                        val ccs = convertMidiEventsToRecordedCCs(trk.events, scale)
-                        val initBankMsb = trk.events.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 0 }?.value ?: 0
-                        val initBankLsb = trk.events.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 32 }?.value ?: 0
-                        val initProg = trk.events.filterIsInstance<MidiEvent.ProgramChange>().firstOrNull()?.program ?: 0
-                        val initVol = trk.events.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 7 }?.value ?: 110
-                        val initPan = trk.events.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 10 }?.value ?: 64
-                        val initRev = trk.events.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 91 }?.value ?: 24
-                        val initCho = trk.events.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 93 }?.value ?: 0
-                        val casmRule = casmSec?.findChannel(chZero)
-                        val roleName = casmRule?.partName?.takeIf { it.isNotBlank() } ?: roleNameForChannel(chZero + 1)
-                        val secLabel = secData.name.ifBlank { secEnum.name }
-
-                        candidates.add(
-                            ImportableTrackCandidate(
-                                sectionName = secLabel,
-                                sourceChannel1Based = chZero + 1,
-                                trackLabel = "$secLabel • Ch ${chZero + 1} ($roleName)",
-                                noteCount = recordedNotes.size,
-                                bankMsb = initBankMsb,
-                                bankLsb = initBankLsb,
-                                program = initProg,
-                                volume = initVol,
-                                pan = initPan,
-                                reverb = initRev,
-                                chorus = initCho,
-                                isDrum = (chZero == 8 || chZero == 9),
-                                notes1920 = recordedNotes,
-                                ccs1920 = ccs,
-                                casmRule = casmRule
-                            )
+                    candidates.addAll(
+                        extractCandidatesFromStySection(
+                            secData = secData,
+                            secEnumName = secEnum.name,
+                            casmSec = casmSec,
+                            scale = scale,
+                            fileName = fileName,
+                            detectedBpm = sty.defaultBpm,
+                            timeSigStr = sty.timeSignature
                         )
-                    }
+                    )
                 }
                 if (candidates.isNotEmpty()) return candidates
             }
@@ -648,34 +777,18 @@ object OmbStylemakerToolkit {
 
             if (styFromMidi.sections.isNotEmpty()) {
                 for ((secEnum, secData) in styFromMidi.sections) {
-                    val secLabel = secData.name.ifBlank { secEnum.name }
-                    for ((chZero, trk) in secData.tracks) {
-                        val recordedNotes = convertMidiEventsToRecordedNotes(trk.events, scale)
-                        if (recordedNotes.isEmpty()) continue
-                        val ccs = convertMidiEventsToRecordedCCs(trk.events, scale)
-                        val initProg = trk.events.filterIsInstance<MidiEvent.ProgramChange>().firstOrNull()?.program ?: 0
-                        val initVol = trk.events.filterIsInstance<MidiEvent.ControlChange>().firstOrNull { it.controller == 7 }?.value ?: 110
-                        val roleName = roleNameForChannel(chZero + 1)
-                        candidates.add(
-                            ImportableTrackCandidate(
-                                sectionName = secLabel,
-                                sourceChannel1Based = chZero + 1,
-                                trackLabel = "${fileName.take(18)} • Ch ${chZero + 1} ($roleName)",
-                                noteCount = recordedNotes.size,
-                                bankMsb = if (chZero == 8 || chZero == 9) 127 else 0,
-                                bankLsb = 0,
-                                program = initProg,
-                                volume = initVol,
-                                pan = 64,
-                                reverb = 20,
-                                chorus = 0,
-                                isDrum = (chZero == 8 || chZero == 9),
-                                notes1920 = recordedNotes,
-                                ccs1920 = ccs,
-                                casmRule = null
-                            )
+                    val casmSec = styFromMidi.casm.findSection(secData.name)
+                    candidates.addAll(
+                        extractCandidatesFromStySection(
+                            secData = secData,
+                            secEnumName = secEnum.name,
+                            casmSec = casmSec,
+                            scale = scale,
+                            fileName = fileName,
+                            detectedBpm = styFromMidi.defaultBpm,
+                            timeSigStr = styFromMidi.timeSignature
                         )
-                    }
+                    )
                 }
             }
             if (candidates.isNotEmpty()) return candidates
@@ -873,6 +986,372 @@ object OmbStylemakerToolkit {
         val casmRoot = candidate.casmRule?.sourceChordRoot?.let { rootNames.indexOf(it).takeIf { idx -> idx >= 0 } } ?: 0
         val casmType = candidate.casmRule?.sourceChordType?.let { ChordType.fromCasmName(it) } ?: ChordType.Major7
         targetTrack.sourceRoot = Chord(casmRoot, casmType)
+    }
+
+    /**
+     * Converte o nome de seção do marcador Yamaha / StyReader (`Main A`, `Fill In BB`, `Intro A`, etc.)
+     * para o `com.example.StyleSection` do Style Creator.
+     */
+    fun mapSectionNameToCreatorSection(sectionName: String): com.example.StyleSection? {
+        val norm = sectionName.trim().lowercase().replace("_", " ").replace("-", " ")
+        return when {
+            norm.contains("intro c") || norm.contains("intro 3") || norm == "introc" -> com.example.StyleSection.INTRO_C
+            norm.contains("intro b") || norm.contains("intro 2") || norm == "introb" -> com.example.StyleSection.INTRO_B
+            norm.contains("intro") -> com.example.StyleSection.INTRO_A
+            norm.contains("ending c") || norm.contains("ending 3") || norm == "endingc" -> com.example.StyleSection.ENDING_C
+            norm.contains("ending b") || norm.contains("ending 2") || norm == "endingb" -> com.example.StyleSection.ENDING_B
+            norm.contains("ending") -> com.example.StyleSection.ENDING_A
+            norm.contains("fill in ba") || norm.contains("fill ba") || norm.contains("break") -> com.example.StyleSection.BREAK
+            norm.contains("fill in dd") || norm.contains("fill in cd") || norm.contains("fill d") || norm.contains("fill 4") -> com.example.StyleSection.FILL_D
+            norm.contains("fill in cc") || norm.contains("fill c") || norm.contains("fill 3") -> com.example.StyleSection.FILL_C
+            norm.contains("fill in bb") || norm.contains("fill in ab") || norm.contains("fill b") || norm.contains("fill 2") -> com.example.StyleSection.FILL_B
+            norm.contains("fill") -> com.example.StyleSection.FILL_A
+            norm.contains("main d") || norm == "maind" -> com.example.StyleSection.MAIN_D
+            norm.contains("main c") || norm == "mainc" -> com.example.StyleSection.MAIN_C
+            norm.contains("main b") || norm == "mainb" -> com.example.StyleSection.MAIN_B
+            norm.contains("main a") || norm == "maina" -> com.example.StyleSection.MAIN_A
+            else -> null
+        }
+    }
+
+    /**
+     * Detecta automaticamente a seção do ritmo (`MAIN_A..D`, `FILL_A..D`, `BREAK`, `INTRO_A..C`, `ENDING_A..C`)
+     * a partir do nome do arquivo `.mid` / `.trk` / `.sty` (ex: `var1_baixo.mid`, `variacao_2.mid`, `fill_b.mid`, `break_ch09.mid`).
+     */
+    fun detectTargetSectionFromFileName(fileName: String): com.example.StyleSection? {
+        val base = fileName.substringAfterLast('/').substringBeforeLast('.').lowercase()
+            .replace("ç", "c").replace("ã", "a").replace("á", "a").replace("é", "e")
+            .replace("-", "_").replace(" ", "_")
+
+        return when {
+            // Intros
+            Regex("(^|_)(intro_?c|intro_?3|abertura_?3)($|_)").containsMatchIn(base) -> com.example.StyleSection.INTRO_C
+            Regex("(^|_)(intro_?b|intro_?2|abertura_?2)($|_)").containsMatchIn(base) -> com.example.StyleSection.INTRO_B
+            Regex("(^|_)(intro|intro_?a|intro_?1|abertura|abertura_?1)($|_)").containsMatchIn(base) -> com.example.StyleSection.INTRO_A
+            // Endings / Finalizações
+            Regex("(^|_)(ending_?c|end_?c|end_?3|ending_?3|final_?c|final_?3|fim_?3)($|_)").containsMatchIn(base) -> com.example.StyleSection.ENDING_C
+            Regex("(^|_)(ending_?b|end_?b|end_?2|ending_?2|final_?b|final_?2|fim_?2)($|_)").containsMatchIn(base) -> com.example.StyleSection.ENDING_B
+            Regex("(^|_)(ending|ending_?a|end_?a|end_?1|ending_?1|final|final_?a|final_?1|fim|outro)($|_)").containsMatchIn(base) -> com.example.StyleSection.ENDING_A
+            // Break (Fill In BA)
+            Regex("(^|_)(break|fill_?in_?ba|fill_?ba|breque|parada)($|_)").containsMatchIn(base) -> com.example.StyleSection.BREAK
+            // Fills / Viradas
+            Regex("(^|_)(fill_?in_?dd|fill_?in_?d|fill_?dd|fill_?cd|fill_?d|fill_?4|virada_?d|virada_?4)($|_)").containsMatchIn(base) -> com.example.StyleSection.FILL_D
+            Regex("(^|_)(fill_?in_?cc|fill_?in_?c|fill_?cc|fill_?c|fill_?3|virada_?c|virada_?3)($|_)").containsMatchIn(base) -> com.example.StyleSection.FILL_C
+            Regex("(^|_)(fill_?in_?bb|fill_?in_?b|fill_?bb|fill_?ab|fill_?b|fill_?2|virada_?b|virada_?2)($|_)").containsMatchIn(base) -> com.example.StyleSection.FILL_B
+            Regex("(^|_)(fill|fill_?in_?aa|fill_?in_?a|fill_?aa|fill_?a|fill_?1|virada|virada_?a|virada_?1)($|_)").containsMatchIn(base) -> com.example.StyleSection.FILL_A
+            // Variations / Mains
+            Regex("(^|_)(main_?d|main_?4|var_?4|variacao_?4|var_?d|variacao_?d|parte_?4|sec_?4)($|_)").containsMatchIn(base) -> com.example.StyleSection.MAIN_D
+            Regex("(^|_)(main_?c|main_?3|var_?3|variacao_?3|var_?c|variacao_?c|parte_?3|sec_?3)($|_)").containsMatchIn(base) -> com.example.StyleSection.MAIN_C
+            Regex("(^|_)(main_?b|main_?2|var_?2|variacao_?2|var_?b|variacao_?b|parte_?2|sec_?2)($|_)").containsMatchIn(base) -> com.example.StyleSection.MAIN_B
+            Regex("(^|_)(main_?a|main_?1|var_?1|variacao_?1|var_?a|variacao_?a|parte_?1|sec_?1)($|_)").containsMatchIn(base) -> com.example.StyleSection.MAIN_A
+            else -> null
+        }
+    }
+
+    /**
+     * Deduz o canal 1-based ideal do Style Creator (`9..16`) para um candidato importado de stem/MIDI
+     * (mesmo quando o stem extraído do MP3 veio gravado no Canal 1).
+     */
+    fun inferTargetStyleChannel1Based(
+        candidate: ImportableTrackCandidate,
+        occupiedChannels: Set<Int>
+    ): Int {
+        // 0. Prioridade máxima: se o nome do arquivo ou label explicita `_CH09_`..`_CH16_` (ex: `Main_A_CH09_Rhythm2.mid`, `Main_A_CH16_Phrase2.mid`),
+        // respeita exatamente o canal indicado no nome do arquivo!
+        val combinedRaw = "${candidate.fileName} ${candidate.trackLabel}"
+        val explicitChMatch = Regex("""(?:^|[_\-\s])ch(?:annel)?0*(9|1[0-6])(?:[_\-\s.]|$)""", RegexOption.IGNORE_CASE)
+            .find(combinedRaw)
+        val explicitCh = explicitChMatch?.groupValues?.getOrNull(1)?.toIntOrNull()
+        if (explicitCh in 9..16) {
+            return explicitCh!!
+        }
+
+        // 1. Se o candidato já está em um dos canais oficiais do arranjador (9..16) e o canal está livre, usa direto!
+        if (candidate.sourceChannel1Based in 9..16 && !occupiedChannels.contains(candidate.sourceChannel1Based)) {
+            return candidate.sourceChannel1Based
+        }
+
+        val combinedText = combinedRaw.lowercase()
+            .replace("ç", "c").replace("ã", "a").replace("á", "a")
+        val notes = candidate.notes1920
+        val avgPitch = if (notes.isNotEmpty()) notes.sumOf { it.note }.toDouble() / notes.size.toDouble() else 60.0
+        val maxPitch = notes.maxOfOrNull { it.note } ?: 60
+
+        if (combinedText.contains("rhythm2") || combinedText.contains("rhythm_2") || combinedText.contains("subrhy")) {
+            if (!occupiedChannels.contains(9)) return 9
+        }
+        if (combinedText.contains("rhythm1") || combinedText.contains("rhythm_1")) {
+            if (!occupiedChannels.contains(10)) return 10
+        }
+        if (combinedText.contains("chord1") || combinedText.contains("chord_1")) {
+            if (!occupiedChannels.contains(12)) return 12
+        }
+        if (combinedText.contains("chord2") || combinedText.contains("chord_2")) {
+            if (!occupiedChannels.contains(13)) return 13
+        }
+        if (combinedText.contains("phrase1") || combinedText.contains("phrase_1")) {
+            if (!occupiedChannels.contains(15)) return 15
+        }
+        if (combinedText.contains("phrase2") || combinedText.contains("phrase_2")) {
+            if (!occupiedChannels.contains(16)) return 16
+        }
+
+        val isDrumStem = candidate.isDrum ||
+            candidate.sourceChannel1Based in 9..10 ||
+            combinedText.contains("drum") ||
+            combinedText.contains("bateria") ||
+            combinedText.contains("perc") ||
+            combinedText.contains("kit") ||
+            combinedText.contains("beat") ||
+            combinedText.contains("Zabumba", ignoreCase = true) ||
+            combinedText.contains("triangulo") ||
+            combinedText.contains("caixa") ||
+            combinedText.contains("bumbo")
+
+        if (isDrumStem) {
+            return if (!occupiedChannels.contains(10)) 10 else if (!occupiedChannels.contains(9)) 9 else 10
+        }
+
+        val isBassStem = candidate.sourceChannel1Based == 11 ||
+            combinedText.contains("bass") ||
+            combinedText.contains("baixo") ||
+            combinedText.contains("sub") ||
+            candidate.program in 32..39 ||
+            (avgPitch < 48.0 && maxPitch <= 62)
+
+        if (isBassStem && !occupiedChannels.contains(11)) {
+            return 11
+        }
+
+        val isPadStem = combinedText.contains("pad") ||
+            combinedText.contains("string") ||
+            combinedText.contains("corda") ||
+            combinedText.contains("choir") ||
+            combinedText.contains("org") ||
+            candidate.program in 40..55 ||
+            candidate.program in 88..95
+
+        if (isPadStem && !occupiedChannels.contains(14)) {
+            return 14
+        }
+
+        val isPhraseStem = combinedText.contains("phrase") ||
+            combinedText.contains("frase") ||
+            combinedText.contains("lead") ||
+            combinedText.contains("solo") ||
+            combinedText.contains("brass") ||
+            combinedText.contains("metal") ||
+            combinedText.contains("sax") ||
+            combinedText.contains("trump") ||
+            combinedText.contains("sanfona") ||
+            combinedText.contains("acordeon") ||
+            combinedText.contains("accordion") ||
+            candidate.program in 21..23 ||
+            candidate.program in 56..87
+
+        if (isPhraseStem) {
+            if (!occupiedChannels.contains(15)) return 15
+            if (!occupiedChannels.contains(16)) return 16
+        }
+
+        // Ordem de preferência para faixas de harmonia/acompanhamento (Violão, Guitarra, Piano, Teclado):
+        val fallbackOrder = intArrayOf(12, 13, 14, 15, 16, 11, 9, 10)
+        for (ch in fallbackOrder) {
+            if (!occupiedChannels.contains(ch)) return ch
+        }
+        return candidate.sourceChannel1Based.coerceIn(9, 16)
+    }
+
+    /**
+     * Importa 1 ou múltiplos arquivos `.mid` / `.trk` / `.sty` (ex: stems de Bateria, Baixo, Guitarra, Sanfona
+     * ou um arquivo MIDI completo da Variação 1 / Variação 2) diretamente para TODAS as pistas correspondentes
+     * de uma `targetSection` do Style Creator, ajustando automaticamente o número de compassos e BPM!
+     */
+    fun importFilesIntoTargetSection(
+        files: List<Pair<String, ByteArray>>,
+        targetSection: com.example.StyleSection,
+        clearBeforeImport: Boolean = true,
+        presetCandidates: List<ImportableTrackCandidate>? = null
+    ): SectionBatchImportSummary {
+        val allCandidates = presetCandidates ?: files.flatMap { (name, bytes) ->
+            inspectExternalFileTracks(bytes, name)
+        }
+        val targetTracks = com.example.MidiRhythmState.sectionTracks[targetSection]
+            ?: return SectionBatchImportSummary(targetSection, 0, 0, 2, 120, emptyList())
+
+        if (clearBeforeImport) {
+            targetTracks.forEach { trk ->
+                trk.notes = emptyList()
+                trk.ccEvents = emptyList()
+            }
+        }
+
+        val firstCand = allCandidates.firstOrNull()
+        val tsNum = firstCand?.timeSigNum ?: (com.example.MidiRhythmState.sectionTimeSigNumerator[targetSection] ?: 4)
+        val tsDen = firstCand?.timeSigDen ?: (com.example.MidiRhythmState.sectionTimeSigDenominator[targetSection] ?: 4)
+        com.example.MidiRhythmState.sectionTimeSigNumerator[targetSection] = tsNum
+        com.example.MidiRhythmState.sectionTimeSigDenominator[targetSection] = tsDen
+
+        val ticksPerBeat = (ENGINE_PPQ * 4) / tsDen.coerceAtLeast(1)
+        val ticksPerMeasure = (tsNum.coerceAtLeast(1) * ticksPerBeat).coerceAtLeast(ENGINE_PPQ)
+
+        // Usa (tick + durationTicks - 1) com tolerância de 8 ticks de borda para que uma nota cujo NoteOff cai
+        // exatamente na fronteira do 4º compasso (ex: tick 30720 = 4 * 7680) seja contada como 4 compassos, nunca 5!
+        val maxEndTickAcrossAll = allCandidates.flatMap { it.notes1920 }
+            .maxOfOrNull { (it.tick + it.durationTicks - 8).coerceAtLeast(it.tick + 1) } ?: (ticksPerMeasure * 2)
+        val inferredMeasures = kotlin.math.ceil(maxEndTickAcrossAll.toDouble() / ticksPerMeasure.toDouble())
+            .toInt()
+            .coerceIn(1, 16)
+
+        com.example.MidiRhythmState.sectionMeasures[targetSection] = inferredMeasures
+        val loopLengthTicks = inferredMeasures * ticksPerMeasure
+
+        val detectedBpm = allCandidates.map { it.detectedBpm }
+            .firstOrNull { it in 20.0..300.0 && it != 120.0 }
+            ?: allCandidates.firstOrNull()?.detectedBpm?.coerceIn(20.0, 300.0)
+            ?: com.example.MidiRhythmState.bpm.toDouble()
+
+        val occupiedChannels = HashSet<Int>()
+        val assignments = mutableListOf<String>()
+        var importedCount = 0
+        var totalNotes = 0
+
+        for (cand in allCandidates) {
+            if (cand.notes1920.isEmpty()) continue
+            val targetCh1Based = inferTargetStyleChannel1Based(cand, occupiedChannels)
+            val targetTrack = targetTracks.firstOrNull { it.channel == targetCh1Based } ?: continue
+
+            if (!occupiedChannels.contains(targetCh1Based) || targetTrack.notes.isEmpty()) {
+                importCandidateIntoTrack(
+                    candidate = cand,
+                    targetTrack = targetTrack,
+                    loopLengthTicks = loopLengthTicks
+                )
+                occupiedChannels.add(targetCh1Based)
+            } else {
+                // Se dois stems caírem no mesmo canal (ex: Bumbo.mid + Caixa.mid na Bateria CH 10), mescla as notas!
+                val maxEndTick = (loopLengthTicks - 2).coerceAtLeast(16)
+                val extraNotes = cand.notes1920.mapNotNull { n ->
+                    if (n.tick >= maxEndTick) null
+                    else {
+                        val dur = n.durationTicks.coerceIn(1, (maxEndTick - n.tick).coerceAtLeast(1))
+                        n.copy(durationTicks = dur, originalTick = n.tick)
+                    }
+                }
+                targetTrack.notes = (targetTrack.notes + extraNotes).sortedWith(compareBy<RecordedNote> { it.tick }.thenBy { it.note })
+                targetTrack.ccEvents = (targetTrack.ccEvents + cand.ccs1920.filter { it.tick in 0 until maxEndTick }).sortedBy { it.tick }
+            }
+
+            importedCount++
+            totalNotes += cand.notes1920.size
+            val srcName = cand.fileName.ifBlank { cand.trackLabel }
+            assignments.add("CH $targetCh1Based (${targetTrack.name}) ← $srcName (${cand.noteCount} notas)")
+        }
+
+        if (detectedBpm in 20.0..300.0) {
+            com.example.MidiRhythmState.bpm = detectedBpm.toFloat()
+        }
+
+        if (com.example.MidiRhythmState.currentSection == targetSection) {
+            targetTracks.forEach { com.example.MidiRhythmState.applyTrackVoice(it, force = true) }
+        }
+
+        return SectionBatchImportSummary(
+            targetSection = targetSection,
+            importedTrackCount = importedCount,
+            totalNotesImported = totalNotes,
+            detectedMeasures = inferredMeasures,
+            detectedBpm = kotlin.math.round(detectedBpm).toInt(),
+            channelAssignments = assignments
+        )
+    }
+
+    /**
+     * Importa de uma só vez múltiplos arquivos `.mid` / `.sty` / `.trk` correspondentes a várias seções
+     * do ritmo (ex: Variações 1..4 / Main A..D, Fills A..D, Intros A..C, Endings A..C),
+     * distribuindo automaticamente cada arquivo ou seção embutida para a seção correta do Style Creator!
+     */
+    fun importFilesAcrossAllSectionsAuto(
+        files: List<Pair<String, ByteArray>>,
+        clearTouchedSections: Boolean = true
+    ): MultiSectionBatchImportSummary {
+        val candidatesBySection = LinkedHashMap<com.example.StyleSection, MutableList<ImportableTrackCandidate>>()
+        val sequentialFallbackOrder = listOf(
+            com.example.StyleSection.MAIN_A,
+            com.example.StyleSection.MAIN_B,
+            com.example.StyleSection.MAIN_C,
+            com.example.StyleSection.MAIN_D,
+            com.example.StyleSection.FILL_A,
+            com.example.StyleSection.FILL_B,
+            com.example.StyleSection.FILL_C,
+            com.example.StyleSection.FILL_D,
+            com.example.StyleSection.BREAK,
+            com.example.StyleSection.INTRO_A,
+            com.example.StyleSection.INTRO_B,
+            com.example.StyleSection.INTRO_C,
+            com.example.StyleSection.ENDING_A,
+            com.example.StyleSection.ENDING_B,
+            com.example.StyleSection.ENDING_C
+        )
+        var sequentialFallbackIdx = 0
+
+        for ((fileName, rawBytes) in files) {
+            val fileCandidates = inspectExternalFileTracks(rawBytes, fileName)
+            if (fileCandidates.isEmpty()) continue
+
+            val distinctInternalSections = fileCandidates.map { it.sectionName }.distinct()
+            if (distinctInternalSections.size > 1) {
+                // O arquivo possui múltiplas seções internas (ex: marcadores Main A, Main B, Fill In AA, Intro A)
+                for (cand in fileCandidates) {
+                    val mappedSec = mapSectionNameToCreatorSection(cand.sectionName)
+                        ?: detectTargetSectionFromFileName(fileName)
+                        ?: com.example.StyleSection.MAIN_A
+                    candidatesBySection.getOrPut(mappedSec) { mutableListOf() }.add(cand)
+                }
+            } else {
+                // Detecta a seção pelo nome do arquivo (ex: var1.mid, var2_bass.mid, fill_a.mid, intro1.mid)
+                val singleSecName = distinctInternalSections.firstOrNull() ?: ""
+                val explicitMarkerSec = if (!singleSecName.equals("Main A", ignoreCase = true) &&
+                    !singleSecName.equals("OMB .TRK Pattern", ignoreCase = true)
+                ) {
+                    mapSectionNameToCreatorSection(singleSecName)
+                } else null
+
+                val targetSec = detectTargetSectionFromFileName(fileName)
+                    ?: explicitMarkerSec
+                    ?: sequentialFallbackOrder[sequentialFallbackIdx.coerceIn(0, sequentialFallbackOrder.lastIndex)].also {
+                        sequentialFallbackIdx = (sequentialFallbackIdx + 1) % sequentialFallbackOrder.size
+                    }
+                candidatesBySection.getOrPut(targetSec) { mutableListOf() }.addAll(fileCandidates)
+            }
+        }
+
+        val summaries = mutableListOf<SectionBatchImportSummary>()
+        for ((section, candList) in candidatesBySection) {
+            val sum = importFilesIntoTargetSection(
+                files = emptyList(),
+                targetSection = section,
+                clearBeforeImport = clearTouchedSections,
+                presetCandidates = candList
+            )
+            if (sum.importedTrackCount > 0) {
+                summaries.add(sum)
+            }
+        }
+
+        val firstPopulated = summaries.firstOrNull()?.targetSection
+        if (firstPopulated != null) {
+            com.example.MidiRhythmState.switchSection(firstPopulated)
+        }
+
+        val finalBpm = summaries.firstOrNull()?.detectedBpm ?: kotlin.math.round(com.example.MidiRhythmState.bpm).toInt()
+        return MultiSectionBatchImportSummary(
+            sectionsUpdated = summaries,
+            totalFilesProcessed = files.size,
+            totalTracksImported = summaries.sumOf { it.importedTrackCount },
+            totalNotesImported = summaries.sumOf { it.totalNotesImported },
+            detectedBpm = finalBpm
+        )
     }
 
     private fun roleNameForChannel(ch1Based: Int): String = when (ch1Based) {

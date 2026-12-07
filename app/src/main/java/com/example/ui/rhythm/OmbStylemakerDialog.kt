@@ -40,31 +40,107 @@ fun OmbStylemakerDialog(
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var importedCandidates by remember { mutableStateOf<List<OmbStylemakerToolkit.ImportableTrackCandidate>>(emptyList()) }
     var importedFileName by remember { mutableStateOf("") }
+    var targetSectionForBatch by remember { mutableStateOf(MidiRhythmState.currentSection) }
+    var batchAssignmentDetails by remember { mutableStateOf<List<String>>(emptyList()) }
+
+    fun readUriPair(uri: android.net.Uri): Pair<String, ByteArray>? {
+        var displayName = "estilo.mid"
+        context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (nameIdx >= 0 && cursor.moveToFirst()) {
+                displayName = cursor.getString(nameIdx) ?: displayName
+            }
+        }
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        return if (bytes != null && bytes.isNotEmpty()) (displayName to bytes) else null
+    }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
             try {
-                var displayName = "estilo.sty"
-                context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                    val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (nameIdx >= 0 && cursor.moveToFirst()) {
-                        displayName = cursor.getString(nameIdx) ?: displayName
+                val loadedPairs = uris.mapNotNull { readUriPair(it) }
+                if (loadedPairs.isNotEmpty()) {
+                    importedFileName = if (loadedPairs.size == 1) loadedPairs.first().first else "${loadedPairs.size} arquivos MIDI"
+                    importedCandidates = loadedPairs.flatMap { (name, bytes) ->
+                        OmbStylemakerToolkit.inspectExternalFileTracks(bytes, name)
                     }
-                }
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                if (bytes != null && bytes.isNotEmpty()) {
-                    importedFileName = displayName
-                    importedCandidates = OmbStylemakerToolkit.inspectExternalFileTracks(bytes, displayName)
+                    batchAssignmentDetails = emptyList()
                     statusMessage = if (importedCandidates.isNotEmpty()) {
-                        "Encontradas ${importedCandidates.size} faixas em \"$displayName\" (convertidas para 1920 PPQN)."
+                        "Encontradas ${importedCandidates.size} faixas em $importedFileName (convertidas para 1920 PPQN). Toque abaixo para importar na pista atual."
                     } else {
-                        "Nenhuma nota MIDI encontrada em \"$displayName\"."
+                        "Nenhuma nota MIDI encontrada em $importedFileName."
                     }
                 }
             } catch (e: Throwable) {
-                statusMessage = "Erro ao ler arquivo: ${e.message}"
+                statusMessage = "Erro ao ler arquivo(s): ${e.message}"
+            }
+        }
+    }
+
+    val sectionBatchPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            try {
+                val loadedPairs = uris.mapNotNull { readUriPair(it) }
+                if (loadedPairs.isNotEmpty()) {
+                    val summary = OmbStylemakerToolkit.importFilesIntoTargetSection(
+                        files = loadedPairs,
+                        targetSection = targetSectionForBatch,
+                        clearBeforeImport = true
+                    )
+                    MidiRhythmState.switchSection(targetSectionForBatch)
+                    importedFileName = if (loadedPairs.size == 1) loadedPairs.first().first else "${loadedPairs.size} arquivos (${targetSectionForBatch.displayName})"
+                    importedCandidates = loadedPairs.flatMap { (name, bytes) ->
+                        OmbStylemakerToolkit.inspectExternalFileTracks(bytes, name)
+                    }
+                    batchAssignmentDetails = summary.channelAssignments
+                    statusMessage = if (summary.importedTrackCount > 0) {
+                        "✅ ${targetSectionForBatch.displayName} montada com ${summary.importedTrackCount} pistas (${summary.totalNotesImported} notas, ${summary.detectedMeasures} compassos, ${summary.detectedBpm} BPM)!"
+                    } else {
+                        "Nenhuma pista com notas MIDI válida encontrada nos arquivos selecionados."
+                    }
+                    Toast.makeText(context, statusMessage, Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Throwable) {
+                statusMessage = "Erro ao importar seção: ${e.message}"
+            }
+        }
+    }
+
+    val allSectionsBatchPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            try {
+                val loadedPairs = uris.mapNotNull { readUriPair(it) }
+                if (loadedPairs.isNotEmpty()) {
+                    val multiSummary = OmbStylemakerToolkit.importFilesAcrossAllSectionsAuto(
+                        files = loadedPairs,
+                        clearTouchedSections = true
+                    )
+                    targetSectionForBatch = MidiRhythmState.currentSection
+                    importedFileName = "${loadedPairs.size} arquivos (Multi-Seções)"
+                    importedCandidates = loadedPairs.flatMap { (name, bytes) ->
+                        OmbStylemakerToolkit.inspectExternalFileTracks(bytes, name)
+                    }
+                    batchAssignmentDetails = multiSummary.sectionsUpdated.flatMap { secSum ->
+                        listOf("── ${secSum.targetSection.displayName} (${secSum.detectedMeasures} comp.) ──") + secSum.channelAssignments
+                    }
+                    val secNames = multiSummary.sectionsUpdated.joinToString(", ") {
+                        "${it.targetSection.displayName} (${it.importedTrackCount} pistas)"
+                    }
+                    statusMessage = if (multiSummary.sectionsUpdated.isNotEmpty()) {
+                        "🚀 ${multiSummary.sectionsUpdated.size} seções montadas ($secNames) • Total: ${multiSummary.totalNotesImported} notas @ ${multiSummary.detectedBpm} BPM!"
+                    } else {
+                        "Nenhuma nota MIDI encontrada nos ${loadedPairs.size} arquivos selecionados."
+                    }
+                    Toast.makeText(context, statusMessage, Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Throwable) {
+                statusMessage = "Erro na importação multi-seções: ${e.message}"
             }
         }
     }
@@ -284,30 +360,170 @@ fun OmbStylemakerDialog(
                         )
                     }
                 } else if (selectedTab == 1 && track != null) {
+                    val sectionFriendlyLabel = fun(sec: com.example.StyleSection): String = when (sec) {
+                        com.example.StyleSection.MAIN_A -> "Var 1 (Main A)"
+                        com.example.StyleSection.MAIN_B -> "Var 2 (Main B)"
+                        com.example.StyleSection.MAIN_C -> "Var 3 (Main C)"
+                        com.example.StyleSection.MAIN_D -> "Var 4 (Main D)"
+                        com.example.StyleSection.FILL_A -> "Fill 1 (AA)"
+                        com.example.StyleSection.FILL_B -> "Fill 2 (BB)"
+                        com.example.StyleSection.FILL_C -> "Fill 3 (CC)"
+                        com.example.StyleSection.FILL_D -> "Fill 4 (DD)"
+                        com.example.StyleSection.BREAK -> "Break (BA)"
+                        com.example.StyleSection.INTRO_A -> "Intro 1 (A)"
+                        com.example.StyleSection.INTRO_B -> "Intro 2 (B)"
+                        com.example.StyleSection.INTRO_C -> "Intro 3 (C)"
+                        com.example.StyleSection.ENDING_A -> "Ending 1 (A)"
+                        com.example.StyleSection.ENDING_B -> "Ending 2 (B)"
+                        com.example.StyleSection.ENDING_C -> "Ending 3 (C)"
+                    }
+
                     Text(
-                        "Importe qualquer faixa (Bateria, Baixo, Violão, Metais) de um arquivo .STY, .MID ou .TRK (OMB trackfile) com conversão automática para 1920 PPQN:",
-                        fontSize = 11.sp,
-                        color = Color(0xFFB0BEC5)
+                        "1. Montar Uma Variação / Seção Completa (selecione a variação e carregue 1 ou vários .MID de Bateria, Baixo, Guitarra, etc.):",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF80D8FF)
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        val orderedSections = listOf(
+                            com.example.StyleSection.MAIN_A,
+                            com.example.StyleSection.MAIN_B,
+                            com.example.StyleSection.MAIN_C,
+                            com.example.StyleSection.MAIN_D,
+                            com.example.StyleSection.FILL_A,
+                            com.example.StyleSection.FILL_B,
+                            com.example.StyleSection.FILL_C,
+                            com.example.StyleSection.FILL_D,
+                            com.example.StyleSection.BREAK,
+                            com.example.StyleSection.INTRO_A,
+                            com.example.StyleSection.INTRO_B,
+                            com.example.StyleSection.INTRO_C,
+                            com.example.StyleSection.ENDING_A,
+                            com.example.StyleSection.ENDING_B,
+                            com.example.StyleSection.ENDING_C
+                        )
+                        for (sec in orderedSections) {
+                            val isSel = targetSectionForBatch == sec
+                            val hasNotesInSec = MidiRhythmState.sectionTracks[sec]?.any { it.notes.isNotEmpty() } == true
+                            Surface(
+                                color = if (isSel) Color(0xFF00ACC1) else if (hasNotesInSec) Color(0xFF1B5E20) else Color(0xFF263238),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.clickable {
+                                    targetSectionForBatch = sec
+                                    MidiRhythmState.switchSection(sec)
+                                }
+                            ) {
+                                Text(
+                                    text = (if (hasNotesInSec) "✓ " else "") + sectionFriendlyLabel(sec),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSel) Color.Black else Color.White,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            sectionBatchPickerLauncher.launch(arrayOf("*/*"))
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00897B)),
+                        modifier = Modifier.fillMaxWidth().height(34.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            "📂 Selecionar Vários .MID para Montar ${sectionFriendlyLabel(targetSectionForBatch)} Completa",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            allSectionsBatchPickerLauncher.launch(arrayOf("*/*"))
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6A1B9A)),
+                        modifier = Modifier.fillMaxWidth().height(34.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            "🚀 Selecionar Múltiplos .MID (Todas as Variações / Fills / Break / Intros de Uma Vez)",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
                     Button(
                         onClick = {
                             filePickerLauncher.launch(arrayOf("*/*"))
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1565C0)),
-                        modifier = Modifier.fillMaxWidth().height(36.dp)
+                        modifier = Modifier.fillMaxWidth().height(32.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text("📂 Escolher Arquivo .STY / .MID / .TRK para Importar Faixa", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            "🔍 Inspecionar .STY / .MID / .TRK para Importar Faixa Individual em ${track.name}",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    // Tabela completa de confirmação visual dos 8 Canais (CH 9..CH 16) da seção selecionada
+                    val secTracksTable = MidiRhythmState.sectionTracks[targetSectionForBatch] ?: emptyList()
+                    val secMeasCount = MidiRhythmState.sectionMeasures[targetSectionForBatch]
+                        ?: MidiRhythmState.defaultMeasuresForSection(targetSectionForBatch)
+                    Surface(
+                        color = Color(0xFF111927),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "Mapa dos 8 Canais em ${sectionFriendlyLabel(targetSectionForBatch)} ($secMeasCount compassos • 1920 PPQN):",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFD54F)
+                            )
+                            secTracksTable.sortedBy { it.channel }.forEach { trkItem ->
+                                val noteCnt = trkItem.notes.size
+                                val voiceDesc = trkItem.soundFontVoice?.name
+                                    ?: "MSB ${trkItem.bankMsb}/LSB ${trkItem.bankLsb}/PC ${trkItem.program}"
+                                val rowColor = if (noteCnt > 0) Color(0xFF80CBC4) else Color(0xFF78909C)
+                                Text(
+                                    text = "CH ${trkItem.channel} (${trkItem.name}) • $noteCnt notas • $voiceDesc",
+                                    fontSize = 9.sp,
+                                    fontWeight = if (noteCnt > 0) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = rowColor
+                                )
+                            }
+                            if (batchAssignmentDetails.isNotEmpty()) {
+                                Divider(color = Color(0xFF263238), modifier = Modifier.padding(vertical = 2.dp))
+                                Text(
+                                    "Arquivos Importados no Último Lote (${batchAssignmentDetails.size}):",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF80D8FF)
+                                )
+                                batchAssignmentDetails.forEach { line ->
+                                    Text(line, fontSize = 9.sp, color = Color(0xFFCFD8DC))
+                                }
+                            }
+                        }
                     }
 
                     if (importedCandidates.isNotEmpty()) {
                         Text(
-                            "Faixas disponíveis em $importedFileName (toque para importar em ${track.name}):",
+                            "Faixas disponíveis em $importedFileName (toque para importar manualmente em ${track.name}):",
                             fontSize = 10.sp,
                             color = Color(0xFF80D8FF),
                             fontWeight = FontWeight.Bold
                         )
                         LazyColumn(
-                            modifier = Modifier.fillMaxWidth().height(230.dp),
+                            modifier = Modifier.fillMaxWidth().height(150.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             items(importedCandidates) { cand ->

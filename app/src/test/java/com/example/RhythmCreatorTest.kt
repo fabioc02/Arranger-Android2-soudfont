@@ -257,4 +257,69 @@ class RhythmCreatorTest {
         assertEquals(0, sfC7?.rootKey)
         assertEquals(com.example.domain.models.ChordType.Dominant7, sfC7?.type)
     }
+
+    @Test
+    fun testDrumQuantizeAndUnquantizeByPassInsteadOfPerNote() {
+        MidiState.isArrangerMode = false
+        MidiRhythmState.inputQuantizeEnabled = false
+        MidiRhythmState.currentSubdivision = RhythmSubdivision.SIXTEENTH // 480 ticks
+        MidiRhythmState.isRecording = true
+
+        val drumIdx = MidiRhythmState.tracks.indexOfFirst { it.isDrumTrack }.coerceAtLeast(0)
+        MidiRhythmState.selectTrack(drumIdx, sendMidiVoice = false)
+        val drumTrack = MidiRhythmState.tracks[drumIdx]
+        drumTrack.notes = emptyList()
+
+        // Pass 1: Record Kick (36) at tick 25 -> Quantize (Q) -> snaps to tick 0
+        MidiRhythmState.currentTick = 25
+        MidiRhythmState.processIncomingMidi(0x90, 36, 110, 100_000_000L)
+        MidiRhythmState.processIncomingMidi(0x80, 36, 0, 120_000_000L)
+        MidiRhythmState.quantizeTrack(drumIdx)
+        assertEquals(0, drumTrack.notes.first { it.note == 36 }.tick)
+        assertTrue(drumTrack.notes.first { it.note == 36 }.isQuantized)
+
+        // Pass 2: Record alternating Snare (38) and Hi-Hat (42) in the same pass, off-grid (ticks 495, 945, 1455)
+        MidiRhythmState.currentTick = 495
+        MidiRhythmState.processIncomingMidi(0x90, 42, 95, 200_000_000L)
+        MidiRhythmState.processIncomingMidi(0x80, 42, 0, 220_000_000L)
+
+        MidiRhythmState.currentTick = 945
+        MidiRhythmState.processIncomingMidi(0x90, 38, 115, 300_000_000L)
+        MidiRhythmState.processIncomingMidi(0x80, 38, 0, 320_000_000L)
+
+        MidiRhythmState.currentTick = 1455
+        MidiRhythmState.processIncomingMidi(0x90, 42, 92, 400_000_000L)
+        MidiRhythmState.processIncomingMidi(0x80, 42, 0, 420_000_000L)
+
+        // Press Q once -> quantizes all 3 notes of Pass 2 to 480, 960, 1440
+        MidiRhythmState.quantizeTrack(drumIdx)
+        assertTrue("All notes should now be quantized", drumTrack.notes.all { it.isQuantized })
+        assertEquals(listOf(0, 480, 960, 1440), drumTrack.notes.map { it.tick })
+
+        // Press U ONCE -> must unquantize ALL 3 notes of Pass 2 at once (back to 495, 945, 1455), while keeping Pass 1 Kick quantized at 0!
+        MidiRhythmState.unquantizeTrack(drumIdx)
+        val kickAfterU = drumTrack.notes.first { it.note == 36 }
+        assertTrue("Pass 1 Kick must remain quantized after 1 click of U", kickAfterU.isQuantized)
+        assertEquals(0, kickAfterU.tick)
+
+        val pass2TicksAfterSingleU = drumTrack.notes.filter { it.note != 36 }.map { it.tick }
+        assertEquals("All 3 alternating drum hits in Pass 2 must be unquantized in 1 single click of U", listOf(495, 945, 1455), pass2TicksAfterSingleU)
+
+        MidiRhythmState.isRecording = false
+        MidiRhythmState.clearActiveNotes()
+    }
+
+    @Test
+    fun testMultiMidiMixAndMatchSectionAndFullStyleDetection() {
+        val toolkit = com.example.domain.rhythm.OmbStylemakerToolkit
+        assertEquals(StyleSection.MAIN_A, toolkit.detectTargetSectionFromFileName("variacao1_completa.mid"))
+        assertEquals(StyleSection.MAIN_B, toolkit.detectTargetSectionFromFileName("var_2_baixo.mid"))
+        assertEquals(StyleSection.MAIN_C, toolkit.detectTargetSectionFromFileName("main_c_drums.mid"))
+        assertEquals(StyleSection.MAIN_D, toolkit.detectTargetSectionFromFileName("variacao_4.mid"))
+        assertEquals(StyleSection.FILL_A, toolkit.detectTargetSectionFromFileName("virada_1.mid"))
+        assertEquals(StyleSection.FILL_B, toolkit.detectTargetSectionFromFileName("fill_b.mid"))
+        assertEquals(StyleSection.INTRO_A, toolkit.detectTargetSectionFromFileName("intro_1.mid"))
+        assertEquals(StyleSection.ENDING_A, toolkit.detectTargetSectionFromFileName("final_1.mid"))
+    }
 }
+

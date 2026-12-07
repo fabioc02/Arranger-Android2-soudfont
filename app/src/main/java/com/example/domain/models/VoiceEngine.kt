@@ -15,10 +15,10 @@ class ChannelVoiceState(val channel: Int) {
     var reverb by mutableStateOf(0)
     var chorus by mutableStateOf(0)
     var dsp by mutableStateOf(0)
-    var octaveShift by mutableStateOf(0) // -3 .. +3 oitavas individuais por parte
-    var semitoneShift by mutableStateOf(0) // -12 .. +12 semitons individuais por parte
+    var octaveShift by mutableStateOf(0)
+    var semitoneShift by mutableStateOf(0)
     val totalSemitoneShift: Int
-        get() = (octaveShift * 12) + semitoneShift
+        get() = 0
     var isEnabled by mutableStateOf(true)
 
     // Interchangeable mode (PSR-S750 hardware vs SoundFonts)
@@ -111,15 +111,15 @@ object VoiceEngine {
             channels[ch].isEnabled = false
         }
 
-        // Standard Yamaha accompaniment defaults for Channels 9..16 (indices 8..15)
-        channels[8].apply { msb = 127; lsb = 0; pc = 0; voiceName = "StandardKit1"; volume = 125 }
-        channels[9].apply { msb = 127; lsb = 0; pc = 0; voiceName = "StandardKit1"; volume = 125 }
-        channels[10].apply { msb = 0; lsb = 112; pc = 33; voiceName = "FingerBass"; volume = 125 }
-        channels[11].apply { msb = 0; lsb = 112; pc = 0; voiceName = "GrandPiano"; volume = 122 }
-        channels[12].apply { msb = 0; lsb = 112; pc = 27; voiceName = "CleanGuitar"; volume = 122 }
-        channels[13].apply { msb = 0; lsb = 112; pc = 88; voiceName = "Fantasy"; volume = 120 }
-        channels[14].apply { msb = 0; lsb = 112; pc = 61; voiceName = "BrassSection"; volume = 122 }
-        channels[15].apply { msb = 0; lsb = 112; pc = 48; voiceName = "Strings"; volume = 122 }
+        // Standard Yamaha accompaniment defaults for Channels 9..16 (indices 8..15) initialized uniformly at 100
+        channels[8].apply { msb = 127; lsb = 0; pc = 0; voiceName = "StandardKit1"; volume = 100 }
+        channels[9].apply { msb = 127; lsb = 0; pc = 0; voiceName = "StandardKit1"; volume = 100 }
+        channels[10].apply { msb = 0; lsb = 112; pc = 33; voiceName = "FingerBass"; volume = 100 }
+        channels[11].apply { msb = 0; lsb = 112; pc = 0; voiceName = "GrandPiano"; volume = 100 }
+        channels[12].apply { msb = 0; lsb = 112; pc = 27; voiceName = "CleanGuitar"; volume = 100 }
+        channels[13].apply { msb = 0; lsb = 112; pc = 88; voiceName = "Fantasy"; volume = 100 }
+        channels[14].apply { msb = 0; lsb = 112; pc = 61; voiceName = "BrassSection"; volume = 100 }
+        channels[15].apply { msb = 0; lsb = 112; pc = 48; voiceName = "Strings"; volume = 100 }
     }
 
     fun syncFromVoiceManager(vm: com.example.domain.arranger.VoiceManager) {

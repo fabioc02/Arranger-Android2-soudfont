@@ -102,10 +102,13 @@ class StyReader {
                 val nextTick = if (i + 1 < markers.size) markers[i + 1].first else maxTick
                 val sectionEnum = StyleSection.fromMarker(current.second)
                 
+                val isLastMarker = (i + 1 == markers.size)
                 val tracksMap = mutableMapOf<Int, StyleTrack>()
                 for (t in 0 until header.tracks) {
                     val allEvents = trackEventsList[t] ?: emptyList()
-                    val sectionEvents = allEvents.filter { it.tick in current.first until nextTick }
+                    val sectionEvents = allEvents.filter {
+                        if (isLastMarker) (it.tick in current.first..nextTick) else (it.tick in current.first until nextTick)
+                    }
                     
                     // Ajusta o tick relativo para que todas as seções comecem do tick 0 e escala para 1920 PPQ
                     val relativeEvents = sectionEvents.map { ev ->

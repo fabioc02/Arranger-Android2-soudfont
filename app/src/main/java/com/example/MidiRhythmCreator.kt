@@ -200,6 +200,10 @@ class RhythmTrack(
     private var notesByTickSnapshot: Map<Int, List<RecordedNote>> = emptyMap()
     @Volatile
     private var ccByTickSnapshot: Map<Int, List<RecordedCC>> = emptyMap()
+    @Volatile
+    private var notesListSnapshot: List<RecordedNote> = emptyList()
+    @Volatile
+    private var ccListSnapshot: List<RecordedCC> = emptyList()
 
     @Volatile
     var unquantizedBackupNotes: List<RecordedNote>? = null
@@ -217,9 +221,7 @@ class RhythmTrack(
     var notes: List<RecordedNote>
         get() {
             notesVersion
-            synchronized(_notes) {
-                return _notes.toList()
-            }
+            return notesListSnapshot
         }
         set(value) {
             synchronized(_notes) {
@@ -240,9 +242,7 @@ class RhythmTrack(
     var ccEvents: List<RecordedCC>
         get() {
             ccVersion
-            synchronized(_ccEvents) {
-                return _ccEvents.toList()
-            }
+            return ccListSnapshot
         }
         set(value) {
             synchronized(_ccEvents) {
@@ -267,6 +267,7 @@ class RhythmTrack(
             list.add(n)
         }
         notesByTickSnapshot = nextMap
+        notesListSnapshot = ArrayList(_notes)
     }
 
     private fun rebuildCCIndex() {
@@ -280,6 +281,7 @@ class RhythmTrack(
             list.add(c)
         }
         ccByTickSnapshot = nextMap
+        ccListSnapshot = ArrayList(_ccEvents)
     }
 
     fun addNote(note: RecordedNote) {
@@ -370,8 +372,13 @@ class RhythmTrack(
             if (n.note < minN) minN = n.note
             if (n.note > maxN) maxN = n.note
         }
-        noteLowLimit = (minN - 5).coerceIn(0, 127)
-        noteHighLimit = (maxN + 7).coerceIn(noteLowLimit, 127)
+        if (channel == 11) {
+            noteLowLimit = (minN - 12).coerceIn(24, 32)
+            noteHighLimit = (maxN + 12).coerceIn(55, 76)
+        } else {
+            noteLowLimit = (minN - 5).coerceIn(0, 127)
+            noteHighLimit = (maxN + 7).coerceIn(noteLowLimit, 127)
+        }
     }
 
     fun recalculateSmartLimitsFromRecordedNotes() {
@@ -412,7 +419,7 @@ class RhythmTrack(
     }
 
     var channel by mutableStateOf(channel)
-    var volume by mutableStateOf(125)
+    var volume by mutableStateOf(100)
     var pan by mutableStateOf(64)
     var reverb by mutableStateOf(0)
     var chorus by mutableStateOf(0)
@@ -660,6 +667,8 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
             confirmButton = {
                 Button(onClick = {
                     val cleanName = rhythmNameInput.ifBlank { "Ritmo" }
+                    // Finaliza imediatamente a duração real de qualquer nota que ainda estivesse aberta antes de salvar!
+                    MidiRhythmState.clearActiveNotes()
                     // Sincroniza qualquer timbre SoundFont ou Yamaha escolhido no Mixer do Arranjador para todas as seções
                     // antes de aplicar e salvar, garantindo que o Baixo (Ch 11) e demais tracks nunca percam seu timbre ao salvar!
                     MidiRhythmState.sectionTracks.values.forEach { trkList ->
@@ -703,14 +712,14 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                             MidiRhythmState.PPQ,
                             MidiRhythmState.bpm.toDouble()
                         )
+                        var compiledSty: com.example.domain.models.StyFile? = null
                         try {
                             com.example.domain.songbook.OmbSongbookManager.saveImportedStyToBrowser(
                                 context = context,
                                 fileName = "$cleanName.sty",
                                 bytes = styleData
                             )
-                            val compiledSty = com.example.data.parser.StyReader().read(styleData, "$cleanName.sty")
-                            MidiRhythmState.currentStyle = compiledSty
+                            compiledSty = com.example.data.parser.StyReader().read(styleData, "$cleanName.sty")
                         } catch (_: Throwable) {
                         }
                         val saveResult = com.example.domain.midi.FileExporter.saveStyleFile(
@@ -720,6 +729,9 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                             openShareChooser = false
                         )
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            if (compiledSty != null) {
+                                MidiRhythmState.currentStyle = compiledSty
+                            }
                             lastSavedStyleResult = saveResult
                             showSaveSuccessDialog = true
                         }
@@ -754,6 +766,10 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                     val loaded = com.example.domain.rhythm.RhythmProjectManager.loadRhythm(context, header.id)
                                     if (loaded != null) {
                                         MidiRhythmState.bpm = loaded.bpm
+                                        MidiRhythmState.currentTick = 0
+                                        MidiRhythmState.uiTick = 0
+                                        MidiRhythmState.pendingSectionTickReset = true
+                                        MidiRhythmState.creatorCoreState.resetTick()
 
                                         loaded.sectionTracks.forEach { (secName, trackStates) ->
                                             val sec = com.example.StyleSection.values().find { it.name == secName }
@@ -780,37 +796,39 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                         MidiRhythmState.creatorCoreState.timeSigDenominator = MidiRhythmState.timeSigDenominator
 
                                         // Restore complete SoundFont / DrumKit / Live Voices snapshot if saved
-                                        loaded.userSetupSnapshot?.let { snapshot ->
-                                            com.example.domain.preset.UserPresetBankManager.applySnapshot(context, snapshot)
-                                        } ?: run {
+                                        val snapshotApplied = if (loaded.userSetupSnapshot != null) {
+                                            com.example.domain.preset.UserPresetBankManager.applySnapshot(context, loaded.userSetupSnapshot)
+                                            true
+                                        } else {
                                             com.example.domain.preset.UserPresetBankManager.loadStyleProfileIfExists(context, "${loaded.name}.sty")
                                         }
 
-                                        // Collect all SoundFont voices across ALL sections so switching sections has zero silence
-                                        val allRhythmVoices = MidiRhythmState.sectionTracks.values
-                                            .flatten()
-                                            .mapNotNull { it.soundFontVoice }
-                                            .distinctBy { "${it.filePath}:${it.bank}:${it.program}" }
+                                        if (!snapshotApplied) {
+                                            val allRhythmVoices = MidiRhythmState.sectionTracks.values
+                                                .flatten()
+                                                .mapNotNull { it.soundFontVoice }
+                                                .distinctBy { "${it.filePath}:${it.bank}:${it.program}" }
 
-                                        if (allRhythmVoices.isNotEmpty()) {
-                                            if (MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
-                                                MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH, context)
-                                            } else {
-                                                MidiState.ensureSoundFontAudioActive(context)
+                                            if (allRhythmVoices.isNotEmpty()) {
+                                                if (MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
+                                                    MidiState.setSoundOutput(com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH, context)
+                                                } else {
+                                                    MidiState.ensureSoundFontAudioActive(context)
+                                                }
                                             }
-                                        }
 
-                                        val liveVoices = listOf(
-                                            com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_RIGHT1].soundFontVoice,
-                                            com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_RIGHT2].soundFontVoice,
-                                            com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_LEFT].soundFontVoice
-                                        ).filterNotNull()
-                                        MidiState.soundFontRepository.preloadActiveRhythmAndParts(allRhythmVoices, liveVoices)
+                                            val liveVoices = listOf(
+                                                com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_RIGHT1].soundFontVoice,
+                                                com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_RIGHT2].soundFontVoice,
+                                                com.example.domain.models.VoiceEngine.channels[com.example.domain.models.VoiceEngine.CH_LEFT].soundFontVoice
+                                            ).filterNotNull()
+                                            MidiState.soundFontRepository.preloadActiveRhythmAndParts(allRhythmVoices, liveVoices)
 
-                                        MidiRhythmState.tracks.forEach { track ->
-                                            MidiRhythmState.applyTrackVoice(track, force = true)
+                                            MidiRhythmState.tracks.forEach { track ->
+                                                MidiRhythmState.applyTrackVoice(track, force = true)
+                                            }
+                                            com.example.domain.models.VoiceEngine.sendAllToDevice()
                                         }
-                                        com.example.domain.models.VoiceEngine.sendAllToDevice()
 
                                         // Compila e sincroniza imediatamente o StyFile com o StyleCreator
                                         kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -821,7 +839,9 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                                     MidiRhythmState.bpm.toDouble()
                                                 )
                                                 val compiledSty = com.example.data.parser.StyReader().read(compiledBytes, "${loaded.name}.sty")
-                                                MidiRhythmState.currentStyle = compiledSty
+                                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                                    MidiRhythmState.currentStyle = compiledSty
+                                                }
                                             } catch (_: Throwable) {
                                             }
                                         }

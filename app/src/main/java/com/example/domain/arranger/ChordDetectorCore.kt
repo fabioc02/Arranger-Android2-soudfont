@@ -105,12 +105,8 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
                 pressedKeys.add(note)
                 chordLockedUntilAllReleased = false
                 isLegatoBassRunActive = false
-                if (state.leftHoldEnabled.get()) {
-                    heldKeys.add(note)
-                } else {
-                    heldKeys.clear()
-                    heldKeys.addAll(pressedKeys)
-                }
+                heldKeys.clear()
+                heldKeys.addAll(pressedKeys)
                 if (wasEmpty) {
                     onLeftHandFirstKeyDown?.invoke(velocity.coerceIn(1, 127), isIsolatedLeft)
                 }
@@ -127,12 +123,7 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
         if (isLeftHand) {
             val wasRemoved = pressedKeys.remove(note)
             if (wasRemoved) {
-                if (!state.leftHoldEnabled.get()) {
-                    heldKeys.remove(note)
-                }
-                // REGRA CRÍTICA OMB 10 / 11:
-                // Eventos NoteOff na zona da mão esquerda NUNCA devem re-disparar detecção de acorde
-                // nem acionar Retrigger (RTR) quando os dedos estão sendo levantados das teclas!
+                heldKeys.remove(note)
                 if (pressedKeys.isEmpty()) {
                     chordLockedUntilAllReleased = false
                     isLegatoBassRunActive = false
@@ -140,20 +131,20 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
                     scheduledFuture?.cancel(false)
                     lastConfirmedChordNotes.clear()
                     lastConfirmedPitchClasses.clear()
-                    if (!state.leftHoldEnabled.get()) {
-                        heldKeys.clear()
-                    }
+                    heldKeys.clear()
                     onAllLeftKeysReleased?.invoke()
                 } else {
-                    // Ao levantar qualquer dedo de um acorde já ativo, trava a harmonia atual até que
-                    // todas as teclas sejam soltas OU um novo acorde completo seja pressionado,
-                    // permitindo dedilhado legato no baixo (Bass Run) com os dedos livres!
-                    chordLockedUntilAllReleased = true
-                    if (lastConfirmedChordNotes.containsAll(pressedKeys) ||
-                        pressedKeys.all { lastConfirmedPitchClasses.contains((it % 12 + 12) % 12) }
-                    ) {
+                    // Se o músico está trocando de acorde legato (soltou uma tecla antiga enquanto novas teclas
+                    // que não pertenciam ao acorde anterior já estão pressionadas, ou restam >= 3 teclas de um novo acorde),
+                    // NUNCA cancele a avaliação do novo acorde!
+                    val isSubsetOfLastConfirmed = lastConfirmedChordNotes.containsAll(pressedKeys)
+                    if (isSubsetOfLastConfirmed && pressedKeys.size < 3) {
+                        chordLockedUntilAllReleased = true
                         pendingChordEvaluation = false
                         scheduledFuture?.cancel(false)
+                    } else if (!isSubsetOfLastConfirmed) {
+                        chordLockedUntilAllReleased = false
+                        scheduleDebouncedEvaluation()
                     }
                 }
             }
@@ -162,12 +153,10 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
 
     fun clearLeftHold() {
         chordLockedUntilAllReleased = false
-        if (!state.leftHoldEnabled.get()) {
-            heldKeys.clear()
-            heldKeys.addAll(pressedKeys)
-            if (pressedKeys.isNotEmpty()) {
-                evaluateChordNow()
-            }
+        heldKeys.clear()
+        heldKeys.addAll(pressedKeys)
+        if (pressedKeys.isNotEmpty()) {
+            evaluateChordNow()
         }
     }
 
@@ -206,7 +195,7 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
 
     @Synchronized
     fun evaluateChordNow(): Boolean {
-        val keys = if (pressedKeys.isNotEmpty()) pressedKeys.toList() else heldKeys.toList()
+        val keys = pressedKeys.toList()
         if (keys.isEmpty()) return false
         lastConfirmedChordNotes.clear()
         lastConfirmedChordNotes.addAll(keys)
@@ -235,13 +224,14 @@ class ChordDetectorCore(private val state: ArrangerCoreState) {
         }
 
         val mode = com.example.MidiState.chordFingeringMode
-        val chord = analyzer.detectChord(keys, mode) ?: return false
+        val rawChord = analyzer.detectChord(keys, mode) ?: return false
 
-        val effectiveBass = if (mode == ChordFingeringMode.FINGERED_ON_BASS || mode == ChordFingeringMode.FULL_KEYBOARD) {
-            chord.bassKey
-        } else {
-            chord.rootKey
-        }
+        val useSlashBass = mode == ChordFingeringMode.FINGERED_ON_BASS ||
+            (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KORG_PA && com.example.MidiState.korgBassToLowest) ||
+            (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KETRON_SD && com.example.MidiState.ketronBassToLowest) ||
+            (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.ROLAND_G8 && com.example.MidiState.rolandBassInversionEnabled)
+        val effectiveBass = if (useSlashBass) rawChord.bassKey else rawChord.rootKey
+        val chord = rawChord.copy(bassKey = effectiveBass)
 
         val previousChord = state.currentChord.get()
         val previousBass = state.currentBassNote

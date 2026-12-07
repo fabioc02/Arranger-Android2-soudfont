@@ -185,6 +185,8 @@ val defaultVoicePresets = listOf(
 
 object MidiState {
     var isArrangerMode by mutableStateOf(false)
+    @Volatile var isMainArrangerPlaying: Boolean = false
+    var stopMainArrangerEngine: (() -> Unit)? = null
     var currentTab = "arranger"
     var arrangerViewSubMode by mutableStateOf("arranger") // "arranger" = Style Browser | "songbook" = Lyrics & Chords Lead Sheet
     var splitPoint by mutableStateOf(54)
@@ -198,20 +200,20 @@ object MidiState {
     // Korg Pa Exclusive Rules & Parameters (Todos ativáveis/desativáveis na UI mantendo 100% da documentação Korg Pa)
     var korgWrapAroundEnabled by mutableStateOf(true) // Ativa/Desativa o Wrap-Around Point da Korg (0..11)
     var korgWrapAroundKey by mutableStateOf(7) // 0..11 (default 7 = G, Korg standard bass wrap-around point)
-    var korgBassToLowest by mutableStateOf(true) // Surgical Slash-Chord Bass Inversion (0x0400067f)
+    var korgBassToLowest by mutableStateOf(false) // Desativado por padrão para que inversões na mesma região mudem sempre a tônica do baixo
     var korgNttTablesEnabled by mutableStateOf(true) // Ativa/Desativa consulta às tabelas cromáticas kAllNttAndKorgTables
     var korgNttMode by mutableStateOf(KorgNttMode.AUTO_PARALLEL)
-    var korgCloseVoicingEnabled by mutableStateOf(false) // Voice Leading proximity in Acc 1..5 (opção de ligar/desligar)
+    var korgCloseVoicingEnabled by mutableStateOf(true) // Ativado por padrão: Voice Leading próximo em Acc 1..5
     var korgOctaveBassEnabled by mutableStateOf(false) // Sub-octave bass reinforcement
     var korgFullCv6Enabled by mutableStateOf(true) // CV1..CV6 harmonic variation engine
     var korgMidMeasureRetriggerEnabled by mutableStateOf(true) // Korg SetChord instant chord retrigger
 
     // Ketron SD Exclusive Rules & Parameters (Isolados do motor Korg Pa)
     var ketronRiffModeEnabled by mutableStateOf(true) // true = Riff/Parallel (NTT 2), false = Chord (NTT 1)
-    var ketronBassToLowest by mutableStateOf(true) // Ketron Slash-Chord Bass Inversion
+    var ketronBassToLowest by mutableStateOf(false) // Ketron Slash-Chord Bass Inversion (opcional na UI)
 
     // Roland G8 Exclusive Rules & Parameters (Isolados dos motores Korg Pa e Ketron SD)
-    var rolandBassInversionEnabled by mutableStateOf(true) // Roland Bass Inversion (BassToLowest)
+    var rolandBassInversionEnabled by mutableStateOf(false) // Roland Bass Inversion (BassToLowest opcional na UI)
     var rolandCloseVoicingEnabled by mutableStateOf(true) // Roland Adaptive Close Voicing
 
     /**
@@ -258,14 +260,14 @@ object MidiState {
     var blockTempoLocked by mutableStateOf(false)
 
     // One Man Band 11.0 5-Axis Humanizer (SmfEditHumanize 0..10) & Left-Hand Bass Walk / Mid-Measure Retrigger
-    var humanizer5AxisEnabled by mutableStateOf(true)
+    var humanizer5AxisEnabled by mutableStateOf(false)
     var leftHandBassWalkRetriggerEnabled by mutableStateOf(true)
-    var humanizeBassVariety by mutableStateOf(3)
+    var humanizeBassVariety by mutableStateOf(0)
     var humanizeBassPatchSwitchEnabled by mutableStateOf(false)
     var humanizePitchVariety by mutableStateOf(0)
-    var humanizeVelocityVariety by mutableStateOf(3)
-    var humanizeNoteStartVariety by mutableStateOf(2)
-    var humanizeNoteLengthVariety by mutableStateOf(2)
+    var humanizeVelocityVariety by mutableStateOf(2)
+    var humanizeNoteStartVariety by mutableStateOf(0)
+    var humanizeNoteLengthVariety by mutableStateOf(0)
 
     // One Man Band 11.0 MultiVoice Routing (0 = Right, 1 = Left, 2 = Bass/Split, 3 = Off)
     var voice1Assignment by mutableStateOf(0)
@@ -739,6 +741,16 @@ class MainActivity : ComponentActivity() {
                     MidiState.currentTab = currentTab
                     if (currentTab != "creator" && !MidiRhythmState.isRecording) {
                         com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel = null
+                    }
+                    if (currentTab == "arranger" && MidiRhythmState.isPlaying) {
+                        // Mantém o ritmo do Criador tocando ao ir para a tela principal (Arranjador)
+                        // para que o usuário possa testar os parâmetros dos motores de arranjo (Korg/Yamaha/Ketron/Roland)
+                        // em tempo real antes de salvar o .sty. Apenas desativa a gravação armada se estiver gravando.
+                        if (MidiRhythmState.isRecording) {
+                            MidiRhythmState.isRecording = false
+                        }
+                    } else if (currentTab == "creator" && MidiState.isMainArrangerPlaying) {
+                        MidiState.stopMainArrangerEngine?.invoke()
                     }
                 }
 

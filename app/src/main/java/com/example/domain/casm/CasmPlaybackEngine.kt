@@ -22,9 +22,82 @@ class CasmPlaybackEngine(
     @Volatile
     private var loopCycleSeed: Int = 0
 
+    // Pre-indexed section lookup by normalized name
+    @Volatile
+    private var sectionLookupMap: Map<String, CasmSection> = emptyMap()
+
+    // Pre-indexed O(1) cache for non-weighted rules:
+    // sectionName -> Flat array [srcChannel (0..15) * 12 * 36 + (rootKey % 12) * 36 + (chordId and 35)]
+    @Volatile
+    private var staticRuleLookupCache: Map<String, Array<CasmChannel?>> = emptyMap()
+
+    // Flag per section indicating whether any rule in that section uses randomWeight > 0
+    @Volatile
+    private var sectionHasRandomWeights: Map<String, Boolean> = emptyMap()
+
+    // Pre-computed default rules [channel 0..15][0 = Main/Fill, 1 = Intro/Ending]
+    private val defaultRuleCache: Array<Array<CasmChannel>> = Array(16) { ch ->
+        arrayOf(
+            createDefaultRuleInternal(ch, isIntroOrEnding = false),
+            createDefaultRuleInternal(ch, isIntroOrEnding = true)
+        )
+    }
+
     fun updateStyle(sections: List<CasmSection>) {
         currentCasmSections = sections
         loopCycleSeed = 0
+        rebuildLookupCaches(sections)
+    }
+
+    private fun rebuildLookupCaches(sections: List<CasmSection>) {
+        if (sections.isEmpty()) {
+            sectionLookupMap = emptyMap()
+            staticRuleLookupCache = emptyMap()
+            sectionHasRandomWeights = emptyMap()
+            return
+        }
+        val secMap = HashMap<String, CasmSection>(sections.size * 3)
+        val cacheMap = HashMap<String, Array<CasmChannel?>>(sections.size * 3)
+        val weightMap = HashMap<String, Boolean>(sections.size * 3)
+
+        for (sec in sections) {
+            val clean = sec.name.trim()
+            val lower = clean.lowercase()
+            val compact = lower.replace(" ", "")
+            val hasWeights = sec.channels.any { it.randomWeight > 0 }
+
+            val table = arrayOfNulls<CasmChannel>(16 * 12 * 36)
+            for (ch in 0..15) {
+                for (root in 0..11) {
+                    for (chordId in 0..35) {
+                        table[(ch * 12 + root) * 36 + chordId] =
+                            computeActiveRuleUncached(sec, ch, root, chordId)
+                    }
+                }
+            }
+
+            for (key in listOf(sec.name, clean, lower, compact)) {
+                secMap[key] = sec
+                cacheMap[key] = table
+                weightMap[key] = hasWeights
+            }
+            if (clean.equals("Fill In BA", ignoreCase = true)) {
+                for (alias in listOf("Break", "break")) {
+                    secMap[alias] = sec
+                    cacheMap[alias] = table
+                    weightMap[alias] = hasWeights
+                }
+            } else if (clean.equals("Break", ignoreCase = true)) {
+                for (alias in listOf("Fill In BA", "fill in ba", "fillinba")) {
+                    secMap[alias] = sec
+                    cacheMap[alias] = table
+                    weightMap[alias] = hasWeights
+                }
+            }
+        }
+        sectionLookupMap = secMap
+        staticRuleLookupCache = cacheMap
+        sectionHasRandomWeights = weightMap
     }
 
     fun onNewVariationLoopCycle() {
@@ -77,6 +150,9 @@ class CasmPlaybackEngine(
     }
 
     fun findCasmSection(sectionName: String): CasmSection? {
+        val fast = sectionLookupMap[sectionName]
+            ?: sectionLookupMap[sectionName.trim().lowercase()]
+        if (fast != null) return fast
         val cleanSection = sectionName.trim()
         return currentCasmSections.find { it.name.trim().equals(cleanSection, ignoreCase = true) }
             ?: currentCasmSections.find { it.name.replace(" ", "").equals(cleanSection.replace(" ", ""), ignoreCase = true) }
@@ -85,59 +161,88 @@ class CasmPlaybackEngine(
             ?: currentCasmSections.firstOrNull()
     }
 
+    private fun computeActiveRuleUncached(
+        casmSection: CasmSection,
+        srcChannel: Int,
+        playedRoot: Int,
+        playedChordId: Int
+    ): CasmChannel? {
+        val rulesForSrc = casmSection.findRulesForSourceChannel(srcChannel)
+        if (rulesForSrc.isNotEmpty()) {
+            val matched = rulesForSrc.firstOrNull { rule ->
+                rule.isActiveForChord(playedRoot, playedChordId)
+            } ?: return null
+            return selectWinningRuleForDestChannel(
+                section = casmSection,
+                candidate = matched,
+                playedRoot = playedRoot,
+                playedChordId = playedChordId
+            )
+        }
+        val rulesForDest = casmSection.channels.filter { it.destChannel == srcChannel && it.sourceChannel == srcChannel }
+        if (rulesForDest.isNotEmpty()) {
+            val matched = rulesForDest.firstOrNull { rule ->
+                rule.isActiveForChord(playedRoot, playedChordId)
+            } ?: return null
+            return selectWinningRuleForDestChannel(
+                section = casmSection,
+                candidate = matched,
+                playedRoot = playedRoot,
+                playedChordId = playedChordId
+            )
+        }
+        if (casmSection.channels.isNotEmpty()) {
+            val anyRuleInOtherSection = currentCasmSections.flatMap { it.findRulesForSourceChannel(srcChannel) }
+            if (anyRuleInOtherSection.isNotEmpty()) {
+                return anyRuleInOtherSection.firstOrNull { rule ->
+                    rule.isActiveForChord(playedRoot, playedChordId)
+                }
+            }
+        }
+        return createDefaultRule(srcChannel, casmSection.name)
+    }
+
     /**
      * Resolve a regra Ctab/Ctb2 ativa para um canal de origem (0..15) na seção atual e para o acorde tocado.
-     * - Suporte a Trilhas Alternativas (Alternative Tracks): Um mesmo estilo pode ter 2 ou mais trilhas de
-     *   origem (`srcTrack`) apontando para o mesmo `destChannel` (ex: duas trilhas enviando para o Canal 13),
-     *   mas com máscaras `noteMuteMask` (12 bits C..B) e `chordMuteMask` (34 bits 0..33) complementares
-     *   ou pesos de sorteio (`randomWeight` 0x1002EB10).
-     * - Garante que apenas uma trilha alternativa vença por `destChannel` em cada ciclo de loop!
+     * Otimizado com tabela O(1) zero-allocation para que o thread de áudio/tick de 1920 PPQ
+     * nunca aloque listas nem execute filtros por evento.
      */
     fun resolveActiveRule(
         srcChannel: Int,
         sectionName: String,
         currentChord: Chord
     ): CasmChannel? {
-        val casmSection = findCasmSection(sectionName)
-        if (casmSection != null) {
-            val rulesForSrc = casmSection.findRulesForSourceChannel(srcChannel)
-            if (rulesForSrc.isNotEmpty()) {
-                val matched = rulesForSrc.firstOrNull { rule ->
-                    rule.isActiveForChord(currentChord.rootKey, currentChord.type.yamahaId)
-                } ?: return null
-                return selectWinningRuleForDestChannel(
-                    section = casmSection,
-                    candidate = matched,
-                    playedRoot = currentChord.rootKey,
-                    playedChordId = currentChord.type.yamahaId
-                )
+        val ch = srcChannel.coerceIn(0, 15)
+        val root = ((currentChord.rootKey % 12) + 12) % 12
+        val chordId = currentChord.type.yamahaId.coerceIn(0, 35)
+
+        val hasWeights = sectionHasRandomWeights[sectionName]
+            ?: sectionHasRandomWeights[sectionName.trim().lowercase()]
+            ?: false
+        if (!hasWeights) {
+            val table = staticRuleLookupCache[sectionName]
+                ?: staticRuleLookupCache[sectionName.trim().lowercase()]
+                ?: staticRuleLookupCache[currentCasmSections.firstOrNull()?.name ?: ""]
+            if (table != null) {
+                return table[(ch * 12 + root) * 36 + chordId]
             }
-            // Se nenhuma outra trilha usa srcChannel, verifica se há uma regra direta sem colisão de Alternative Track
-            val rulesForDest = casmSection.channels.filter { it.destChannel == srcChannel && it.sourceChannel == srcChannel }
-            if (rulesForDest.isNotEmpty()) {
-                val matched = rulesForDest.firstOrNull { rule ->
-                    rule.isActiveForChord(currentChord.rootKey, currentChord.type.yamahaId)
-                } ?: return null
-                return selectWinningRuleForDestChannel(
-                    section = casmSection,
-                    candidate = matched,
-                    playedRoot = currentChord.rootKey,
-                    playedChordId = currentChord.type.yamahaId
-                )
-            }
-            // Se já existem outras trilhas no CASM apontando para srcChannel como destChannel (Alternative Tracks),
-            // e este srcChannel não possui entrada no CSEG, ele não pertence a esta seção!
-            if (casmSection.channels.isNotEmpty()) {
-                val anyRuleInOtherSection = currentCasmSections.flatMap { it.findRulesForSourceChannel(srcChannel) }
-                if (anyRuleInOtherSection.isNotEmpty()) {
-                    return anyRuleInOtherSection.firstOrNull { rule ->
-                        rule.isActiveForChord(currentChord.rootKey, currentChord.type.yamahaId)
-                    }
-                }
+            if (currentCasmSections.isEmpty()) {
+                return createDefaultRule(ch, sectionName)
             }
         }
 
-        return createDefaultRule(srcChannel, sectionName)
+        val casmSection = findCasmSection(sectionName)
+        if (casmSection != null) {
+            return computeActiveRuleUncached(casmSection, ch, root, chordId)
+        }
+        return createDefaultRule(ch, sectionName)
+    }
+
+    fun createDefaultRule(channel: Int, sectionName: String = "Main A"): CasmChannel {
+        val ch = channel.coerceIn(0, 15)
+        val isIntroOrEnding = sectionName.startsWith("Intro", ignoreCase = true) ||
+            sectionName.startsWith("Ending", ignoreCase = true)
+        return defaultRuleCache[ch][if (isIntroOrEnding) 1 else 0]
     }
 
     /**
@@ -147,10 +252,7 @@ class CasmPlaybackEngine(
      * - Como fallback quando um canal não possui bloco Ctab explícito, usa os limites padrão
      *   compatíveis com highKey = 7 (G) / 6 (F#) para evitar salto de oitava ao tocar G#, A, Bb e B.
      */
-    fun createDefaultRule(channel: Int, sectionName: String = "Main A"): CasmChannel {
-        val ch = channel.coerceIn(0, 15)
-        val isIntroOrEnding = sectionName.startsWith("Intro", ignoreCase = true) ||
-            sectionName.startsWith("Ending", ignoreCase = true)
+    private fun createDefaultRuleInternal(ch: Int, isIntroOrEnding: Boolean): CasmChannel {
         return when (ch) {
             8, 9 -> CasmChannel(
                 sourceChannel = ch,
@@ -268,15 +370,21 @@ class CasmPlaybackEngine(
         val sourceChord = Chord(rootKey = sourceRootKey, type = sourceChordType, bassKey = sourceRootKey)
 
         // Slash Chords / Fingered On-Bass (ex: C/E, G/B, Am/G, D/F#):
-        // Quando BassOn == true (ou canal 11 Bass), usa currentChord.bassKey ou currentBassNote como fundamental do contrabaixo!
+        // Usa a nota mais grave apenas quando Fingered On-Bass ou BassToLowest estiver explicitamente ativo;
+        // caso contrário usa sempre currentChord.rootKey para que o contrabaixo mude de acorde mesmo em inversões na mesma região!
+        val useSlashBass = com.example.MidiState.chordFingeringMode == com.example.domain.models.ChordFingeringMode.FINGERED_ON_BASS ||
+            (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KORG_PA && com.example.MidiState.korgBassToLowest) ||
+            (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KETRON_SD && com.example.MidiState.ketronBassToLowest) ||
+            (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.ROLAND_G8 && com.example.MidiState.rolandBassInversionEnabled)
         val slashBassKey = when {
+            !useSlashBass -> currentChord.rootKey
             currentBassNote in 0..127 -> (currentBassNote % 12 + 12) % 12
             else -> currentChord.bassKey
         }
         val effectiveDestChord = if (effectiveRule.isBassOn || effectiveRule.destChannel == 10) {
             currentChord.copy(bassKey = slashBassKey)
         } else {
-            currentChord
+            currentChord.copy(bassKey = currentChord.rootKey)
         }
 
         val yamahaRule = YamahaRuleFactory.getRule(effectiveRule.ntr, effectiveRule.ntt, effectiveRule.isBassOn, effectiveRule.destChannel)

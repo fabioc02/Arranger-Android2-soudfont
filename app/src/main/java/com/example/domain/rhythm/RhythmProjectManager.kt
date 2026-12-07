@@ -335,11 +335,11 @@ object RhythmProjectManager {
                     val roundRobinEnabled = trackObj.optBoolean("roundRobinEnabled", isDrumTrack)
                     val sourceRoot = if (trackObj.has("sourceRootKey")) {
                         val rk = trackObj.optInt("sourceRootKey", 0)
-                        val rtStr = trackObj.optString("sourceRootType", "Major")
+                        val rtStr = trackObj.optString("sourceRootType", "Major7")
                         val rt = try {
                             com.example.domain.models.ChordType.valueOf(rtStr)
                         } catch (_: Throwable) {
-                            com.example.domain.models.ChordType.Major
+                            com.example.domain.models.ChordType.Major7
                         }
                         com.example.domain.models.Chord(rk, rt)
                     } else null
