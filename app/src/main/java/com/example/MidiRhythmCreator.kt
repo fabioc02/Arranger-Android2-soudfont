@@ -929,7 +929,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
         }
     }
 
-    // Keep playback engine running even when switching to Synth SF2 tab!
+    // Keep playback engine running even when switching to Leitor Nord tab!
     LaunchedEffect(MidiRhythmState.bpm) {
         MidiRhythmState.creatorCoreState.bpm = MidiRhythmState.bpm
     }
@@ -980,11 +980,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                         ) {
                             Button(
                                 onClick = {
-                                    // Send Local Control OFF to all channels to prevent internal engine playback
-                                    for (ch in 0..15) {
-                                        MidiState.sendControlChange(ch, 122, 0)
-                                    }
-                                    MidiRhythmState.isLocalControlOff = true
+                                    MidiState.setLocalControlOff(true)
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = if (MidiRhythmState.isLocalControlOff) Color(0xFF1976D2) else Color.DarkGray),
                                 modifier = Modifier.height(32.dp), contentPadding = PaddingValues(horizontal = 8.dp)
@@ -992,11 +988,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
 
                             Button(
                                 onClick = {
-                                    // Send Local Control ON to all channels
-                                    for (ch in 0..15) {
-                                        MidiState.sendControlChange(ch, 122, 127)
-                                    }
-                                    MidiRhythmState.isLocalControlOff = false
+                                    MidiState.setLocalControlOff(false)
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = if (!MidiRhythmState.isLocalControlOff) Color(0xFF2E7D32) else Color.DarkGray),
                                 modifier = Modifier.height(32.dp), contentPadding = PaddingValues(horizontal = 8.dp)
@@ -1078,7 +1070,13 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                         }
                                     } else {
                                         MidiRhythmState.isRecording = false
+                                        com.example.domain.midi.GlobalMidiRouter.releaseCreatorMonitoredNotes()
                                         MidiRhythmState.clearActiveNotes()
+                                        if (currentTrack != null) {
+                                            val recCh = (currentTrack.channel - 1).coerceIn(0, 15)
+                                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 64, 0)
+                                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 66, 0)
+                                        }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = if (MidiRhythmState.isRecording) Color.Red else Color.DarkGray),
@@ -1321,7 +1319,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                 Text("DRUM SETUP", color = Color.White, fontSize = 12.sp)
                             }
                             Button(onClick = { 
-                                MidiState.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43, 0x10, 0x4C, 0x00, 0x00, 0x7E, 0x00, 0xF7.toByte()))
+                                com.example.domain.midi_core.MidiDispatcher.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43, 0x10, 0x4C, 0x00, 0x00, 0x7E, 0x00, 0xF7.toByte()))
                             }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF5722)), modifier = Modifier.height(32.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
                                 Text("INIT XG", color = Color.White, fontSize = 12.sp)
                             }
@@ -1780,16 +1778,16 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                                                             TextButton(
                                                                                 onClick = {
                                                                                     val ch = (track.channel - 1).coerceIn(0, 15)
-                                                                                    MidiState.sendProgramChange(ch, voice.msb, voice.lsb, voice.pc)
+                                                                                    com.example.domain.midi_core.MidiDispatcher.sendProgramChange(ch, voice.msb, voice.lsb, voice.pc)
                                                                                     val previewNote = when {
                                                                                         voice.msb == 127 || voice.msb == 126 -> 36
                                                                                         track.channel == 11 -> 48
                                                                                         else -> 60
                                                                                     }
-                                                                                    MidiState.sendNoteOn(ch, previewNote, 100)
+                                                                                    com.example.domain.midi_core.MidiDispatcher.sendNoteOn(ch, previewNote, 100)
                                                                                     previewScope.launch {
                                                                                         kotlinx.coroutines.delay(350)
-                                                                                        MidiState.sendNoteOff(ch, previewNote, 0)
+                                                                                        com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, previewNote, 0)
                                                                                     }
                                                                                 },
                                                                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
@@ -2005,15 +2003,6 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                         Text(label, fontSize = 10.sp, color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     }
 
-                                    Button(
-                                        onClick = { MidiState.openSynthForChannel(track.channel - 1) },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A148C)),
-                                        modifier = Modifier.height(28.dp),
-                                        contentPadding = PaddingValues(horizontal = 6.dp)
-                                    ) {
-                                        Text("🎛️ Synth", fontSize = 10.sp, color = Color.White, maxLines = 1)
-                                    }
-                                    
                                     Button(onClick = { track.isMuted = !track.isMuted }, colors = ButtonDefaults.buttonColors(containerColor = if (track.isMuted) Color.Red else Color.Gray), modifier = Modifier.height(28.dp).width(36.dp), contentPadding = PaddingValues(0.dp)) { Text("M", fontSize = 10.sp) }
                                     
                                     Button(onClick = { 

@@ -1,7 +1,5 @@
 # ninja log v5
-0	4252	1796572726881072609	CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o	7de3c895ccca55bd
-2	4760	1796572727389825764	CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o	51920084549283f9
-4	9476	1796572732087363408	CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o	390f06375aaa2f21
-9477	9662	1796572732280286451	/app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/arm64-v8a/libarranger_native_audio.so	8855e8dc3b1e10d8
-83	2894	1796581420098921598	CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o	51920084549283f9
-2894	3015	1796581420216442233	/app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/arm64-v8a/libarranger_native_audio.so	8855e8dc3b1e10d8
+1	2949	1797375635864884095	CMakeFiles/arranger_native_audio.dir/OboeAudioEngine.cpp.o	9af690ae4f5ae5c8
+1	3875	1797375636843355774	CMakeFiles/arranger_native_audio.dir/OboeAudioEngineJNI.cpp.o	babc2efb51196512
+2	18557	1797375651462416305	CMakeFiles/arranger_native_audio.dir/SynthCore.cpp.o	c96ddeb99abb299
+18557	18670	1797375651633645218	/app/applet/app/build/intermediates/cxx/Debug/5k26361o/obj/arm64-v8a/libarranger_native_audio.so	3adf573290533780

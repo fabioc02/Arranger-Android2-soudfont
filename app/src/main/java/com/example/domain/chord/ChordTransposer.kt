@@ -14,7 +14,7 @@ class ChordTransposer {
     fun transpose(originalNote: Int, sourceChord: Chord, targetChord: Chord, casmChannel: CasmChannel): TranspositionResult {
         val startTime = System.nanoTime()
         
-        val rule = YamahaRuleFactory.getRule(casmChannel.ntr, casmChannel.ntt)
+        val rule = YamahaRuleFactory.getRule(casmChannel.ntr, casmChannel.ntt, casmChannel.isBassOn, casmChannel.destChannel)
         val generatedNote = rule.transpose(originalNote, sourceChord, targetChord, casmChannel)
         
         val executionTimeUs = (System.nanoTime() - startTime) / 1000L

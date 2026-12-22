@@ -974,6 +974,17 @@ void SynthCore::handleNoteOn(int channel, int note, int velocity) {
         }
     }
 
+    // Strict Monophonic Bass Choke on Accompaniment Bass (MIDI CH 11 / 0-based channel 10):
+    // Prevents bass SoundFonts with long release tails from overlapping/muddying during rapid left-hand chord arpeggios.
+    if (channel == 10 && !isDrum) {
+        for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
+            if (voices_[i].active && voices_[i].channel == 10) {
+                voices_[i].isSustainedByPedal = false;
+                voices_[i].quickStealRelease(sampleRateF_);
+            }
+        }
+    }
+
     // 4x Round-Robin fisico (.SF2 pdta velRange) — O(1) precomputed has16PointDrumZones lookup!
     DrumRRResult rr{};
     const DrumRRResult* rrPtr = nullptr;
@@ -1204,6 +1215,11 @@ void SynthCore::allocateVoiceForZone(int channel, int note, int velocity,
     float susLvl = useSf2Custom ? sp.sustainLevel : zone->sustainLevel;
     float relSec = useSf2Custom ? sp.releaseSec : zone->releaseSec;
 
+    if (channel == 10 && !isDrum && !isNordCh && !useSf2Custom) {
+        // Keep Accompaniment Bass SF2 release tight so rests and chord changes never smear into the next chord
+        relSec = std::min(relSec, 0.16f);
+    }
+
     if (isNordCh) {
         // Clean Nord Direct Path: transparent acoustic envelope; natural string/sample decay is handled by loopDecayPerSample
         atkSec = 0.001f;
@@ -1292,7 +1308,7 @@ void SynthCore::handleNoteOff(int channel, int note) {
     nordDspEngine_.noteOffOrgan(note);
     bool isDrum = channels_[channel].isDrumChannel || (channel == 8 || channel == 9 || channel == 17);
     bool customEnvelopeOn = channels_[channel].synthParams.customEnabled;
-    bool pedalDown = !isDrum && channels_[channel].sustainPedal;
+    bool pedalDown = !isDrum && channel != 10 && channels_[channel].sustainPedal;
 
     if (isDrum && !customEnvelopeOn) {
         for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
@@ -1344,7 +1360,7 @@ void SynthCore::handleControlChange(int channel, int controller, int value) {
             }
             break;
         case 64: {
-            bool down = !isDrum && (clampedVal >= 64);
+            bool down = !isDrum && channel != 10 && (clampedVal >= 64);
             channels_[channel].sustainPedal = down;
             if (!down) {
                 for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
@@ -1388,7 +1404,11 @@ void SynthCore::handleControlChange(int channel, int controller, int value) {
             for (int i = 0; i < ABSOLUTE_MAX_VOICES; ++i) {
                 if (voices_[i].active && voices_[i].channel == channel) {
                     voices_[i].isSustainedByPedal = false;
-                    voices_[i].release();
+                    if (channel == 10) {
+                        voices_[i].quickStealRelease(sampleRateF_);
+                    } else {
+                        voices_[i].release();
+                    }
                 }
             }
             break;

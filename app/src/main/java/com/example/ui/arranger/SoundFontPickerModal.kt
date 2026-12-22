@@ -446,23 +446,6 @@ fun SoundFontVoiceCard(
                         )
                     }
 
-                    val hasCustomSynth = com.example.domain.soundfont.synth.SoundFontSynthParamsManager.getVoiceConfig(voice.id)?.customEnabled == true
-                    if (hasCustomSynth) {
-                        Surface(
-                            color = Color(0xFF4A148C),
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text(
-                                text = "🎛️ Synth",
-                                fontSize = 9.sp,
-                                color = Color(0xFFE1BEE7),
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
-
                     Text(
                         "${voice.fileType.name} • ${voice.fileSizeFormatted}",
                         fontSize = 9.sp,
@@ -707,7 +690,7 @@ fun YamahaVoicePickerModal(
             else -> 60 // C3 Middle C
         }
         coroutineScope.launch {
-            MidiState.sendProgramChange(ch, voice.msb, voice.lsb, voice.pc)
+            MidiDispatcher.sendProgramChange(ch, voice.msb, voice.lsb, voice.pc)
             MidiDispatcher.sendNoteOn(ch, testNote, 110)
             delay(380)
             MidiDispatcher.sendNoteOff(ch, testNote, 0)

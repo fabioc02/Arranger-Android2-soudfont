@@ -419,6 +419,15 @@ class SoundFontSynthEngine(
         return channels[resolveChannel(channel)].assignedSoundFontVoice != null
     }
 
+    fun hasActiveVoiceOnChannel(channel: Int): Boolean {
+        val ch = resolveChannel(channel)
+        for (i in 0 until polyphonyLimit) {
+            val v = voices[i]
+            if (v.active && v.channel == ch) return true
+        }
+        return false
+    }
+
     // DSP Effects
     private var reverb = StereoReverb(sampleRate)
     private var chorus = StereoChorus(sampleRate)
@@ -558,6 +567,22 @@ class SoundFontSynthEngine(
             for (i in 0 until polyphonyLimit) {
                 val v = voices[i]
                 if (v.active && v.channel == ch && v.note == 46) {
+                    v.envState = EnvState.RELEASE
+                    if (v.releaseStep < fastChokeRate) {
+                        v.releaseStep = fastChokeRate
+                    }
+                }
+            }
+        }
+
+        // Strict Monophonic Bass Choke on Accompaniment Bass (MIDI CH 11 / 0-based channel 10):
+        // Prevents bass SoundFonts with long release tails from overlapping/muddying during rapid left-hand chord arpeggios.
+        if (ch == 10 && !state.isDrumChannel) {
+            val fastChokeRate = (1.0f / (0.008f * sampleRateF)).coerceIn(0.0001f, 1.0f)
+            for (i in 0 until polyphonyLimit) {
+                val v = voices[i]
+                if (v.active && v.channel == 10) {
+                    v.isSustainedByPedal = false
                     v.envState = EnvState.RELEASE
                     if (v.releaseStep < fastChokeRate) {
                         v.releaseStep = fastChokeRate
@@ -769,7 +794,8 @@ class SoundFontSynthEngine(
         val attackSec = zone?.attackSec ?: 0.002f
         val decaySec = zone?.decaySec ?: 0.1f
         voice.sustainLevel = zone?.sustainLevel ?: 1.0f
-        val releaseSec = zone?.releaseSec ?: 0.25f
+        val rawReleaseSec = zone?.releaseSec ?: 0.25f
+        val releaseSec = if (ch == 10 && !state.isDrumChannel) rawReleaseSec.coerceAtMost(0.16f) else rawReleaseSec
 
         voice.attackStep = (1.0f / (attackSec * sampleRateF)).coerceIn(0.0001f, 1.0f)
         voice.decayStep = (1.0f / (decaySec * sampleRateF)).coerceIn(0.00001f, 1.0f)
@@ -789,9 +815,10 @@ class SoundFontSynthEngine(
         for (i in 0 until polyphonyLimit) {
             val v = voices[i]
             if (v.active && v.channel == ch && v.note == note) {
-                if (state.sustainPedal) {
+                if (state.sustainPedal && ch != 10) {
                     v.isSustainedByPedal = true
                 } else {
+                    v.isSustainedByPedal = false
                     v.release()
                 }
             }
@@ -835,7 +862,7 @@ class SoundFontSynthEngine(
             10 -> state.pan = ((value - 64) / 64.0f).coerceIn(-1.0f, 1.0f) // Pan
             11 -> state.expression = value / 127.0f // Expression
             64 -> {
-                state.sustainPedal = value >= 64
+                state.sustainPedal = (ch != 10) && (value >= 64)
                 if (!state.sustainPedal && !nativeActive) {
                     for (i in 0 until polyphonyLimit) {
                         val v = voices[i]

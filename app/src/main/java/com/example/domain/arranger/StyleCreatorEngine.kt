@@ -105,15 +105,17 @@ class StyleCreatorEngine(
         // e só são aplicadas quando a gravação terminou E o Modo Arranjador está ativo!
         val isArrangerTranspositionActive = !com.example.MidiRhythmState.isRecording &&
             (com.example.MidiState.isArrangerMode || com.example.MidiState.currentTab == "arranger")
-        if (!isArrangerTranspositionActive || !com.example.MidiState.leftHandBassWalkRetriggerEnabled) {
+        if (!isArrangerTranspositionActive) {
             return
         }
+        val retriggerEnabled = com.example.MidiState.leftHandBassWalkRetriggerEnabled
         synchronized(activePlayingNotes) {
             if (activePlayingNotes.isEmpty()) return
             val secName = section.name
             val toRemove = BooleanArray(activePlayingNotes.size)
             val needsRetrigger = BooleanArray(activePlayingNotes.size)
             val targetPitch = IntArray(activePlayingNotes.size)
+            var affectedMelodicMask = 0
 
             // Fase 1: Calcula os novos pitches e envia NoteOff para todas as notas antigas que vão parar ou mudar,
             // sem alterar pNote.note das entradas ainda não visitadas!
@@ -121,6 +123,9 @@ class StyleCreatorEngine(
                 val pNote = activePlayingNotes[i]
                 targetPitch[i] = pNote.note
                 if (pNote.isDrum) continue
+                if (pNote.channel in 10..15) {
+                    affectedMelodicMask = affectedMelodicMask or (1 shl pNote.channel)
+                }
 
                 val baseRule = casmEngine.resolveActiveRule(pNote.channel, secName, newChord)
                     ?: casmEngine.createDefaultRule(pNote.channel, secName)
@@ -156,6 +161,18 @@ class StyleCreatorEngine(
                     continue
                 }
                 targetPitch[i] = newTransposed
+
+                // Mesmo com retrigger desativado, corta notas que mudaram de altura para nunca gerar sustain sobre o novo acorde
+                if (!retriggerEnabled) {
+                    if (newTransposed != pNote.note) {
+                        if (pNote.note in 0..127) {
+                            MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
+                        }
+                        toRemove[i] = true
+                    }
+                    continue
+                }
+
                 val curClockTick = state.currentTick.get().toLong()
                 val remainingTicks = pNote.absoluteOffTick - curClockTick
                 if (remainingTicks <= 160L) {
@@ -175,47 +192,65 @@ class StyleCreatorEngine(
                 }
             }
 
-            // Fase 2: Deduplica (channel, targetPitch), preserva a maior duração (absoluteOffTick) e envia NoteOn apenas uma vez por nota ativa!
+            // Garante pedal Sustain/Sostenuto = 0 nos canais melódicos afetados
+            for (ch in 10..15) {
+                if ((affectedMelodicMask and (1 shl ch)) != 0) {
+                    MidiDispatcher.sendControlChange(ch, 64, 0, targetTimeNs)
+                    MidiDispatcher.sendControlChange(ch, 66, 0, targetTimeNs)
+                }
+            }
+
+            // Fase 2: Deduplica (channel, targetPitch) e garante Baixo (CH 10) estritamente monofônico!
             val occupied = HashMap<Int, PlayingNote>(activePlayingNotes.size * 2)
+            var bassSlotOccupied = false
             for (i in activePlayingNotes.indices) {
                 if (toRemove[i] || needsRetrigger[i]) continue
                 val pNote = activePlayingNotes[i]
                 if (pNote.isDrum) continue
+                val isBassCh = pNote.channel == 10
                 val key = (pNote.channel shl 8) or (targetPitch[i] and 0xFF)
                 val existing = occupied[key]
-                if (existing != null) {
-                    if (pNote.absoluteOffTick > existing.absoluteOffTick) {
-                        existing.absoluteOffTick = pNote.absoluteOffTick
-                    }
-                    if (pNote.note in 0..127 && pNote.note != targetPitch[i]) {
+                if (existing != null || (isBassCh && bassSlotOccupied)) {
+                    if (pNote.note in 0..127 && (isBassCh || pNote.note != targetPitch[i])) {
                         MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
                     }
                     toRemove[i] = true
                 } else {
                     occupied[key] = pNote
+                    if (isBassCh) bassSlotOccupied = true
                 }
             }
             for (i in activePlayingNotes.indices) {
                 if (toRemove[i] || !needsRetrigger[i]) continue
                 val pNote = activePlayingNotes[i]
+                val isBassCh = pNote.channel == 10
                 val newPitch = targetPitch[i]
                 val key = (pNote.channel shl 8) or (newPitch and 0xFF)
                 val existing = occupied[key]
-                if (existing != null) {
-                    if (pNote.absoluteOffTick > existing.absoluteOffTick) {
-                        existing.absoluteOffTick = pNote.absoluteOffTick
-                    }
+                if (existing != null || (isBassCh && bassSlotOccupied)) {
                     toRemove[i] = true
                 } else {
                     val retriggerVel = (pNote.velocity * 0.85f).toInt().coerceIn(1, 127)
                     MidiDispatcher.sendNoteOn(pNote.channel, newPitch, retriggerVel, targetTimeNs)
                     pNote.note = newPitch
                     occupied[key] = pNote
+                    if (isBassCh) bassSlotOccupied = true
                 }
             }
             for (i in activePlayingNotes.indices.reversed()) {
                 if (toRemove[i]) {
                     activePlayingNotes.removeAt(i)
+                }
+            }
+
+            // Fase 3: Limpa qualquer nota órfã que tenha ficado pendente no hardware/SF2 após troca de acorde
+            for (ch in 10..15) {
+                if ((affectedMelodicMask and (1 shl ch)) != 0) {
+                    com.example.MidiState.safetyManager.releaseOrphanedNotesOnChannel(
+                        channel = ch,
+                        keepNotes = { n -> occupied.containsKey((ch shl 8) or (n and 0xFF)) },
+                        timestampNs = targetTimeNs
+                    )
                 }
             }
         }
@@ -247,6 +282,11 @@ class StyleCreatorEngine(
         com.example.MidiState.soundFontRepository.preloadActiveRhythmAndParts(rhythmVoices, liveVoices)
 
         // Apply each track's voice and drum tuning in strict PSR-S750 order (Part Mode -> PC -> NRPN/SysEx)
+        for (i in 0..15) {
+            MidiDispatcher.sendControlChange(i, 64, 0, 0L)
+            MidiDispatcher.sendControlChange(i, 66, 0, 0L)
+            MidiDispatcher.sendControlChange(i, 123, 0, 0L)
+        }
         tracks.forEach { track ->
             com.example.MidiRhythmState.applyTrackVoice(track, force = false)
         }
@@ -275,6 +315,7 @@ class StyleCreatorEngine(
         }
         for (i in 0..15) {
             MidiDispatcher.sendControlChange(i, 64, 0, 0L)
+            MidiDispatcher.sendControlChange(i, 66, 0, 0L)
             MidiDispatcher.sendControlChange(i, 123, 0, 0L)
         }
     }
@@ -319,6 +360,10 @@ class StyleCreatorEngine(
                     MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
                 }
                 activePlayingNotes.clear()
+            }
+            for (ch in 8..15) {
+                MidiDispatcher.sendControlChange(ch, 64, 0, targetTimeNs)
+                MidiDispatcher.sendControlChange(ch, 66, 0, targetTimeNs)
             }
             syncSectionVoicesAndDrumTuning()
         }
@@ -419,16 +464,24 @@ class StyleCreatorEngine(
                     var pitchMsb = -1
                     for (i in 0 until ccs.size) {
                         val cc = ccs[i]
+                        val chIdx = (track.channel - 1).coerceIn(0, 15)
                         when {
-                            cc.cc == 128 -> MidiState.sendChannelPressure(track.channel - 1, cc.value, targetTimeNs)
+                            cc.cc == 128 -> MidiDispatcher.sendChannelPressure(chIdx, cc.value, targetTimeNs)
                             cc.cc == 129 -> pitchLsb = cc.value
                             cc.cc == 130 -> {
                                 pitchMsb = cc.value
                                 if (!track.isDrumTrack) {
-                                    MidiDispatcher.sendPitchBend(track.channel - 1, pitchLsb, pitchMsb, targetTimeNs)
+                                    MidiDispatcher.sendPitchBend(chIdx, pitchLsb, pitchMsb, targetTimeNs)
                                 }
                             }
-                            cc.cc < 128 -> MidiDispatcher.sendControlChange(track.channel - 1, cc.cc, cc.value, targetTimeNs)
+                            cc.cc == 64 || cc.cc == 66 -> {
+                                // Nunca trava pedal Sustain/Sostenuto nas tracks de ritmo (8..15) — duração é controlada por NoteOn/NoteOff!
+                                MidiDispatcher.sendControlChange(chIdx, cc.cc, 0, targetTimeNs)
+                            }
+                            cc.cc == 72 && chIdx in 8..15 -> {
+                                MidiDispatcher.sendControlChange(chIdx, 72, cc.value.coerceAtMost(64), targetTimeNs)
+                            }
+                            cc.cc < 128 -> MidiDispatcher.sendControlChange(chIdx, cc.cc, cc.value, targetTimeNs)
                         }
                     }
                 }
@@ -449,11 +502,7 @@ class StyleCreatorEngine(
                         val ageNs = kotlin.math.abs(wallNowForRecGuard - note.timestampNs)
                         if (note.isBeingRecorded) {
                             if (isRecActive && !isDrum && elapsedTicksSinceOn in 0 until (totalTicks - 20) && ageNs < 3_500_000_000L) {
-                                val liveDur = elapsedTicksSinceOn.toInt().coerceIn(240, totalTicks.coerceAtLeast(240))
-                                if (liveDur > note.durationTicks) {
-                                    note.rawDurationTicks = liveDur
-                                    note.durationTicks = liveDur
-                                }
+                                // Apenas evita eco duplicado enquanto o usuário segura a tecla ao vivo, sem inflar durationTicks!
                                 continue
                             } else {
                                 note.isBeingRecorded = false
@@ -528,7 +577,7 @@ class StyleCreatorEngine(
                             val panChangedFromPrev = lastAppliedDrumPan[safeDrumKey] != -1 && lastAppliedDrumPan[safeDrumKey] != effPan
                             val coarseChangedFromPrev = lastAppliedDrumCoarse[safeDrumKey] != -1 && lastAppliedDrumCoarse[safeDrumKey] != effCoarse
 
-                            if (baseParams != null || hasHitOverride || panChangedFromPrev || coarseChangedFromPrev) {
+                            if (hasHitOverride || panChangedFromPrev || coarseChangedFromPrev) {
                                 com.example.domain.audio.NativeAudioBridge.setDrumKeyTuning(
                                     note = safeDrumKey,
                                     pitchCoarse = effCoarse,
@@ -554,14 +603,12 @@ class StyleCreatorEngine(
                         }
 
                         val preservedDuration = (if (note.durationTicks > 0) note.durationTicks else note.rawDurationTicks).coerceIn(1, totalTicks)
-                        var absOffTick = (clockTick + preservedDuration).toLong()
+                        val absOffTick = (clockTick + preservedDuration).toLong()
                         synchronized(activePlayingNotes) {
                             for (k in activePlayingNotes.indices.reversed()) {
                                 val existing = activePlayingNotes[k]
-                                if (existing.channel == targetCh && existing.note == finalNote) {
-                                    if (existing.absoluteOffTick > absOffTick) {
-                                        absOffTick = existing.absoluteOffTick
-                                    }
+                                // Baixo (CH 10 / MIDI CH 11) é estritamente monofônico: corta qualquer nota anterior antes do novo ataque
+                                if (existing.channel == targetCh && (targetCh == 10 || existing.note == finalNote)) {
                                     MidiDispatcher.sendNoteOff(existing.channel, existing.note, 0, targetTimeNs)
                                     activePlayingNotes.removeAt(k)
                                 }
@@ -631,6 +678,12 @@ class StyleCreatorEngine(
             }
         }
 
+        if (isMeasureEnd) {
+            for (ch in 8..15) {
+                MidiDispatcher.sendControlChange(ch, 64, 0, targetTimeNs)
+                MidiDispatcher.sendControlChange(ch, 66, 0, targetTimeNs)
+            }
+        }
         currentTick = (currentTick + 1) % totalTicks
         com.example.MidiRhythmState.currentTick = currentTick
         val nowNs = targetTimeNs

@@ -282,6 +282,57 @@ object GlobalMidiRouter {
                 }
             }
         }
+        // Also release any monitored note held across Creator/Arranger tab transitions
+        val safeRaw = rawNote and 0x7F
+        val prevMon = activeCreatorMonitoredNotes[safeRaw]
+        if (prevMon != -1) {
+            activeCreatorMonitoredNotes[safeRaw] = -1
+            val prevCh = (prevMon ushr 8) and 0xFF
+            val prevPitch = prevMon and 0x7F
+            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(prevCh, prevPitch, velocity)
+        }
+    }
+
+    fun releaseCreatorMonitoredNotes() {
+        val touchedChannels = BooleanArray(16)
+        for (raw in activeCreatorMonitoredNotes.indices) {
+            val prevMon = activeCreatorMonitoredNotes[raw]
+            if (prevMon != -1) {
+                activeCreatorMonitoredNotes[raw] = -1
+                val prevCh = (prevMon ushr 8) and 0xFF
+                val prevPitch = prevMon and 0x7F
+                if (prevCh in 0..15) touchedChannels[prevCh] = true
+                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(prevCh, prevPitch, 0)
+            }
+        }
+        for (ch in 0..15) {
+            if (touchedChannels[ch]) {
+                com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 64, 0)
+                com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 66, 0)
+            }
+        }
+    }
+
+    fun releaseAllLiveNotesAndSustain() {
+        val it = activeShiftedNotes.entries.iterator()
+        while (it.hasNext()) {
+            val entry = it.next()
+            val ch = (entry.key ushr 8) and 0xFF
+            com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, entry.value, 0)
+            it.remove()
+        }
+        releaseCreatorMonitoredNotes()
+        latchedLeftNotesPerChannel.forEach { (ch, notes) ->
+            notes.forEach { n ->
+                com.example.domain.midi_core.MidiDispatcher.sendNoteOff(ch, n, 0)
+            }
+            notes.clear()
+        }
+        activeLeftPhysicalKeys.clear()
+        for (ch in 0..3) {
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 64, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 66, 0)
+        }
     }
 
     fun releaseChannelShiftedNotes(targetCh: Int) {
@@ -558,13 +609,17 @@ object GlobalMidiRouter {
                         activePhysicalKeyOnsetNs[safePitch] = nowNs
                     } else if (isNoteOff) {
                         val prevCh = activePhysicalKeyChannel[safePitch]
-                        activePhysicalKeyChannelMask[safePitch] = activePhysicalKeyChannelMask[safePitch] and chBit.inv()
-                        if (prevCh == -1) {
-                            // O NoteOff primário desta tecla física já foi processado; ignora o segundo NoteOff de canal secundário!
+                        val nextMask = activePhysicalKeyChannelMask[safePitch] and chBit.inv()
+                        activePhysicalKeyChannelMask[safePitch] = nextMask
+                        val hasHeldMonitor = activeCreatorMonitoredNotes[safePitch] != -1
+                        if (!hasHeldMonitor && (prevCh == -1 || (prevCh != channel && nextMask != 0))) {
+                            // O NoteOff primário já foi processado ou veio de canal secundário enquanto a tecla segue presa no canal primário
                             return@add
                         }
-                        activePhysicalKeyChannel[safePitch] = -1
-                        activePhysicalKeyChannelMask[safePitch] = 0
+                        if (prevCh == channel || nextMask == 0 || hasHeldMonitor) {
+                            activePhysicalKeyChannel[safePitch] = -1
+                            activePhysicalKeyChannelMask[safePitch] = 0
+                        }
                     }
                 }
 
@@ -637,10 +692,14 @@ object GlobalMidiRouter {
                     MidiState.soundFontSynth.setChannelVoice(recCh, selectedTrackSf)
                     MidiState.voiceManager?.setSoundFontMapping(recCh, selectedTrackSf)
                 }
-                val isTrackSoundFont = recCh != null && (selectedTrackSf != null || com.example.domain.midi_core.MidiDispatcher.isSoundFontChannel(recCh))
-                val isSoundFontMode = MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL ||
-                    MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH ||
-                    isTrackSoundFont
+                val isYamahaOnlyEngine = MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE
+                val isTrackSoundFont = !isYamahaOnlyEngine && recCh != null &&
+                    (selectedTrackSf != null || com.example.domain.midi_core.MidiDispatcher.isSoundFontChannel(recCh))
+                val isSoundFontMode = !isYamahaOnlyEngine && (
+                    MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL ||
+                        MidiState.soundOutputEngine == com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH ||
+                        isTrackSoundFont
+                    )
 
                 if (recCh != null && isCreatorDirectMode) {
                     if (com.example.MidiRhythmState.isChannelAllowedForRecording(channel)) {
@@ -685,6 +744,7 @@ object GlobalMidiRouter {
                             }
                         } else if (command == 0xB0 &&
                             data1 != 0 && data1 != 6 && data1 != 7 && data1 != 10 && data1 != 32 && data1 != 38 &&
+                            data1 != 64 && data1 != 66 &&
                             data1 !in 71..78 && data1 !in 91..95 && data1 !in 98..101 && data1 !in 120..127 &&
                             !(isTargetDrum && data1 == 1)
                         ) {
@@ -692,10 +752,10 @@ object GlobalMidiRouter {
                         } else if (command == 0xE0 && !isTargetDrum) {
                             com.example.domain.midi_core.MidiDispatcher.sendPitchBend(targetCh, data1, data2)
                         } else if (command == 0xD0) {
-                            MidiState.sendChannelPressure(targetCh, data1)
+                            com.example.domain.midi_core.MidiDispatcher.sendChannelPressure(targetCh, data1)
                         }
                     }
-                } else if (MidiState.currentTab == "synth" && !MidiState.isArrangerMode && !com.example.MidiRhythmState.isPlaying) {
+                } else if (MidiState.currentTab == "nord" && !MidiState.isArrangerMode && !com.example.MidiRhythmState.isPlaying) {
                     val synthCh = com.example.domain.soundfont.synth.SoundFontSynthParamsManager.activeSelectedChannel.coerceIn(0, 15)
                     val isTargetDrum = MidiState.soundFontSynth.isChannelDrum(synthCh) || synthCh == 8 || synthCh == 9
                     if (isNoteOn) {
@@ -740,7 +800,7 @@ object GlobalMidiRouter {
                             if (slotSf != null && MidiState.soundFontSynth.getChannelVoice(slotCh)?.id != slotSf.id) {
                                 MidiState.soundFontSynth.setChannelVoice(slotCh, slotSf)
                             }
-                            val slotHasSf = slotSf != null || com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(slotCh)
+                            val slotHasSf = !isYamahaOnlyEngine && (slotSf != null || com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(slotCh))
                             val slotCanPlay = slotHasSf || isSoundFontMode || enableLiveMidiEcho || com.example.MidiRhythmState.isLocalControlOff
                             if (slotCanPlay) {
                                 if (canTriggerLiveNoteOn(slotCh, data1, nowNs)) {
@@ -759,12 +819,15 @@ object GlobalMidiRouter {
                             if (!slotEnabled) continue
                             val slotSf = slotState?.takeIf { it.isSoundFontMode }?.soundFontVoice
                                 ?: com.example.MidiState.voiceManager?.takeIf { it.isChannelSoundFont(slotCh) }?.channelSoundFontRemap?.get(slotCh)
-                            if (slotSf != null && MidiState.soundFontSynth.getChannelVoice(slotCh)?.id != slotSf.id) {
+                            if (!isYamahaOnlyEngine && slotSf != null && MidiState.soundFontSynth.getChannelVoice(slotCh)?.id != slotSf.id) {
                                 MidiState.soundFontSynth.setChannelVoice(slotCh, slotSf)
                             }
-                            val slotHasSf = slotSf != null || com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(slotCh)
+                            val slotHasSf = !isYamahaOnlyEngine && (slotSf != null || com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(slotCh))
                             val isSlotDrum = MidiState.soundFontSynth.isChannelDrum(slotCh) || slotState?.msb == 127 || slotState?.msb == 126
-                            if (slotHasSf || isSoundFontMode || enableLiveMidiEcho || com.example.MidiRhythmState.isLocalControlOff) {
+                            // Em YAMAHA_HARDWARE com Local ON, o teclado físico já aplica o pedal Sustain/Modulation/PitchBend
+                            // nativamente no Right 1; nunca reenviar CC#64 de volta por USB MIDI para evitar sustain travado!
+                            val allowHardwareLiveEcho = enableLiveMidiEcho || com.example.MidiRhythmState.isLocalControlOff
+                            if (slotHasSf || isSoundFontMode || allowHardwareLiveEcho) {
                                 if (isNoteOn) {
                                     if (canTriggerLiveNoteOn(slotCh, data1, nowNs)) {
                                         sendShiftedNoteOn(slotCh, data1, data2, 0)
@@ -776,19 +839,21 @@ object GlobalMidiRouter {
                                 } else if (command == 0xB0 &&
                                     data1 != 0 && data1 != 6 && data1 != 7 && data1 != 10 && data1 != 32 && data1 != 38 &&
                                     data1 !in 71..78 && data1 !in 91..95 && data1 !in 98..101 && data1 !in 120..127 &&
-                                    !(isSlotDrum && data1 == 1)
+                                    !(isSlotDrum && (data1 == 1 || data1 == 64 || data1 == 66)) &&
+                                    (slotHasSf || allowHardwareLiveEcho)
                                 ) {
                                     com.example.domain.midi_core.MidiDispatcher.sendControlChange(slotCh, data1, data2)
-                                } else if (command == 0xE0 && !isSlotDrum) {
+                                } else if (command == 0xE0 && !isSlotDrum && (slotHasSf || allowHardwareLiveEcho)) {
                                     com.example.domain.midi_core.MidiDispatcher.sendPitchBend(slotCh, data1, data2)
-                                } else if (command == 0xD0 && slotCh == r1Ch) {
-                                    MidiState.sendChannelPressure(slotCh, data1)
+                                } else if (command == 0xD0 && slotCh == r1Ch && allowHardwareLiveEcho) {
+                                    com.example.domain.midi_core.MidiDispatcher.sendChannelPressure(slotCh, data1)
                                 }
                             }
                         }
                     } else {
-                        val isChannelSoundFont = com.example.domain.midi_core.MidiDispatcher.isSoundFontChannel(channel)
-                        val shouldRouteToSynth = isSoundFontMode || isChannelSoundFont || enableLiveMidiEcho || com.example.MidiRhythmState.isLocalControlOff
+                        val isChannelSoundFont = !isYamahaOnlyEngine && com.example.domain.midi_core.MidiDispatcher.isSoundFontChannel(channel)
+                        val allowHardwareLiveEcho = enableLiveMidiEcho || com.example.MidiRhythmState.isLocalControlOff
+                        val shouldRouteToSynth = isSoundFontMode || isChannelSoundFont || allowHardwareLiveEcho
                         if (shouldRouteToSynth) {
                             val isTargetDrum = MidiState.soundFontSynth.isChannelDrum(channel) || channel == 8 || channel == 9
                             if (isNoteOn) {
@@ -800,13 +865,14 @@ object GlobalMidiRouter {
                             } else if (command == 0xB0 &&
                                 data1 != 0 && data1 != 6 && data1 != 7 && data1 != 10 && data1 != 32 && data1 != 38 &&
                                 data1 !in 71..78 && data1 !in 91..95 && data1 !in 98..101 && data1 !in 120..127 &&
-                                !(isTargetDrum && data1 == 1)
+                                !(isTargetDrum && (data1 == 1 || data1 == 64 || data1 == 66)) &&
+                                (isChannelSoundFont || allowHardwareLiveEcho)
                             ) {
                                 com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, data1, data2)
-                            } else if (command == 0xE0 && !isTargetDrum) {
+                            } else if (command == 0xE0 && !isTargetDrum && (isChannelSoundFont || allowHardwareLiveEcho)) {
                                 com.example.domain.midi_core.MidiDispatcher.sendPitchBend(channel, data1, data2)
-                            } else if (command == 0xD0) {
-                                MidiState.sendChannelPressure(channel, data1)
+                            } else if (command == 0xD0 && allowHardwareLiveEcho) {
+                                com.example.domain.midi_core.MidiDispatcher.sendChannelPressure(channel, data1)
                             }
                         }
                     }

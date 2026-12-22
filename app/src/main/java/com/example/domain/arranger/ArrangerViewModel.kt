@@ -72,6 +72,7 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
     }
 
     private val activeChordKeyChannel = IntArray(128) { -1 }
+    private val activeChordKeyChannelMask = IntArray(128) { 0 }
 
     private val noteMidiListener: (Int, Int, Int) -> Unit = { status, data1, data2 ->
         if ((MidiState.currentTab == "arranger" || MidiState.isArrangerMode) && !com.example.MidiRhythmState.isRecording) {
@@ -82,10 +83,12 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
 
             if ((isNoteOn || isNoteOff) && (channel in 0..3)) {
                 val safePitch = data1 and 0x7F
+                val chBit = 1 shl channel
                 val isFullKeyboard = MidiState.chordFingeringMode == com.example.domain.models.ChordFingeringMode.FULL_KEYBOARD
                 val isLeftHand = isFullKeyboard || data1 <= MidiState.splitPoint
                 if (isNoteOn && isLeftHand) {
                     val prevCh = activeChordKeyChannel[safePitch]
+                    activeChordKeyChannelMask[safePitch] = activeChordKeyChannelMask[safePitch] or chBit
                     if (prevCh == -1 || prevCh == channel) {
                         activeChordKeyChannel[safePitch] = channel
                         state.splitPoint = MidiState.splitPoint
@@ -93,8 +96,11 @@ class ArrangerViewModel(application: Application) : AndroidViewModel(application
                     }
                 } else if (isNoteOff) {
                     val prevCh = activeChordKeyChannel[safePitch]
-                    if (prevCh != -1) {
+                    val nextMask = activeChordKeyChannelMask[safePitch] and chBit.inv()
+                    activeChordKeyChannelMask[safePitch] = nextMask
+                    if (prevCh != -1 && (prevCh == channel || nextMask == 0)) {
                         activeChordKeyChannel[safePitch] = -1
+                        activeChordKeyChannelMask[safePitch] = 0
                         state.splitPoint = MidiState.splitPoint
                         engine.chordDetector.processNoteOff(data1, channel)
                     }

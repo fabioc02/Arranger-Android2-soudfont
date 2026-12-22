@@ -75,17 +75,17 @@ fun DSPControlPanel() {
 
     // Reverb Type SysEx: F0 43 1n 4C 02 01 00 MSB LSB F7
     fun sendReverbType(msb: Byte, lsb: Byte) {
-        MidiState.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43.toByte(), 0x10.toByte(), 0x4C.toByte(), 0x02.toByte(), 0x01.toByte(), 0x00.toByte(), msb, lsb, 0xF7.toByte()))
+        com.example.domain.midi_core.MidiDispatcher.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43.toByte(), 0x10.toByte(), 0x4C.toByte(), 0x02.toByte(), 0x01.toByte(), 0x00.toByte(), msb, lsb, 0xF7.toByte()))
     }
 
     // Chorus Type SysEx: F0 43 1n 4C 02 01 20 MSB LSB F7
     fun sendChorusType(msb: Byte, lsb: Byte) {
-        MidiState.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43.toByte(), 0x10.toByte(), 0x4C.toByte(), 0x02.toByte(), 0x01.toByte(), 0x20.toByte(), msb, lsb, 0xF7.toByte()))
+        com.example.domain.midi_core.MidiDispatcher.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43.toByte(), 0x10.toByte(), 0x4C.toByte(), 0x02.toByte(), 0x01.toByte(), 0x20.toByte(), msb, lsb, 0xF7.toByte()))
     }
 
     // DSP1 Type SysEx: F0 43 1n 4C 02 01 40 MSB LSB F7
     fun sendDsp1Type(msb: Byte, lsb: Byte) {
-        MidiState.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43.toByte(), 0x10.toByte(), 0x4C.toByte(), 0x02.toByte(), 0x01.toByte(), 0x40.toByte(), msb, lsb, 0xF7.toByte()))
+        com.example.domain.midi_core.MidiDispatcher.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43.toByte(), 0x10.toByte(), 0x4C.toByte(), 0x02.toByte(), 0x01.toByte(), 0x40.toByte(), msb, lsb, 0xF7.toByte()))
     }
 
     Column(

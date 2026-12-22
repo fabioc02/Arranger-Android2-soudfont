@@ -83,10 +83,17 @@ class ChordAnalyzer {
         if (notes.isEmpty()) return null
         val sortedNotes = notes.sorted()
 
+        val engineSlashBass = when (com.example.MidiState.activeArrangerEngine) {
+            com.example.ArrangerEngineType.KORG_PA -> com.example.MidiState.korgBassToLowest
+            com.example.ArrangerEngineType.KETRON_SD -> com.example.MidiState.ketronBassToLowest
+            com.example.ArrangerEngineType.ROLAND_G8 -> com.example.MidiState.rolandBassInversionEnabled
+            else -> false
+        }
+
         val rawChord = when (mode) {
             ChordFingeringMode.SINGLE_FINGER_YAMAHA -> detectSingleFingerYamaha(sortedNotes)
             ChordFingeringMode.SINGLE_FINGER_ROLAND -> detectSingleFingerRoland(sortedNotes)
-            ChordFingeringMode.FULL_FINGERED -> detectFullFingered(sortedNotes, allowSlashBass = false)
+            ChordFingeringMode.FULL_FINGERED -> detectFullFingered(sortedNotes, allowSlashBass = engineSlashBass)
             ChordFingeringMode.FINGERED_ON_BASS -> detectFullFingered(sortedNotes, allowSlashBass = true)
             ChordFingeringMode.FULL_KEYBOARD -> {
                 if (sortedNotes.size < 3) null else detectFullFingered(sortedNotes, allowSlashBass = true)

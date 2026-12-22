@@ -485,7 +485,7 @@ fun ArrangerScreen(
                             modifier = Modifier.size(20.dp),
                             onClick = {
                                 activeHelpPopup = "Mixer das Tracks (CH 9 a 16)" to
-                                    "Controle individual de Volume vertical, Mute, troca de instrumento SoundFont (.SF2) e atalho para parâmetros Synth de cada canal do ritmo."
+                                    "Controle individual de Volume vertical, Mute e troca de instrumento SoundFont (.SF2) ou PSR-S750 de cada canal do ritmo."
                             }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -543,7 +543,6 @@ fun ArrangerScreen(
                         val activeSf = com.example.MidiState.soundFontSynth.getChannelVoice(ch)
                             ?: viewModel.voiceManager.channelSoundFontRemap[ch]
                             ?: com.example.MidiRhythmState.tracks.firstOrNull { it.channel - 1 == ch }?.soundFontVoice
-                        val hasCustomSynth = com.example.domain.soundfont.synth.SoundFontSynthParamsManager.channelConfigs[ch]?.customEnabled == true
 
                         Surface(
                             modifier = Modifier.width(66.dp),
@@ -613,25 +612,6 @@ fun ArrangerScreen(
                                     modifier = Modifier.fillMaxWidth().height(20.dp)
                                 ) {
                                     Text("🎵 SF2", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-                                }
-
-                                // Botão Synth (Abrir menu de síntese para este canal do ritmo)
-                                Button(
-                                    onClick = { com.example.MidiState.openSynthForChannel(ch) },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (hasCustomSynth) Color(0xFF2E7D32) else Color(0xFF37474F)
-                                    ),
-                                    shape = RoundedCornerShape(6.dp),
-                                    contentPadding = PaddingValues(0.dp),
-                                    modifier = Modifier.fillMaxWidth().height(22.dp)
-                                ) {
-                                    Text(
-                                        text = if (hasCustomSynth) "🎛️Synth⚡" else "🎛️Synth",
-                                        fontSize = 8.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                        maxLines = 1
-                                    )
                                 }
 
                                 // Slider Vertical de Volume (0..127)
@@ -809,9 +789,9 @@ fun ArrangerScreen(
                             if (isHardwareConnected) "✓ Conectado: ${connectedDevice ?: "Yamaha PSR-S750"} • Som sai nos alto-falantes do teclado"
                             else "⚠️ Conecte o cabo USB ao teclado Yamaha PSR-S750 para ouvir os sons internos"
                         } else if (currentEngine == com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL) {
-                            "🔊 SoundFonts C++ Oboe no celular + Envio USB MIDI automático para canais com timbres do PSR-S750"
+                            "🔊 Somente SoundFonts C++ Oboe no celular (saída USB MIDI do PSR-S750 silenciada; pistas sem SF2 ficam mudas)"
                         } else {
-                            "🔀 Som simultâneo: Hardware PSR-S750 (USB MIDI) + SoundFonts C++ no celular"
+                            "🔀 Modo Híbrido isolado: pistas com SF2 tocam só no celular • pistas sem SF2 tocam só no PSR-S750"
                         }
 
                         Text(
@@ -1293,13 +1273,6 @@ fun ArrangerScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
-                            val holdOn = com.example.MidiRhythmState.isLeftHoldEnabled || com.example.MidiState.isLeftVoiceHoldEnabled
-                            Text(
-                                text = if (holdOn) "🔒 Hold Mão Esq.: ON (Sustenta até novo acorde)"
-                                else "🔓 Hold Mão Esq.: OFF (Corta ao soltar teclas)",
-                                fontSize = 10.sp,
-                                color = if (holdOn) Color(0xFF80DEEA) else Color(0xFFFFCC80)
-                            )
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             val chordStr = currentChord?.let { "${it.displayName} (${com.example.ui.validation.translateChordName(it.displayName)})" } ?: "Nenhum"
@@ -1346,7 +1319,7 @@ fun ArrangerScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // 8 Modos de Reconhecimento de Acordes (OMB10 & OMB11 Freeform) + Pedais de Acorde + Chord Hold
+                // 8 Modos de Reconhecimento de Acordes (OMB10 & OMB11 Freeform) + Pedais de Acorde
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -1363,13 +1336,12 @@ fun ArrangerScreen(
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.size(20.dp),
                         onClick = {
-                            activeHelpPopup = "Modos de Dedilhado (Fingering) & Chord Hold" to
+                            activeHelpPopup = "Modos de Dedilhado (Fingering)" to
                                 "• Fingered (Padrão): Reconhece acordes completos de 3 ou 4 notas.\n" +
                                 "• Single Finger / One Finger: 1 tecla = Maior; +1 tecla preta abaixo = 7ª; +1 tecla branca abaixo = Menor.\n" +
                                 "• On Bass (1+2): Detecta inversões de baixo (ex: C/E, D/F#, G/B) usando a nota mais grave.\n" +
                                 "• Jazz / Organ / Rootless: Permite acordes sem fundamental.\n" +
-                                "• Freeform (OMB 11): Detecta acordes em qualquer região do teclado.\n" +
-                                "• 🔒 Chord Hold ON/OFF: Com Hold ON, o acorde permanece ativo ao tirar a mão esquerda. Com Hold OFF, ao tirar a mão esquerda o som de Split/Lower corta imediatamente sem re-disparar notas!"
+                                "• Freeform (OMB 11): Detecta acordes em qualquer região do teclado."
                         }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -1382,31 +1354,6 @@ fun ArrangerScreen(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    val leftHoldOn = com.example.MidiRhythmState.isLeftHoldEnabled
-                    Button(
-                        onClick = {
-                            val nextHold = !leftHoldOn
-                            viewModel.engine.sendCommand(com.example.domain.arranger.ArrangerCommand.ToggleLeftHold(nextHold))
-                            if (!nextHold) {
-                                com.example.MidiState.isLeftVoiceHoldEnabled = false
-                                com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
-                                com.example.domain.midi.GlobalMidiRouter.resetLeftHandLatch()
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (leftHoldOn) Color(0xFF0277BD) else Color(0xFF455A64)
-                        ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        modifier = Modifier.height(32.dp)
-                    ) {
-                        Text(
-                            if (leftHoldOn) "🔒 Chord Hold: ON" else "🔓 Chord Hold: OFF",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-
                     com.example.domain.models.ChordFingeringMode.values().forEach { mode ->
                         val isSelected = com.example.MidiState.chordFingeringMode == mode
                         Button(
@@ -2878,7 +2825,7 @@ fun ArrangerScreen(
                             modifier = Modifier.size(20.dp),
                             onClick = {
                                 activeHelpPopup = "Registration Memory & Presets" to
-                                    "Salva os timbres de Mão Direita 1/2, Mão Esquerda, Canais do Ritmo (CH 9-16) e parâmetros Synth SF2 sem alterar o arquivo .STY original."
+                                    "Salva os timbres de Mão Direita 1/2, Mão Esquerda e Canais do Ritmo (CH 9-16) sem alterar o arquivo .STY original."
                             }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -3319,7 +3266,6 @@ fun ArrangerScreen(
                 val leftChIdx = com.example.domain.models.VoiceEngine.CH_LEFT
                 val leftVeState = com.example.domain.models.VoiceEngine.channels[leftChIdx]
                 val isSplitOn = com.example.MidiState.isLeftSplitEnabled && leftVeState.isEnabled
-                val isLeftHoldOn = com.example.MidiState.isLeftVoiceHoldEnabled
                 Surface(
                     color = Color(0xFF1A222D),
                     shape = RoundedCornerShape(8.dp),
@@ -3490,7 +3436,6 @@ fun ArrangerScreen(
                     val activeSf = com.example.MidiState.soundFontSynth.getChannelVoice(ch)
                         ?: viewModel.voiceManager.channelSoundFontRemap[ch]
                         ?: ve.soundFontVoice
-                    val hasCustomSynth = com.example.domain.soundfont.synth.SoundFontSynthParamsManager.channelConfigs[ch]?.customEnabled == true
 
                     Surface(
                         color = if (isPartOn) Color(0xFF161F2C) else Color(0xFF10141C),
@@ -3576,7 +3521,7 @@ fun ArrangerScreen(
                                 }
                             }
 
-                            // Linha 2: Botões de Seleção de Timbre (PSR-S750 / SoundFont SF2 / Synth DSP) organizados horizontalmente
+                            // Linha 2: Botões de Seleção de Timbre (PSR-S750 / SoundFont SF2) organizados horizontalmente
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -3614,17 +3559,6 @@ fun ArrangerScreen(
                                             Text("✕", fontSize = 11.sp, color = Color(0xFFEF9A9A), fontWeight = FontWeight.Bold)
                                         }
                                     }
-                                }
-                                Button(
-                                    onClick = { com.example.MidiState.openSynthForChannel(ch) },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (hasCustomSynth) Color(0xFF2E7D32) else Color(0xFF37474F)
-                                    ),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                    shape = RoundedCornerShape(6.dp),
-                                    modifier = Modifier.height(28.dp)
-                                ) {
-                                    Text(if (hasCustomSynth) "🎛️ Synth ⚡" else "🎛️ Synth", fontSize = 10.sp, color = Color.White, maxLines = 1)
                                 }
                             }
 

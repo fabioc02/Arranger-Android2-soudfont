@@ -33,41 +33,52 @@ class ChannelVoiceState(val channel: Int) {
             }
         }
         if (!isEnabled) return
-        if (isSoundFontMode) {
-            val sf = soundFontVoice
-            if (sf != null) {
-                if (MidiState.voiceManager != null) {
-                    MidiState.voiceManager?.setSoundFontMapping(channel, sf)
-                } else {
-                    MidiState.soundFontSynth.setChannelVoice(channel, sf)
-                }
+        val engine = MidiState.soundOutputEngine
+        val sf = if (isSoundFontMode) soundFontVoice else null
+        if (sf != null) {
+            if (MidiState.voiceManager != null) {
+                MidiState.voiceManager?.setSoundFontMapping(channel, sf)
+            } else {
+                MidiState.soundFontSynth.setChannelVoice(channel, sf)
+            }
+            if (engine != com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
+                MidiState.soundFontSynth.controlChange(channel, 64, 0)
+                MidiState.soundFontSynth.controlChange(channel, 66, 0)
+                MidiState.soundFontSynth.controlChange(channel, 72, 64)
+                MidiState.soundFontSynth.controlChange(channel, 73, 64)
                 MidiState.soundFontSynth.controlChange(channel, 7, volume)
+                MidiState.soundFontSynth.controlChange(channel, 11, 127)
                 MidiState.soundFontSynth.controlChange(channel, 10, pan)
                 MidiState.soundFontSynth.controlChange(channel, 91, reverb)
                 MidiState.soundFontSynth.controlChange(channel, 93, chorus)
                 MidiState.soundFontSynth.controlChange(channel, 94, dsp)
-            } else {
-                MidiState.voiceManager?.setVoiceMode(channel, com.example.domain.arranger.ChannelVoiceMode.SOUNDFONT)
+                return
             }
         } else {
             MidiState.voiceManager?.setVoiceMode(channel, com.example.domain.arranger.ChannelVoiceMode.YAMAHA_HARDWARE)
             MidiState.soundFontSynth.setChannelVoice(channel, null)
-            MidiState.sendProgramChange(channel, msb, lsb, pc)
-            MidiState.sendControlChange(channel, 7, volume)
-            MidiState.sendControlChange(channel, 11, 127)
-            MidiState.sendControlChange(channel, 10, pan)
-            MidiState.sendControlChange(channel, 91, reverb)
-            MidiState.sendControlChange(channel, 93, chorus)
-            MidiState.sendControlChange(channel, 94, dsp)
+            com.example.domain.audio.NativeAudioBridge.clearChannelZones(channel)
+            if (engine == com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL) {
+                return
+            }
         }
+
+        // Hardware PSR-S750 voice setup (YAMAHA_HARDWARE or HYBRID_BOTH without SF2) via MidiDispatcher
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 64, 0)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 66, 0)
+        com.example.domain.midi_core.MidiDispatcher.sendProgramChange(channel, msb, lsb, pc)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 7, volume)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 11, 127)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 10, pan)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 72, 64)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 73, 64)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 91, reverb)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 93, chorus)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, 94, dsp)
     }
 
     fun sendControlChange(cc: Int, value: Int) {
-        if (isSoundFontMode && soundFontVoice != null) {
-            MidiState.soundFontSynth.controlChange(channel, cc, value)
-            com.example.domain.audio.NativeAudioBridge.controlChange(channel, cc, value)
-        }
-        MidiState.sendControlChange(channel, cc, value)
+        com.example.domain.midi_core.MidiDispatcher.sendControlChange(channel, cc, value)
     }
 }
 
@@ -103,7 +114,7 @@ object VoiceEngine {
         channels[CH_RIGHT3].lsb = 0
         channels[CH_RIGHT3].pc = 0 // Acoustic Grand Piano (V4 Transient)
         channels[CH_RIGHT3].voiceName = "Acoustic Grand Piano"
-        channels[CH_RIGHT3].volume = 50
+        channels[CH_RIGHT3].volume = 100
         channels[CH_RIGHT3].isEnabled = false // Layer 4 off by default until a 4-voice MultiVoice is selected
 
         // Unused channels 5..8 disabled by default so they never send spurious GrandPiano PC
@@ -193,10 +204,12 @@ object VoiceEngine {
     }
 
     fun restorePanelParts() {
-        // Restore standard full expression and configured volumes
+        // Restore standard full expression, zero stuck sustain, and configured volumes via MidiDispatcher
         for (i in 0..3) {
-            MidiState.sendControlChange(i, 7, channels[i].volume)
-            MidiState.sendControlChange(i, 11, 127)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(i, 64, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(i, 66, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(i, 7, channels[i].volume)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(i, 11, 127)
         }
     }
 }

@@ -151,18 +151,6 @@ fun ExternalMidiControlPanel(onOpenRhythmCreator: (() -> Unit)? = null) {
                                 SoundOutputEngine.HYBRID_BOTH -> SoundOutputEngine.YAMAHA_HARDWARE
                             }
                             MidiState.setSoundOutput(next, context)
-                            val liveIndices = listOf(VoiceEngine.CH_RIGHT1, VoiceEngine.CH_RIGHT2, VoiceEngine.CH_LEFT)
-                            if (next == SoundOutputEngine.SOUNDFONT_INTERNAL) {
-                                liveIndices.forEach { idx ->
-                                    VoiceEngine.channels[idx].isSoundFontMode = true
-                                    VoiceEngine.channels[idx].sendVoiceConfigToDevice()
-                                }
-                            } else if (next == SoundOutputEngine.YAMAHA_HARDWARE) {
-                                liveIndices.forEach { idx ->
-                                    VoiceEngine.channels[idx].isSoundFontMode = false
-                                    VoiceEngine.channels[idx].sendVoiceConfigToDevice()
-                                }
-                            }
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = when (soundEngine) {
@@ -278,38 +266,6 @@ fun ExternalMidiControlPanel(onOpenRhythmCreator: (() -> Unit)? = null) {
                     )
                 }
 
-                Button(
-                    onClick = {
-                        val nextHold = !MidiState.isLeftVoiceHoldEnabled
-                        MidiState.isLeftVoiceHoldEnabled = nextHold
-                        if (nextHold) {
-                            MidiState.isLeftSplitEnabled = true
-                            leftVeState.isEnabled = true
-                            if (MidiState.voice3Assignment != 1 && MidiState.voice3Assignment != 2) {
-                                MidiState.voice3Assignment = 1
-                            }
-                            leftVeState.sendVoiceConfigToDevice()
-                        } else {
-                            com.example.domain.midi.GlobalMidiRouter.releaseHeldLeftVoiceNotes()
-                            com.example.domain.audio.NativeAudioBridge.allNotesOff(leftChIdx)
-                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(leftChIdx, 123, 0)
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (MidiState.isLeftVoiceHoldEnabled) Color(0xFFD84315) else Color(0xFF2C3542)
-                    ),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                    shape = RoundedCornerShape(6.dp),
-                    modifier = Modifier.weight(0.95f).height(34.dp)
-                ) {
-                    Text(
-                        text = if (MidiState.isLeftVoiceHoldEnabled) "🔒 Left Hold: ON" else "🔓 Left Hold",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        maxLines = 1
-                    )
-                }
             }
         }
 
@@ -551,64 +507,6 @@ fun PartControlSection(
                 )
                 
                 Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Oitava:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        Button(
-                            onClick = {
-                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(channelIndex)
-                                state.octaveShift = (state.octaveShift - 1).coerceIn(-3, 3)
-                            },
-                            contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(width = 28.dp, height = 24.dp)
-                        ) { Text("-1", fontSize = 10.sp) }
-                        Text(
-                            text = if (state.octaveShift > 0) "+${state.octaveShift}" else "${state.octaveShift}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 4.dp)
-                        )
-                        Button(
-                            onClick = {
-                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(channelIndex)
-                                state.octaveShift = (state.octaveShift + 1).coerceIn(-3, 3)
-                            },
-                            contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(width = 28.dp, height = 24.dp)
-                        ) { Text("+1", fontSize = 10.sp) }
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Transp:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        Button(
-                            onClick = {
-                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(channelIndex)
-                                state.semitoneShift = (state.semitoneShift - 1).coerceIn(-12, 12)
-                            },
-                            contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(width = 28.dp, height = 24.dp)
-                        ) { Text("-1", fontSize = 10.sp) }
-                        Text(
-                            text = if (state.semitoneShift > 0) "+${state.semitoneShift}st" else "${state.semitoneShift}st",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 4.dp)
-                        )
-                        Button(
-                            onClick = {
-                                com.example.domain.midi.GlobalMidiRouter.releaseChannelShiftedNotes(channelIndex)
-                                state.semitoneShift = (state.semitoneShift + 1).coerceIn(-12, 12)
-                            },
-                            contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(width = 28.dp, height = 24.dp)
-                        ) { Text("+1", fontSize = 10.sp) }
-                    }
-                }
 
                 CcSlider("Volume (CC7)", state.volume, { state.volume = it }, { state.sendControlChange(7, state.volume) })
                 CcSlider("Pan / Balanço (CC10)", state.pan, { state.pan = it }, { state.sendControlChange(10, state.pan) })

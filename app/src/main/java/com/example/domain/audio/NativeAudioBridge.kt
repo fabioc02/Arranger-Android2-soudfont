@@ -1148,21 +1148,47 @@ object NativeAudioBridge {
         val relPc = ((noteFromSrcRoot % 12) + 12) % 12
         val relOctave = if (noteFromSrcRoot >= 0) (noteFromSrcRoot / 12) else ((noteFromSrcRoot - 11) / 12)
 
+        fun foldKorgBass(note: Int, anchorRoot: Int): Int {
+            val lowLim = if (noteLow <= 28) 24 else noteLow.coerceIn(24, 36)
+            val highLim = (if (noteHigh > 36) noteHigh else 60).coerceIn(48, 76)
+            val maxAnchorRoot = minOf(highLim - 12, 47)
+
+            var octaveShift = 0
+            while (anchorRoot + octaveShift < lowLim) octaveShift += 12
+            while (anchorRoot + octaveShift > maxAnchorRoot && (anchorRoot + octaveShift - 12) >= lowLim) octaveShift -= 12
+
+            var foldedRoot = anchorRoot + octaveShift
+            if (octaveBassEnabled && foldedRoot >= 36 && (foldedRoot - 12) >= 24) {
+                octaveShift -= 12
+                foldedRoot -= 12
+            }
+
+            var out = note + octaveShift
+            while (out < 21 && (out + 12) <= 127) out += 12
+            while (out > highLim && (out - 12) >= foldedRoot) out -= 12
+            return out.coerceIn(0, 127)
+        }
+
+        val isSameRootAndChord = (normPlayedRoot == normSrcRoot) && (safeChordId == srcChord.coerceIn(0, 33))
+        if (isSameRootAndChord && (!isBassTrack || !bassToLowest || normBassPedal == normPlayedRoot) && (!closeVoicingEnabled || isBassTrack)) {
+            if (isBassTrack) {
+                val anchorRoot = normSrcRoot + (relOctave * 12)
+                return foldKorgBass(srcMidiNote, anchorRoot)
+            }
+            return srcMidiNote.coerceIn(0, 127)
+        }
+
         if (isBassTrack) {
             if (bassToLowest && normBassPedal != normPlayedRoot && relPc == 0) {
                 var slashDelta = (normBassPedal - normSrcRoot + 12) % 12
-                val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey
+                val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
                 if ((normSrcRoot + slashDelta) > wrapKey) slashDelta -= 12
-                var outBass = srcMidiNote + slashDelta
-                val lowLim = maxOf(noteLow, 28).coerceIn(24, 60)
-                val highLim = minOf(if (noteHigh > 28) noteHigh else 60, maxOf(48 + wrapKey, lowLim + 12)).coerceIn(lowLim, 72)
-                while (outBass > highLim && outBass - 12 >= lowLim) outBass -= 12
-                while (outBass < lowLim && outBass + 12 <= 127) outBass += 12
-                if (octaveBassEnabled && outBass - 12 >= 28) outBass -= 12
-                return outBass.coerceIn(0, 127)
+                val outBass = srcMidiNote + slashDelta
+                return foldKorgBass(outBass, outBass)
             }
 
             val adaptedPc = when (relPc) {
+                0 -> 0
                 3, 4 -> if (safeChordId == 30) 0 else if (safeChordId == 31) 7 else thirdSemis
                 6, 7, 8 -> if (relPc == 7 || fifthSemis != 7) fifthSemis else relPc
                 10, 11 -> if (isTriadOnly) (if (relPc == 11) 0 else 10) else seventhSemis
@@ -1171,26 +1197,22 @@ object NativeAudioBridge {
             val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
             var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
             if ((normSrcRoot + rootDelta) > wrapKey) rootDelta -= 12
-            var outBass = normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc
-            val lowLim = maxOf(noteLow, 28).coerceIn(24, 60)
-            val highLim = minOf(if (noteHigh > 28) noteHigh else 60, maxOf(48 + wrapKey, lowLim + 12)).coerceIn(lowLim, 72)
-            while (outBass > highLim && outBass - 12 >= lowLim) outBass -= 12
-            while (outBass < lowLim && outBass + 12 <= 127) outBass += 12
-            if (octaveBassEnabled && outBass - 12 >= 28) outBass -= 12
-            return outBass.coerceIn(0, 127)
+            val anchorRoot = normSrcRoot + rootDelta + (relOctave * 12)
+            val outBass = anchorRoot + adaptedPc
+            return foldKorgBass(outBass, anchorRoot)
         }
 
         val adaptedPc = when {
             safeChordId == 30 -> 0
             safeChordId == 31 -> if (relPc in 5..9) 7 else 0
-            relPc == 4 -> thirdSemis
-            relPc == 3 && thirdSemis == 4 -> 4
+            relPc == 0 -> 0
+            relPc == 3 || relPc == 4 -> thirdSemis
             relPc == 7 -> fifthSemis
-            relPc == 11 -> if (isTriadOnly) (if (ntt == 2 || nttMode == 3) fifthSemis else 12) else seventhSemis
+            relPc == 10 || relPc == 11 -> if (isTriadOnly) (if (ntt == 2 || nttMode == 2 || nttMode == 3) fifthSemis else 12) else seventhSemis
             else -> relPc
         }
 
-        val useCloseVoicing = closeVoicingEnabled && (ntr == 1 || nttMode == 2 || dstChannel in 11..13)
+        val useCloseVoicing = (closeVoicingEnabled || nttMode == 2) && (ntr == 1 || nttMode == 2 || dstChannel in 11..13)
         var outNote = if (useCloseVoicing) {
             val targetPc = ((normPlayedRoot + adaptedPc) % 12 + 12) % 12
             val srcPc = ((srcMidiNote % 12) + 12) % 12
@@ -1278,7 +1300,7 @@ object NativeAudioBridge {
         }
         val safeTotal = maxOf(1, totalTicks)
         val minGateTicks = if (isDrumTrack) 120 else 45
-        val clockDelta = if (rawOffTick >= rawOnTick && rawOnTick > 0) (rawOffTick - rawOnTick) else 0
+        val clockDelta = if (rawOffTick >= rawOnTick && rawOnTick >= 0) (rawOffTick - rawOnTick) else 0
         val safeBpm = bpm.coerceIn(20f, 300f)
         val nanosPerTick = (60_000_000_000.0 / safeBpm.toDouble()) / 1920.0
         val elapsedNs = maxOf(0L, timestampOffNs - timestampOnNs)

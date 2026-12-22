@@ -291,7 +291,7 @@ class CasmPlaybackEngine(
                 ntt = NTT.CHORD,
                 highKey = 6, // F#
                 noteLowLimit = 40, // E2
-                noteHighLimit = 68, // G#4
+                noteHighLimit = 76, // E5 (evita salto brusco de oitava em Dm/D quando G4->A4=69)
                 retriggerRule = com.example.domain.models.RTR.PITCH_SHIFT,
                 partName = "Chord1",
                 isBassOn = false
@@ -377,8 +377,7 @@ class CasmPlaybackEngine(
             (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KETRON_SD && com.example.MidiState.ketronBassToLowest) ||
             (com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.ROLAND_G8 && com.example.MidiState.rolandBassInversionEnabled)
         val slashBassKey = when {
-            !useSlashBass -> currentChord.rootKey
-            currentBassNote in 0..127 -> (currentBassNote % 12 + 12) % 12
+            useSlashBass && currentBassNote in 0..127 -> (currentBassNote % 12 + 12) % 12
             else -> currentChord.bassKey
         }
         val effectiveDestChord = if (effectiveRule.isBassOn || effectiveRule.destChannel == 10) {

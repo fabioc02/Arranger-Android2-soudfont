@@ -260,22 +260,22 @@ public:
         const ChordToneProfile targetProfile = getChordToneProfile(chordIdx38);
         const ChordToneProfile srcProfile = getChordToneProfile(srcChordIdx38);
 
-        // Short-circuit apenas quando o acorde tocado é estritamente idêntico ao acorde fonte (mesma tônica e mesmo tipo)
-        const bool isSameRootAndChord = (normPlayedRoot == normSrcRoot) && (chordIdx38 == srcChordIdx38);
-        if (isSameRootAndChord && (!isBassTrack || !korgBassToLowest || normBassPedal == normPlayedRoot) && !korgCloseVoicingEnabled) {
-            int32_t directNote = srcMidiNote;
-            if (isBassTrack && korgOctaveBass && (directNote - 12) >= 24) {
-                directNote -= 12;
-            }
-            return std::clamp(directNote, 0, 127);
-        }
-
         // 1+8 (Uníssono/Oitava) e 1+5 (Power Chord): silencia ou redireciona terças/sétimas nas tracks harmônicas
         const int32_t noteFromSrcRoot = srcMidiNote - normSrcRoot;
         const int32_t relPc = ((noteFromSrcRoot % 12) + 12) % 12;
         const int32_t relOctave = (noteFromSrcRoot >= 0)
             ? (noteFromSrcRoot / 12)
             : ((noteFromSrcRoot - 11) / 12);
+
+        // Short-circuit apenas quando o acorde tocado é estritamente idêntico ao acorde fonte (mesma tônica e mesmo tipo)
+        const bool isSameRootAndChord = (normPlayedRoot == normSrcRoot) && (chordIdx38 == srcChordIdx38);
+        if (isSameRootAndChord && (!isBassTrack || !korgBassToLowest || normBassPedal == normPlayedRoot) && (!korgCloseVoicingEnabled || isBassTrack)) {
+            if (isBassTrack) {
+                const int32_t anchorRoot = normSrcRoot + (relOctave * 12);
+                return foldKorgBassNote(srcMidiNote, anchorRoot, noteLow, noteHigh, korgOctaveBass);
+            }
+            return std::clamp(srcMidiNote, 0, 127);
+        }
 
         // ====================================================================
         // MODO GUITARRA KORG / vArranger2 6-STRING ENGINE (NTR == 2)
@@ -321,7 +321,7 @@ public:
                     slashDelta -= 12;
                 }
                 int32_t outBass = srcMidiNote + slashDelta;
-                return foldKorgBassNote(outBass, noteLow, noteHigh, korgWrapAroundKey, korgOctaveBass, slashDelta);
+                return foldKorgBassNote(outBass, outBass, noteLow, noteHigh, korgOctaveBass);
             }
 
             // Adaptação Paralela Cirúrgica da Korg (0x06000cdd):
@@ -368,8 +368,9 @@ public:
                 rootDelta -= 12;
             }
 
-            int32_t outBass = normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc;
-            return foldKorgBassNote(outBass, noteLow, noteHigh, korgWrapAroundKey, korgOctaveBass, rootDelta);
+            const int32_t anchorRoot = normSrcRoot + rootDelta + (relOctave * 12);
+            const int32_t outBass = anchorRoot + adaptedPc;
+            return foldKorgBassNote(outBass, anchorRoot, noteLow, noteHigh, korgOctaveBass);
         }
 
         // ====================================================================
@@ -465,32 +466,39 @@ public:
 private:
     static int32_t foldKorgBassNote(
         int32_t note,
+        int32_t anchorRoot,
         int32_t noteLow,
         int32_t noteHigh,
-        int32_t /* korgWrapAroundKey */,
-        bool korgOctaveBass,
-        int32_t rootDelta = 0
+        bool korgOctaveBass
     ) {
-        // Desloca o limite grave junto com rootDelta negativo para que a Tônica do baixo nunca dobre +12 sozinha
-        // acima da 5ª quando o Wrap-Around joga o riff para baixo:
-        const int32_t shiftedLow = (rootDelta < 0)
-            ? (noteLow + rootDelta)
-            : noteLow;
-        const int32_t lowLim = std::clamp(std::min(shiftedLow, 28), 24, 32);
-        const int32_t highLim = std::clamp(
-            std::max(noteHigh > 28 ? noteHigh : 64, lowLim + 24),
-            lowLim + 16,
-            76
-        );
+        // Piso grave em C1 (24) para evitar salto brusco de -10 semitons entre Dm (26->38) e E (28).
+        const int32_t lowLim = (noteLow <= 28) ? 24 : std::clamp(noteLow, 24, 36);
+        const int32_t highLim = std::clamp(noteHigh > 36 ? noteHigh : 60, 48, 76);
+        const int32_t maxAnchorRoot = std::min(highLim - 12, 47);
 
-        int32_t out = note;
-        while (out > highLim && (out - 12) >= lowLim) {
-            out -= 12;
+        // Dobra o padrão inteiro de baixo pela mesma quantidade de oitavas ancorada na tônica do acorde
+        // para que a 3ª e a 5ª nunca sejam invertidas para baixo da tônica!
+        int32_t octaveShift = 0;
+        while (anchorRoot + octaveShift < lowLim) {
+            octaveShift += 12;
         }
-        while (out < lowLim && (out + 12) <= 127) {
+        while (anchorRoot + octaveShift > maxAnchorRoot && (anchorRoot + octaveShift - 12) >= lowLim) {
+            octaveShift -= 12;
+        }
+
+        int32_t foldedRoot = anchorRoot + octaveShift;
+        // Korg Sub-Octave Bass: desloca o padrão inteiro -12 quando a tônica dobrada >= C2 (36),
+        // produzindo uma escala grave contínua C1(24)..B1(35) sem saltos e sem 5ª abaixo da tônica!
+        if (korgOctaveBass && foldedRoot >= 36 && (foldedRoot - 12) >= 24) {
+            octaveShift -= 12;
+            foldedRoot -= 12;
+        }
+
+        int32_t out = note + octaveShift;
+        while (out < 21 && (out + 12) <= 127) {
             out += 12;
         }
-        if (korgOctaveBass && (out - 12) >= 24) {
+        while (out > highLim && (out - 12) >= foldedRoot) {
             out -= 12;
         }
         return std::clamp(out, 0, 127);
@@ -771,7 +779,7 @@ public:
         const int32_t minGateTicks = isDrumTrack ? 120 : 45;
 
         // 1. Monotonic 1920 PPQN clock delta (immune to loop wrap-around)
-        const int32_t clockDelta = (rawOffTick >= rawOnTick && rawOnTick > 0)
+        const int32_t clockDelta = (rawOffTick >= rawOnTick && rawOnTick >= 0)
             ? (rawOffTick - rawOnTick)
             : 0;
 
@@ -788,8 +796,12 @@ public:
             ? (currentLoopTick - originalLoopTick)
             : std::max(0, safeTotal - originalLoopTick + currentLoopTick);
 
-        int32_t bestMeasured = std::max(clockDelta, timeDelta);
-        if (bestMeasured <= 0) {
+        int32_t bestMeasured = 0;
+        if (clockDelta > 0) {
+            bestMeasured = (timeDelta > 0) ? std::min(clockDelta, timeDelta) : clockDelta;
+        } else if (timeDelta > 0) {
+            bestMeasured = timeDelta;
+        } else {
             bestMeasured = loopDelta;
         }
 

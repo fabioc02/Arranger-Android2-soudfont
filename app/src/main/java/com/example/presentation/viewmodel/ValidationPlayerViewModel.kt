@@ -194,7 +194,7 @@ class ValidationPlayerViewModel : ViewModel() {
         val command = status and 0xF0
         val channel = status and 0x0F
         
-        val isLeftHand = (channel in 0..3) && (data1 <= com.example.MidiState.splitPoint)
+        val isLeftHand = (channel == 2) || ((channel in 0..3) && (data1 <= com.example.MidiState.splitPoint))
 
         val isNoteOn = command == 0x90 && data2 > 0
         val isNoteOff = command == 0x80 || (command == 0x90 && data2 == 0)

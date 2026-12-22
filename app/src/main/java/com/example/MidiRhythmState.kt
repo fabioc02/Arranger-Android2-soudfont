@@ -428,7 +428,7 @@ object MidiRhythmState {
         OMNI("All Channels (Omni)")
     }
 
-    var recordInputSource by mutableStateOf(RecordInputSource.RIGHT_1)
+    var recordInputSource by mutableStateOf(RecordInputSource.ALL_RIGHT)
 
     // 16 channels x 128 notes lookup table for real-time deterministic Note On / Note Off pairing
     private val activeRecordingNotes = arrayOfNulls<RecordedNote>(2048)
@@ -520,17 +520,11 @@ object MidiRhythmState {
         if (!active.isBeingRecorded) return false
         val total = getTotalTicks()
         val elapsedTicks = (creatorCoreState.currentTick.get() - active.rawOnTick).toInt()
-        if (total > 0) {
-            val liveDur = elapsedTicks.coerceIn(240, total)
-            if (liveDur > active.durationTicks) {
-                active.rawDurationTicks = liveDur
-                active.durationTicks = liveDur
-            }
-            if (elapsedTicks >= total) {
-                active.isBeingRecorded = false
-                activePitchNotes[safePitch] = null
-                return false
-            }
+        val elapsedWallNs = kotlin.math.abs(System.nanoTime() - active.timestampNs)
+        if ((total > 0 && elapsedTicks >= total) || elapsedWallNs >= 4_000_000_000L) {
+            active.isBeingRecorded = false
+            activePitchNotes[safePitch] = null
+            return false
         }
         return true
     }
@@ -651,7 +645,7 @@ object MidiRhythmState {
                         currentLoopTick = currentTick,
                         totalTicks = totalTicks,
                         timestampOnNs = previousPitchNote.timestampNs,
-                        timestampOffNs = effectiveTimeNs,
+                        timestampOffNs = if (isPlaying || currentTick == previousPitchNote.originalTick) effectiveTimeNs else 0L,
                         bpm = bpm,
                         isDrumTrack = track.isDrumTrack
                     )
@@ -721,7 +715,7 @@ object MidiRhythmState {
                     currentLoopTick = currentTick,
                     totalTicks = totalTicks,
                     timestampOnNs = activeNote.timestampNs,
-                    timestampOffNs = if (isPlaying) effectiveOffNs else activeNote.timestampNs,
+                    timestampOffNs = effectiveOffNs,
                     bpm = bpm,
                     isDrumTrack = track.isDrumTrack
                 )
@@ -745,8 +739,10 @@ object MidiRhythmState {
             val totalTicks = getTotalTicks()
             val tick = if (totalTicks > 0) (currentTick % totalTicks) else 0
             if (command == 0xB0) {
-                // Ignore bank selects (0, 32) and channel mode / reset messages (120..127) during performance recording
-                if (data1 !in listOf(0, 32, 120, 121, 122, 123, 124, 125, 126, 127)) {
+                // Ignore bank selects (0, 32), sostenuto/release (66, 72), and channel mode / reset messages (120..127);
+                // CC#64 is recorded as a CC event for MIDI fidelity but clamped to 0 on style loop playback in StyleCreatorEngine/ArrangerEngine.
+                val isBlockedStyleCc = data1 in listOf(0, 32, 66, 72, 120, 121, 122, 123, 124, 125, 126, 127)
+                if (!isBlockedStyleCc) {
                     track.addCC(RecordedCC(tick, data1, data2))
                 }
             } else if (command == 0xE0) {
@@ -904,6 +900,16 @@ object MidiRhythmState {
 
     fun selectTrack(index: Int, sendMidiVoice: Boolean = true) {
         if (index in tracks.indices) {
+            if (index != selectedTrackIndex) {
+                val prevTrack = tracks.getOrNull(selectedTrackIndex)
+                com.example.domain.midi.GlobalMidiRouter.releaseCreatorMonitoredNotes()
+                clearActiveNotes()
+                if (prevTrack != null) {
+                    val prevCh = (prevTrack.channel - 1).coerceIn(0, 15)
+                    com.example.domain.midi_core.MidiDispatcher.sendControlChange(prevCh, 64, 0)
+                    com.example.domain.midi_core.MidiDispatcher.sendControlChange(prevCh, 66, 0)
+                }
+            }
             selectedTrackIndex = index
             val track = tracks[index]
             com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel =
@@ -921,6 +927,13 @@ object MidiRhythmState {
     private val channelVoiceAppliedKeys = java.util.concurrent.ConcurrentHashMap<Int, String>()
 
     fun sendXgPartModeForTrack(ch: Int, isDrumTrack: Boolean) {
+        val engine = MidiState.soundOutputEngine
+        if (engine == com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL) return
+        if (engine == com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH &&
+            com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(ch)
+        ) {
+            return
+        }
         // Yamaha PSR-S750/S950 Data List p. 87 & 89-90:
         // 0x00 = NORMAL
         // 0x01 = DRUM (Read-only internal kit, ignores Drum Setup)
@@ -931,12 +944,18 @@ object MidiRhythmState {
         } else {
             0x00.toByte()
         }
-        MidiState.sendSysEx(byteArrayOf(0xF0.toByte(), 0x43, 0x10, 0x4C, 0x08, ch.toByte(), 0x07, setupNum, 0xF7.toByte()))
+        com.example.domain.midi_core.MidiDispatcher.sendSysEx(
+            byteArrayOf(0xF0.toByte(), 0x43, 0x10, 0x4C, 0x08, ch.toByte(), 0x07, setupNum, 0xF7.toByte())
+        )
     }
 
     fun applyDrumTuningToChannel(ch: Int, drumParams: Map<Int, DrumKeyParams>) {
         if (drumParams.isEmpty()) return
         val setupByte: Byte = if (ch == 8) 0x31.toByte() else 0x30.toByte()
+        val engine = MidiState.soundOutputEngine
+        val sendHwDrumSysEx = engine == com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE ||
+            (engine == com.example.domain.soundfont.model.SoundOutputEngine.HYBRID_BOTH &&
+                !com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(ch))
         drumParams.forEach { (key, params) ->
             com.example.MidiState.liveDrumParams[key] = params
             com.example.domain.audio.NativeAudioBridge.setDrumKeyTuning(
@@ -959,13 +978,15 @@ object MidiRhythmState {
             sendDrumNRPN(28, params.pan)
             sendDrumNRPN(29, params.reverb)
             sendDrumNRPN(30, params.chorus)
-            val sysexHeader = byteArrayOf(0xF0.toByte(), 0x43, 0x10, 0x4C, setupByte, (key and 0x7F).toByte())
-            MidiState.sendSysEx(sysexHeader + byteArrayOf(0, (params.pitchCoarse and 0x7F).toByte(), 0xF7.toByte()))
-            MidiState.sendSysEx(sysexHeader + byteArrayOf(1, (params.pitchFine and 0x7F).toByte(), 0xF7.toByte()))
-            MidiState.sendSysEx(sysexHeader + byteArrayOf(2, (params.level and 0x7F).toByte(), 0xF7.toByte()))
-            MidiState.sendSysEx(sysexHeader + byteArrayOf(4, (params.pan and 0x7F).toByte(), 0xF7.toByte()))
-            MidiState.sendSysEx(sysexHeader + byteArrayOf(5, (params.reverb and 0x7F).toByte(), 0xF7.toByte()))
-            MidiState.sendSysEx(sysexHeader + byteArrayOf(6, (params.chorus and 0x7F).toByte(), 0xF7.toByte()))
+            if (sendHwDrumSysEx) {
+                val sysexHeader = byteArrayOf(0xF0.toByte(), 0x43, 0x10, 0x4C, setupByte, (key and 0x7F).toByte())
+                com.example.domain.midi_core.MidiDispatcher.sendSysEx(sysexHeader + byteArrayOf(0, (params.pitchCoarse and 0x7F).toByte(), 0xF7.toByte()))
+                com.example.domain.midi_core.MidiDispatcher.sendSysEx(sysexHeader + byteArrayOf(1, (params.pitchFine and 0x7F).toByte(), 0xF7.toByte()))
+                com.example.domain.midi_core.MidiDispatcher.sendSysEx(sysexHeader + byteArrayOf(2, (params.level and 0x7F).toByte(), 0xF7.toByte()))
+                com.example.domain.midi_core.MidiDispatcher.sendSysEx(sysexHeader + byteArrayOf(4, (params.pan and 0x7F).toByte(), 0xF7.toByte()))
+                com.example.domain.midi_core.MidiDispatcher.sendSysEx(sysexHeader + byteArrayOf(5, (params.reverb and 0x7F).toByte(), 0xF7.toByte()))
+                com.example.domain.midi_core.MidiDispatcher.sendSysEx(sysexHeader + byteArrayOf(6, (params.chorus and 0x7F).toByte(), 0xF7.toByte()))
+            }
         }
     }
 
@@ -975,6 +996,7 @@ object MidiRhythmState {
             MidiState.soundFontSynth.setChannelDrumMode(ch, track.isDrumTrack)
             MidiState.soundFontSynth.setChannelRoundRobin(ch, track.roundRobinEnabled && track.isDrumTrack)
 
+            val engine = MidiState.soundOutputEngine
             val sf = track.soundFontVoice
             if (sf != null) {
                 MidiState.soundFontSynth.setChannelVoice(ch, sf)
@@ -992,6 +1014,9 @@ object MidiRhythmState {
                     ve.dsp = track.dsp
                 }
                 MidiState.soundFontSynth.controlChange(ch, 64, 0)
+                MidiState.soundFontSynth.controlChange(ch, 66, 0)
+                MidiState.soundFontSynth.controlChange(ch, 72, 64)
+                MidiState.soundFontSynth.controlChange(ch, 73, 64)
                 MidiState.soundFontSynth.controlChange(ch, 7, track.volume)
                 MidiState.soundFontSynth.controlChange(ch, 11, 127)
                 MidiState.soundFontSynth.controlChange(ch, 10, track.pan)
@@ -1010,13 +1035,14 @@ object MidiRhythmState {
                     MidiState.soundFontRepository.preloadActiveRhythmAndParts(rhythmVoices, liveVoices)
                 }
 
-                // Se o usuário estiver no Motor Yamaha (YAMAHA_HARDWARE), envia também o Program Change e CCs para o hardware Yamaha,
-                // mas PRESERVA o mapeamento SoundFont no VoiceEngine e no VoiceManager para que o timbre não se perca ao salvar!
-                if (MidiState.soundOutputEngine != com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
+                // Em modo SoundFont ou Híbrido, pista com SoundFont atribuído toca 100% no motor interno (zero MIDI para o PSR-S750).
+                // Em modo YAMAHA_HARDWARE, preserva os metadados do SoundFont mas configura o timbre interno do Yamaha!
+                if (engine != com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
                     return
                 }
             } else {
                 MidiState.soundFontSynth.setChannelVoice(ch, null)
+                com.example.domain.audio.NativeAudioBridge.clearChannelZones(ch)
 
                 // Yamaha PSR-S750 Hardware / Hybrid Yamaha Voice:
                 val resolvedYamahaVoice = (InstrumentDatabase.drumKits + InstrumentDatabase.instruments).firstOrNull {
@@ -1049,6 +1075,11 @@ object MidiRhythmState {
                     vm.channelReverbs[ch] = track.reverb
                     vm.channelChoruses[ch] = track.chorus
                 }
+
+                // Em modo SOMENTE SOUNDFONT, pistas sem SoundFont atribuído ficam totalmente silenciadas (nem hardware, nem Oboe)
+                if (engine == com.example.domain.soundfont.model.SoundOutputEngine.SOUNDFONT_INTERNAL) {
+                    return
+                }
             }
 
             val key = "$ch:${track.bankMsb}:${track.bankLsb}:${track.program}:${track.isDrumTrack}"
@@ -1066,6 +1097,10 @@ object MidiRhythmState {
                 sendXgPartModeForTrack(ch, track.isDrumTrack)
                 com.example.domain.midi_core.MidiDispatcher.sendProgramChange(ch, track.bankMsb, track.bankLsb, track.program)
             }
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 64, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 66, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 72, 64)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 73, 64)
             com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 7, track.volume)
             com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 11, 127)
             com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 10, track.pan)

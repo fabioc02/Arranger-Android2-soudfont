@@ -727,12 +727,14 @@ object MultiVoicePresetBank {
             } else {
                 MidiState.voiceManager?.channelRemap?.put(chIndex, voice.toDomainVoice())
             }
-            MidiState.sendProgramChange(chIndex, voice.msb, voice.lsb, voice.pc)
-            MidiState.sendControlChange(chIndex, 7, chState.volume)
-            MidiState.sendControlChange(chIndex, 10, chState.pan)
-            MidiState.sendControlChange(chIndex, 91, chState.reverb)
-            MidiState.sendControlChange(chIndex, 93, chState.chorus)
-            MidiState.sendControlChange(chIndex, 94, chState.dsp)
+            com.example.domain.midi_core.MidiDispatcher.sendProgramChange(chIndex, voice.msb, voice.lsb, voice.pc)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 64, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 66, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 7, chState.volume)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 10, chState.pan)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 91, chState.reverb)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 93, chState.chorus)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 94, chState.dsp)
         } else if (pid != null) {
             allPresets.firstOrNull { it.id == pid }?.let { applyPreset(it) }
         }
@@ -1044,13 +1046,6 @@ object MultiVoicePresetBank {
                 vm.setReverb(chIndex, chState.reverb)
                 vm.setChorus(chIndex, chState.chorus)
             }
-            // Sempre envia o Bank Select MSB/LSB + Program Change + CCs para o hardware Yamaha PSR-S750 (importante para Modo Yamaha e Modo Híbrido!)
-            MidiState.sendProgramChange(chIndex, resolvedYamaha.msb, resolvedYamaha.lsb, resolvedYamaha.pc)
-            MidiState.sendControlChange(chIndex, 7, chState.volume)
-            MidiState.sendControlChange(chIndex, 10, chState.pan)
-            MidiState.sendControlChange(chIndex, 91, chState.reverb)
-            MidiState.sendControlChange(chIndex, 93, chState.chorus)
-            MidiState.sendControlChange(chIndex, 94, chState.dsp)
             chState.sendVoiceConfigToDevice()
             // Envia CC#1 (Modulation) configurado pelo MultiVoice (ex: Mod 100 no Hammond Organ #15)
             com.example.domain.midi_core.MidiDispatcher.sendControlChange(chIndex, 1, spec.modulation.coerceIn(0, 127))

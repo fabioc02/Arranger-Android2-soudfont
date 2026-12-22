@@ -18,20 +18,22 @@ object MidiDispatcher {
     }
 
     fun isSoundFontChannel(channel: Int): Boolean {
-        if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.PREVIEW_CHANNEL ||
-            channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
-            return com.example.MidiState.soundFontSynth.isChannelSoundFont(channel) ||
-                com.example.MidiState.soundOutputEngine != SoundOutputEngine.YAMAHA_HARDWARE
+        val engine = com.example.MidiState.soundOutputEngine
+        if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.PREVIEW_CHANNEL) {
+            return true
+        }
+        if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
+            return engine == SoundOutputEngine.SOUNDFONT_INTERNAL ||
+                (engine == SoundOutputEngine.HYBRID_BOTH && com.example.MidiState.soundFontSynth.isChannelSoundFont(channel))
+        }
+        if (engine == SoundOutputEngine.YAMAHA_HARDWARE) {
+            return false
         }
         val ve = com.example.domain.models.VoiceEngine.channels.getOrNull(channel)
         if (ve != null && !ve.isEnabled) {
             return false
         }
-        if (com.example.MidiState.soundFontSynth.isChannelSoundFont(channel)) return true
-        if (com.example.MidiState.voiceManager?.isChannelSoundFont(channel) == true) return true
-        if (ve != null && ve.isEnabled && ve.isSoundFontMode && ve.soundFontVoice != null) return true
-        if (hasTrackSoundFont(channel)) return true
-        return false
+        return hasExplicitSoundFont(channel)
     }
 
     fun hasExplicitSoundFont(channel: Int): Boolean {
@@ -39,14 +41,35 @@ object MidiDispatcher {
             channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
             return com.example.MidiState.soundFontSynth.isChannelSoundFont(channel)
         }
-        val ve = com.example.domain.models.VoiceEngine.channels.getOrNull(channel)
-        if (ve != null && !ve.isEnabled) {
-            return false
-        }
         if (com.example.MidiState.soundFontSynth.isChannelSoundFont(channel)) return true
         if (com.example.MidiState.voiceManager?.isChannelSoundFont(channel) == true) return true
-        if (ve != null && ve.isEnabled && ve.isSoundFontMode && ve.soundFontVoice != null) return true
+        val ve = com.example.domain.models.VoiceEngine.channels.getOrNull(channel)
+        if (ve != null && ve.isSoundFontMode && ve.soundFontVoice != null) return true
         return hasTrackSoundFont(channel)
+    }
+
+    private fun shouldSendToInternal(channel: Int, hasSf: Boolean, engine: SoundOutputEngine): Boolean {
+        if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.PREVIEW_CHANNEL) {
+            return true
+        }
+        if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) {
+            return engine == SoundOutputEngine.SOUNDFONT_INTERNAL ||
+                (engine == SoundOutputEngine.HYBRID_BOTH && hasSf)
+        }
+        return when (engine) {
+            SoundOutputEngine.YAMAHA_HARDWARE -> false
+            SoundOutputEngine.HYBRID_BOTH -> hasSf
+            SoundOutputEngine.SOUNDFONT_INTERNAL -> hasSf
+        }
+    }
+
+    private fun shouldSendControllerToHardware(channel: Int, hasSf: Boolean, engine: SoundOutputEngine): Boolean {
+        if (channel !in 0..15) return false
+        return when (engine) {
+            SoundOutputEngine.SOUNDFONT_INTERNAL -> false
+            SoundOutputEngine.YAMAHA_HARDWARE -> true
+            SoundOutputEngine.HYBRID_BOTH -> !hasSf
+        }
     }
 
     private fun dispatchInternalNoteOn(channel: Int, note: Int, velocity: Int) {
@@ -90,6 +113,9 @@ object MidiDispatcher {
     }
 
     private fun shouldSendNoteToHardware(channel: Int, hasSf: Boolean, engine: SoundOutputEngine): Boolean {
+        if (engine == SoundOutputEngine.SOUNDFONT_INTERNAL) {
+            return false
+        }
         if (channel in 0..3 && !com.example.MidiRhythmState.isLocalControlOff && !com.example.domain.midi.GlobalMidiRouter.enableLiveMidiEcho) {
             // Quando Local Control está ON no Yamaha PSR-S750, as teclas físicas já soam nativamente no teclado
             // pelo Canal 1 (Right 1). Reenviar NoteOn/NoteOff de volta pelos canais 0..3 via USB MIDI gera
@@ -97,9 +123,9 @@ object MidiDispatcher {
             return false
         }
         return when (engine) {
-            SoundOutputEngine.SOUNDFONT_INTERNAL -> !hasSf && channel != com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL
-            SoundOutputEngine.YAMAHA_HARDWARE -> !hasSf
-            SoundOutputEngine.HYBRID_BOTH -> !hasSf || channel in 8..15
+            SoundOutputEngine.SOUNDFONT_INTERNAL -> false
+            SoundOutputEngine.YAMAHA_HARDWARE -> true
+            SoundOutputEngine.HYBRID_BOTH -> !hasSf
         }
     }
 
@@ -113,7 +139,7 @@ object MidiDispatcher {
         }
         val engine = com.example.MidiState.soundOutputEngine
         val hasSf = hasExplicitSoundFont(channel)
-        if (hasSf || (engine == SoundOutputEngine.SOUNDFONT_INTERNAL && channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL)) {
+        if (shouldSendToInternal(channel, hasSf, engine)) {
             dispatchInternalNoteOn(channel, note, velocity)
         }
         if (shouldSendNoteToHardware(channel, hasSf, engine)) {
@@ -129,11 +155,13 @@ object MidiDispatcher {
         }
         val engine = com.example.MidiState.soundOutputEngine
         val hasSf = hasExplicitSoundFont(channel)
-        if (hasSf || (engine == SoundOutputEngine.SOUNDFONT_INTERNAL && channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL)) {
+        val hasActiveVoice = com.example.MidiState.soundFontSynth.hasActiveVoiceOnChannel(channel)
+        if (com.example.MidiState.oboeAudioBackend.isNativeActive || hasActiveVoice || shouldSendToInternal(channel, hasSf, engine)) {
             dispatchInternalNoteOff(channel, note)
         }
-        if (shouldSendNoteToHardware(channel, hasSf, engine) || (channel in 8..15 && !hasSf)) {
-            val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
+        val hwCh = if (channel == com.example.domain.soundfont.synth.SoundFontSynthEngine.METRONOME_CHANNEL) 9 else channel
+        val isHwNoteActive = hwCh in 0..15 && com.example.MidiState.safetyManager.isNoteActive(hwCh, note)
+        if (isHwNoteActive || shouldSendNoteToHardware(channel, hasSf, engine)) {
             com.example.MidiState.sendNoteOff(hwCh, note, velocity, targetTimeNs)
         }
     }
@@ -142,10 +170,13 @@ object MidiDispatcher {
         val engine = com.example.MidiState.soundOutputEngine
         val hasSf = hasExplicitSoundFont(channel)
 
-        if (channel in 0..15 && (engine != SoundOutputEngine.SOUNDFONT_INTERNAL || !hasSf)) {
+        if (shouldSendControllerToHardware(channel, hasSf, engine)) {
             com.example.MidiState.sendControlChange(channel, cc, value, targetTimeNs)
         }
-        if (engine != SoundOutputEngine.YAMAHA_HARDWARE || hasSf) {
+        val isSafetyReleaseCc = (cc == 64 && value == 0) || (cc == 66 && value == 0) || cc == 120 || cc == 123
+        if (shouldSendToInternal(channel, hasSf, engine) ||
+            (isSafetyReleaseCc && (com.example.MidiState.oboeAudioBackend.isNativeActive || com.example.MidiState.soundFontSynth.hasActiveVoiceOnChannel(channel)))
+        ) {
             dispatchInternalControlChange(channel, cc, value)
         }
     }
@@ -154,10 +185,10 @@ object MidiDispatcher {
         val engine = com.example.MidiState.soundOutputEngine
         val hasSf = hasExplicitSoundFont(channel)
 
-        if (channel in 0..15 && (engine != SoundOutputEngine.SOUNDFONT_INTERNAL || !hasSf)) {
+        if (shouldSendControllerToHardware(channel, hasSf, engine)) {
             com.example.MidiState.sendProgramChange(channel, bankMsb, bankLsb, program)
         }
-        if (engine != SoundOutputEngine.YAMAHA_HARDWARE || hasSf) {
+        if (shouldSendToInternal(channel, hasSf, engine)) {
             com.example.MidiState.soundFontSynth.bankSelect(channel, bankMsb)
             com.example.MidiState.soundFontSynth.programChange(channel, program)
             com.example.domain.audio.NativeAudioBridge.programChange(channel, program)
@@ -175,17 +206,28 @@ object MidiDispatcher {
         val hasSf = hasExplicitSoundFont(channel)
         val bendVal = (msb shl 7) or lsb
 
-        if (channel in 0..15 && (engine != SoundOutputEngine.SOUNDFONT_INTERNAL || !hasSf)) {
+        if (shouldSendControllerToHardware(channel, hasSf, engine)) {
             com.example.MidiState.sendPitchBend(channel, lsb, msb, targetTimeNs)
         }
-        if (engine != SoundOutputEngine.YAMAHA_HARDWARE || hasSf) {
+        if (shouldSendToInternal(channel, hasSf, engine)) {
             com.example.MidiState.soundFontSynth.pitchBend(channel, bendVal)
         }
     }
 
+    fun sendChannelPressure(channel: Int, pressure: Int, targetTimeNs: Long = 0L) {
+        val engine = com.example.MidiState.soundOutputEngine
+        val hasSf = hasExplicitSoundFont(channel)
+        if (shouldSendControllerToHardware(channel, hasSf, engine)) {
+            com.example.MidiState.sendChannelPressure(channel, pressure, targetTimeNs)
+        }
+    }
+
     fun sendSysEx(data: ByteArray) {
-        com.example.MidiState.sendSysEx(data)
-        if (com.example.MidiState.soundOutputEngine != SoundOutputEngine.YAMAHA_HARDWARE) {
+        val engine = com.example.MidiState.soundOutputEngine
+        if (engine != SoundOutputEngine.SOUNDFONT_INTERNAL) {
+            com.example.MidiState.sendSysEx(data)
+        }
+        if (engine != SoundOutputEngine.YAMAHA_HARDWARE) {
             com.example.MidiState.soundFontSynth.sysEx(data)
         }
     }

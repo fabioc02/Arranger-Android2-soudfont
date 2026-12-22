@@ -189,7 +189,7 @@ fun DrumSetupDialog(onDismiss: () -> Unit) {
                 (value and 0x7F).toByte(),
                 0xF7.toByte()
             )
-            MidiState.sendSysEx(sysex)
+            MidiDispatcher.sendSysEx(sysex)
         }
     }
 

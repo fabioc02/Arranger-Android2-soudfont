@@ -71,17 +71,6 @@ object CasmWriter {
             writeCC(trackData, 0, outCh, 93, track.chorus)
             writeCC(trackData, 0, outCh, 94, track.dsp)
 
-            // Write configured Synth SF2 parameters (Cutoff, Resonance, ADSR, Vibrato) as standard MIDI CCs
-            val synthCfg = com.example.domain.soundfont.synth.SoundFontSynthParamsManager.getChannelConfig(outCh)
-            if (synthCfg.customEnabled) {
-                val synthCCs = com.example.domain.soundfont.synth.SoundFontSynthParamsManager.configToMidiCCs(synthCfg)
-                for ((ccNum, ccVal) in synthCCs) {
-                    if (ccNum != 91 && ccNum != 93) {
-                        writeCC(trackData, 0, outCh, ccNum, ccVal)
-                    }
-                }
-            }
-
             // Drum Params (NRPN & SysEx) AFTER Program Change (PSR-S750 Data List p. 90)
             if (track.isDrumTrack) {
                 val setupNumber = if (outCh == 8) 1 else 0

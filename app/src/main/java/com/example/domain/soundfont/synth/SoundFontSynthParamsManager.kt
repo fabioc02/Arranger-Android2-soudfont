@@ -435,41 +435,17 @@ object SoundFontSynthParamsManager {
     }
 
     fun getChannelConfig(channel: Int): ChannelSynthConfig {
-        val ch = channel.coerceIn(0, 16)
-        return channelConfigs[ch] ?: ChannelSynthConfig()
+        return ChannelSynthConfig(customEnabled = false, presetName = "Original do SF2")
     }
 
     fun getVoiceConfig(voiceId: String): ChannelSynthConfig? {
-        return voiceConfigs[voiceId]
+        return null
     }
 
     fun configToMidiCCs(config: ChannelSynthConfig): Map<Int, Int> {
-        if (!config.customEnabled) {
-            return mapOf(
-                91 to config.reverbSend.coerceIn(0, 127),
-                93 to config.chorusSend.coerceIn(0, 127)
-            )
-        }
-        val cutoffNorm = (kotlin.math.ln((config.cutoffHz.coerceIn(80f, 18000f) / 80f).toDouble()) / kotlin.math.ln(225.0)).toFloat().coerceIn(0f, 1f)
-        val resNorm = (config.resonance.coerceIn(0f, 0.92f) / 0.92f).coerceIn(0f, 1f)
-        val attNorm = (kotlin.math.ln((config.attackSec.coerceIn(0.001f, 3.0f) / 0.001f).toDouble()) / kotlin.math.ln(3000.0)).toFloat().coerceIn(0f, 1f)
-        val decNorm = (kotlin.math.ln((config.decaySec.coerceIn(0.02f, 10.0f) / 0.02f).toDouble()) / kotlin.math.ln(500.0)).toFloat().coerceIn(0f, 1f)
-        val relNorm = (kotlin.math.ln((config.releaseSec.coerceIn(0.01f, 6.0f) / 0.01f).toDouble()) / kotlin.math.ln(600.0)).toFloat().coerceIn(0f, 1f)
-        val vibRateNorm = ((config.vibratoRateHz.coerceIn(0.5f, 14.0f) - 0.5f) / 13.5f).coerceIn(0f, 1f)
-        val vibDepthNorm = (config.vibratoDepthCents.coerceIn(0f, 100f) / 100f).coerceIn(0f, 1f)
-        val vibDelayNorm = (config.vibratoDelaySec.coerceIn(0f, 2.0f) / 2.0f).coerceIn(0f, 1f)
-
         return mapOf(
-            74 to (cutoffNorm * 127f).toInt().coerceIn(0, 127),
-            71 to (resNorm * 127f).toInt().coerceIn(0, 127),
-            73 to (attNorm * 127f).toInt().coerceIn(0, 127),
-            75 to (decNorm * 127f).toInt().coerceIn(0, 127),
-            72 to (relNorm * 127f).toInt().coerceIn(0, 127),
-            76 to (vibRateNorm * 127f).toInt().coerceIn(0, 127),
-            77 to (vibDepthNorm * 127f).toInt().coerceIn(0, 127),
-            78 to (vibDelayNorm * 127f).toInt().coerceIn(0, 127),
-            91 to config.reverbSend.coerceIn(0, 127),
-            93 to config.chorusSend.coerceIn(0, 127)
+            91 to 0,
+            93 to 0
         )
     }
 
@@ -480,51 +456,15 @@ object SoundFontSynthParamsManager {
         saveToVoiceProfile: Boolean = autoBindToVoiceFile
     ) {
         val ch = channel.coerceIn(0, 16)
-        applyConfigToNativeChannel(ch, config)
-        if (ch != 16) {
-            applyConfigToNativeChannel(16, config)
-        }
+        val bypassCfg = ChannelSynthConfig(customEnabled = false, presetName = "Original do SF2")
+        applyConfigToNativeChannel(ch, bypassCfg)
         runOnMain {
-            channelConfigs[ch] = config
-            if (saveToVoiceProfile && activeVoice != null) {
-                voiceConfigs[activeVoice.id] = config
-            }
-            if (ch != 16) {
-                channelConfigs[16] = config
-            }
-            saveToPrefs()
-        }
-        // Sync to active RhythmTrack in Style Creator so parameters are recorded/saved into the style
-        if (ch in 0..15) {
-            try {
-                val ccs = configToMidiCCs(config)
-                val targetTick = if (com.example.MidiRhythmState.isRecording) {
-                    val total = com.example.MidiRhythmState.getTotalTicks()
-                    if (total > 0) (com.example.MidiRhythmState.currentTick % total) else 0
-                } else 0
-
-                val synthCcNums = setOf(64, 71, 72, 73, 74, 75, 76, 77, 78, 91, 93)
-                val allSectionTracks = com.example.MidiRhythmState.sectionTracks.values.flatten()
-                allSectionTracks.filter { it.channel - 1 == ch }.forEach { track ->
-                    track.reverb = config.reverbSend.coerceIn(0, 127)
-                    track.chorus = config.chorusSend.coerceIn(0, 127)
-                    // Remove old conflicting synth/sustain CCs so previous settings don't override new envelope
-                    track.ccEvents = track.ccEvents.filter { it.cc !in synthCcNums }
-                    if (config.customEnabled) {
-                        for ((ccNum, ccVal) in ccs) {
-                            track.addCC(com.example.RecordedCC(targetTick, ccNum, ccVal))
-                        }
-                    }
-                }
-            } catch (_: Throwable) {
-            }
+            channelConfigs[ch] = bypassCfg
         }
     }
 
     fun onVoiceAssignedToChannel(channel: Int, voice: SoundFontVoice?) {
         val ch = channel.coerceIn(0, 16)
-        // Always start newly assigned SoundFonts in 100% pure original SF2 bypass mode (no automatic synth/sustain/reverb override!)
-        // Only apply custom synth parameters if the user manually adjusts them afterwards in the Synth SF2 screen.
         val originalCfg = ChannelSynthConfig(
             customEnabled = false,
             presetName = "Original do SF2",
@@ -535,37 +475,17 @@ object SoundFontSynthParamsManager {
             channelConfigs[ch] = originalCfg
         }
         NativeAudioBridge.resetChannelSynthParams(ch)
-        NativeAudioBridge.controlChange(ch, 64, 0) // Ensure Sustain Pedal is OFF
+        NativeAudioBridge.controlChange(ch, 64, 0)
         NativeAudioBridge.controlChange(ch, 91, 0)
         NativeAudioBridge.controlChange(ch, 93, 0)
     }
 
     fun applyConfigToNativeChannel(channel: Int, config: ChannelSynthConfig) {
         val ch = channel.coerceIn(0, 16)
-        NativeAudioBridge.setChannelSynthParams(
-            channel = ch,
-            customEnabled = config.customEnabled,
-            attackSec = config.attackSec,
-            holdSec = config.holdSec,
-            decaySec = config.decaySec,
-            sustainLevel = config.sustainLevel,
-            releaseSec = config.releaseSec,
-            cutoffHz = config.cutoffHz,
-            resonance = config.resonance,
-            filterType = config.filterType,
-            velToFilter = config.velToFilter,
-            filterEnvAmount = config.filterEnvAmount,
-            vibratoDepthCents = config.vibratoDepthCents,
-            vibratoRateHz = config.vibratoRateHz,
-            vibratoDelaySec = config.vibratoDelaySec,
-            coarseTuneSemis = config.coarseTuneSemis,
-            fineTuneCents = config.fineTuneCents,
-            velSensitivity = config.velSensitivity,
-            stereoWidth = config.stereoWidth,
-            driveGain = config.driveGain
-        )
-        NativeAudioBridge.controlChange(ch, 91, config.reverbSend.coerceIn(0, 127))
-        NativeAudioBridge.controlChange(ch, 93, config.chorusSend.coerceIn(0, 127))
+        NativeAudioBridge.resetChannelSynthParams(ch)
+        NativeAudioBridge.controlChange(ch, 64, 0)
+        NativeAudioBridge.controlChange(ch, 91, 0)
+        NativeAudioBridge.controlChange(ch, 93, 0)
     }
 
     fun updateMasterReverb(roomSize: Float, damping: Float, wetScale: Float) {
@@ -599,9 +519,9 @@ object SoundFontSynthParamsManager {
     fun resetChannel(channel: Int, activeVoice: SoundFontVoice? = null) {
         val ch = channel.coerceIn(0, 16)
         val defaultCfg = ChannelSynthConfig(customEnabled = false, presetName = "Original do SF2")
-        updateChannelConfig(ch, defaultCfg, activeVoice, saveToVoiceProfile = true)
+        updateChannelConfig(ch, defaultCfg, activeVoice, saveToVoiceProfile = false)
         NativeAudioBridge.resetChannelSynthParams(ch)
-        NativeAudioBridge.controlChange(ch, 64, 0) // Force Sustain Pedal OFF
+        NativeAudioBridge.controlChange(ch, 64, 0)
         NativeAudioBridge.allNotesOff(ch)
         if (ch != 16) {
             NativeAudioBridge.resetChannelSynthParams(16)
@@ -611,28 +531,12 @@ object SoundFontSynthParamsManager {
     }
 
     fun applyDryNoSustainToChannel(channel: Int, activeVoice: SoundFontVoice? = null) {
-        val ch = channel.coerceIn(0, 16)
-        val dryCfg = (channelConfigs[ch] ?: ChannelSynthConfig()).copy(
-            customEnabled = true,
-            attackSec = 0.001f,
-            holdSec = 0.01f,
-            decaySec = 0.14f,
-            sustainLevel = 0.0f,
-            releaseSec = 0.06f,
-            reverbSend = 0,
-            presetName = "Seco (Sem Sustain)"
-        )
-        updateChannelConfig(ch, dryCfg, activeVoice, saveToVoiceProfile = true)
-        NativeAudioBridge.controlChange(ch, 64, 0)
-        NativeAudioBridge.allNotesOff(ch)
+        resetChannel(channel, activeVoice)
     }
 
     fun syncChannelToNative(channel: Int) {
         val ch = channel.coerceIn(0, 16)
-        val cfg = channelConfigs[ch]
-        if (cfg != null) {
-            applyConfigToNativeChannel(ch, cfg)
-        }
+        applyConfigToNativeChannel(ch, ChannelSynthConfig(customEnabled = false))
     }
 
     fun syncAllToNative() {

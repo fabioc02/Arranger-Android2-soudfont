@@ -47,6 +47,7 @@ import android.media.midi.MidiReceiver
 import android.media.midi.MidiDevice
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.ui.theme.MyApplicationTheme
@@ -222,6 +223,13 @@ object MidiState {
      * todos os timbres de Mão Direita/Esquerda e Ritmo para que o teclado responda limpa e imediatamente.
      */
     fun setLocalControlOff(enabled: Boolean) {
+        com.example.domain.midi.GlobalMidiRouter.releaseAllLiveNotesAndSustain()
+        safetyManager.panicMidi()
+        for (ch in 0..15) {
+            sendRawControlChange(ch, 64, 0, 0L)
+            sendRawControlChange(ch, 66, 0, 0L)
+            sendRawControlChange(ch, 123, 0, 0L)
+        }
         MidiRhythmState.isLocalControlOff = enabled
         val ccVal = if (enabled) 0 else 127
         for (ch in 0..15) {
@@ -336,7 +344,7 @@ object MidiState {
 
     fun openSynthForChannel(channel: Int) {
         com.example.domain.soundfont.synth.SoundFontSynthParamsManager.activeSelectedChannel = channel.coerceIn(0, 15)
-        requestTabSwitch?.invoke("synth")
+        requestTabSwitch?.invoke("nord")
     }
 
     fun ensureSoundFontAudioActive(context: android.content.Context) {
@@ -351,9 +359,28 @@ object MidiState {
     }
 
     fun setSoundOutput(engine: com.example.domain.soundfont.model.SoundOutputEngine, context: android.content.Context? = null) {
+        // Silencia imediatamente notas e pedais de sustain em AMBOS os geradores (hardware + SF2) antes da troca
+        com.example.domain.midi.GlobalMidiRouter.releaseAllLiveNotesAndSustain()
+        safetyManager.panicMidi()
+        for (ch in 0..15) {
+            sendRawControlChange(ch, 64, 0, 0L)
+            sendRawControlChange(ch, 66, 0, 0L)
+            sendRawControlChange(ch, 123, 0, 0L)
+            sendRawControlChange(ch, 120, 0, 0L)
+        }
+        soundFontSynth.panic()
+        com.example.domain.audio.NativeAudioBridge.allNotesOff(-1)
+
         soundOutputEngine = engine
         if (engine != com.example.domain.soundfont.model.SoundOutputEngine.YAMAHA_HARDWARE) {
-            context?.let { 
+            // Limpa zonas nativas C++ de qualquer canal sem SoundFont atribuído para garantir 0% de vazamento
+            for (ch in 0..15) {
+                if (!com.example.domain.midi_core.MidiDispatcher.hasExplicitSoundFont(ch)) {
+                    soundFontSynth.setChannelVoice(ch, null)
+                    com.example.domain.audio.NativeAudioBridge.clearChannelZones(ch)
+                }
+            }
+            context?.let {
                 oboeAudioBackend.attachContext(it)
                 oboeAudioBackend.maximizeSystemVolume(it)
             }
@@ -363,10 +390,9 @@ object MidiState {
                 }
             })
             oboeAudioBackend.start(48000, 192)
-        } else {
-            soundFontSynth.panic()
-            com.example.domain.audio.NativeAudioBridge.allNotesOff(-1)
         }
+        MidiRhythmState.resetLastVoiceAppliedKey()
+        com.example.domain.models.VoiceEngine.sendAllToDevice()
     }
 
     val midiInputPorts = java.util.concurrent.CopyOnWriteArrayList<android.media.midi.MidiInputPort>()
@@ -542,15 +568,10 @@ object MidiState {
         }
     }
 
-    // Yamaha PSR-S750 Hardware XG 4x Round-Robin (Channels 9 & 10 / 0-indexed 8 & 9)
-    // Zero alteracao de pitch (NRPN 0x19 removido): usa apenas filtro de articulacao (NRPN 0x14) + micro-dinamica!
+    // Yamaha PSR-S750 Hardware Drum Channels (Channels 9 & 10 / 0-indexed 8 & 9)
+    // Envio MIDI 100% limpo (3 bytes por golpe) sem NRPN 0x14 de filtro abafando o kit!
     private val hardwareDrumRrStep = Array(2) { ByteArray(128) }
-    private val hardwareChannelRrEnabled = BooleanArray(18) { it == 8 || it == 9 || it == 17 }
-    private val bufferRr12 = object : ThreadLocal<ByteArray>() { override fun initialValue() = ByteArray(12) }
-    private val HW_RR_CUTOFF_STRONG = intArrayOf(64, 61, 63, 59)
-    private val HW_RR_CUTOFF_GHOST = intArrayOf(61, 58, 60, 56)
-    private val HW_RR_VEL_STRONG = intArrayOf(0, -4, -2, -6)
-    private val HW_RR_VEL_GHOST = intArrayOf(0, -3, -1, -5)
+    private val hardwareChannelRrEnabled = BooleanArray(18) { false }
 
     fun setHardwareChannelRoundRobin(channel: Int, enabled: Boolean) {
         if (channel in hardwareChannelRrEnabled.indices) {
@@ -565,62 +586,17 @@ object MidiState {
     }
 
     fun sendNoteOn(channel: Int, note: Int, velocity: Int, timestampNs: Long = System.nanoTime()) {
-        val isHardwareDrumCh = (channel == 8 || channel == 9) && hardwareChannelRrEnabled[channel]
-        if (isHardwareDrumCh && velocity > 0 && soundFontSynth.drumRoundRobinEnabled) {
-            val chIdx = if (channel == 8) 0 else 1
+        val isHardwareDrumCh = (channel == 8 || channel == 9)
+        if (isHardwareDrumCh && velocity > 0) {
             val key = note and 0x7F
-            val step = hardwareDrumRrStep[chIdx][key].toInt() and 0x03
-            hardwareDrumRrStep[chIdx][key] = ((step + 1) and 0x03).toByte()
-
             // Hi-Hat Choke Group on PSR-S750 XG (Closed 42 / Pedal 44 chokes Open 46)
             if (key == 42 || key == 44) {
                 safetyManager.onNoteOff(channel, 46)
                 sendRawNoteOff(channel, 46, 0, timestampNs)
             }
-
-            val rrCutoff = if (velocity <= 64) HW_RR_CUTOFF_GHOST[step] else HW_RR_CUTOFF_STRONG[step]
-            val rrVel = velocity.coerceIn(1, 127)
-
-            safetyManager.onNoteOn(channel, key, rrVel)
-            sendHardwareDrumRoundRobinNoteOn(channel, key, rrVel, rrCutoff)
-            return
         }
         safetyManager.onNoteOn(channel, note, velocity)
         sendRawNoteOn(channel, note, velocity, timestampNs)
-    }
-
-    private fun sendHardwareDrumRoundRobinNoteOn(
-        channel: Int,
-        key: Int,
-        velocity: Int,
-        filterCutoff: Int
-    ) {
-        val ports = midiInputPorts
-        if (ports.isEmpty()) return
-        val ccStatus = (0xB0 or (channel and 0x0F)).toByte()
-        val noteOnStatus = (0x90 or (channel and 0x0F)).toByte()
-        val keyByte = (key and 0x7F).toByte()
-
-        // Single atomic 12-byte USB MIDI packet (Zero pitch alteration):
-        // 1) XG NRPN 0x14 (Drum Filter Cutoff for key)
-        // 2) Note On with Round-Robin micro-velocity
-        val buf = bufferRr12.get()!!
-        // CC 99 = 0x14 (NRPN MSB: Drum Filter Cutoff Frequency)
-        buf[0] = ccStatus; buf[1] = 99; buf[2] = 0x14
-        // CC 98 = key (NRPN LSB: Drum Instrument Note)
-        buf[3] = ccStatus; buf[4] = 98; buf[5] = keyByte
-        // CC 6 = filterCutoff (Data Entry MSB)
-        buf[6] = ccStatus; buf[7] = 6; buf[8] = (filterCutoff and 0x7F).toByte()
-        // Note On
-        buf[9] = noteOnStatus; buf[10] = keyByte; buf[11] = (velocity and 0x7F).toByte()
-
-        ports.forEach { port ->
-            try {
-                port.send(buf, 0, 12, 0)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
     }
 
     private fun sendRawNoteOn(channel: Int, note: Int, velocity: Int, timestampNs: Long = System.nanoTime()) {
@@ -738,6 +714,7 @@ class MainActivity : ComponentActivity() {
                     onDispose { MidiState.requestTabSwitch = null }
                 }
                 LaunchedEffect(currentTab) {
+                    com.example.domain.midi.GlobalMidiRouter.releaseAllLiveNotesAndSustain()
                     MidiState.currentTab = currentTab
                     if (currentTab != "creator" && !MidiRhythmState.isRecording) {
                         com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel = null
@@ -762,7 +739,7 @@ class MainActivity : ComponentActivity() {
                             selectedTabIndex = when(currentTab) {
                                 "arranger" -> 0
                                 "creator" -> 1
-                                "synth" -> 2
+                                "nord" -> 2
                                 "midi" -> 3
                                 else -> 0
                             }
@@ -780,10 +757,11 @@ class MainActivity : ComponentActivity() {
                                 icon = { Icon(Icons.Default.Edit, contentDescription = "Ritmos") }
                             )
                             Tab(
-                                selected = currentTab == "synth",
-                                onClick = { currentTab = "synth" },
-                                text = { Text("Synth SF2", fontSize = 11.sp, maxLines = 1, softWrap = false) },
-                                icon = { Text("🎛️", fontSize = 16.sp) }
+                                selected = currentTab == "nord",
+                                onClick = { currentTab = "nord" },
+                                modifier = Modifier.testTag("tab_nord"),
+                                text = { Text("Leitor Nord", fontSize = 11.sp, maxLines = 1, softWrap = false) },
+                                icon = { Text("🎹", fontSize = 16.sp) }
                             )
                             Tab(
                                 selected = currentTab == "midi",
@@ -808,8 +786,8 @@ class MainActivity : ComponentActivity() {
                                     onDismiss = { currentTab = "arranger" }
                                 )
                             }
-                            "synth" -> {
-                                com.example.ui.arranger.SoundFontSynthScreen()
+                            "nord" -> {
+                                com.example.ui.arranger.NordReaderTabScreen()
                             }
                             "midi" -> {
                                 SettingsScreen(

@@ -297,16 +297,22 @@ class Ctb2OffsetTest {
             assertEquals("All 4 chord tones must be distinct: $resultNotes", 4, resultNotes.distinct().size)
         }
 
-        // Testar detector preservando inversões
-        val state = ArrangerCoreState()
-        val detector = ChordDetectorCore(state)
+        // Testar detector preservando inversões (modo On-Bass)
+        val prevMode = com.example.MidiState.chordFingeringMode
+        try {
+            com.example.MidiState.chordFingeringMode = com.example.domain.models.ChordFingeringMode.FINGERED_ON_BASS
+            val state = ArrangerCoreState()
+            val detector = ChordDetectorCore(state)
 
-        // Tocar C/E: E2 (40), G2 (43), C3 (48)
-        detector.processNoteOn(40, 100)
-        detector.processNoteOn(43, 100)
-        detector.processNoteOn(48, 100)
-        val detected = state.currentChord.get()
-        assertEquals(0, detected.rootKey)
-        assertEquals(4, detected.bassKey) // E como bassKey
+            // Tocar C/E: E2 (40), G2 (43), C3 (48)
+            detector.processNoteOn(40, 100)
+            detector.processNoteOn(43, 100)
+            detector.processNoteOn(48, 100)
+            val detected = state.currentChord.get()
+            assertEquals(0, detected.rootKey)
+            assertEquals(4, detected.bassKey) // E como bassKey
+        } finally {
+            com.example.MidiState.chordFingeringMode = prevMode
+        }
     }
 }

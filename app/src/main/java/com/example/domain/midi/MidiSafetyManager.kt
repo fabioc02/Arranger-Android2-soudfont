@@ -36,6 +36,27 @@ class MidiSafetyManager(
         return synchronized(lock) { activeNotes[key] }
     }
 
+    /**
+     * Releases any active hardware note on `channel` that is NOT in `keepNotes`.
+     * Prevents orphaned/sustaining accompaniment notes across rapid chord changes.
+     */
+    fun releaseOrphanedNotesOnChannel(
+        channel: Int,
+        keepNotes: (Int) -> Boolean,
+        timestampNs: Long = System.nanoTime()
+    ) {
+        if (channel !in 0..15) return
+        val base = channel shl 7
+        synchronized(lock) {
+            for (n in 0..127) {
+                if (activeNotes[base + n] && !keepNotes(n)) {
+                    activeNotes[base + n] = false
+                    sendNoteOff(channel, n, 0, timestampNs)
+                }
+            }
+        }
+    }
+
     fun getActiveNotesCount(): Int {
         var count = 0
         synchronized(lock) {
@@ -84,7 +105,13 @@ class MidiSafetyManager(
                 }
             }
 
-            // 2. Send CC 123 (All Notes Off) for active/used channels
+            // 2. Always release Sustain (CC#64) and Sostenuto (CC#66) on all 16 channels so no hardware pedal latches
+            for (ch in 0..15) {
+                sendControlChange(ch, 64, 0, timestampNs)
+                sendControlChange(ch, 66, 0, timestampNs)
+            }
+
+            // 3. Send CC 123 (All Notes Off) for active/used channels
             for (ch in 0..15) {
                 if (activeChannels[ch]) {
                     sendControlChange(ch, 123, 0, timestampNs)
