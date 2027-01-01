@@ -47,8 +47,32 @@ class StyleCreatorEngine(
     private var lastSection = com.example.MidiRhythmState.currentSection
     private var lastChord: Chord? = null
     private var lastSyncedCasm: com.example.domain.models.StyleCasm? = null
+    private var lastEngineConfigHash: Int = 0
     private val lastAppliedDrumPan = IntArray(128) { -1 }
     private val lastAppliedDrumCoarse = IntArray(128) { -1 }
+
+    private fun computeEngineConfigHash(): Int {
+        var h = com.example.MidiState.activeArrangerEngine.engineId
+        h = 31 * h + com.example.MidiState.korgNttMode.modeId
+        h = 31 * h + (if (com.example.MidiState.korgNttTablesEnabled) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.korgCloseVoicingEnabled) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.korgBassToLowest) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.korgWrapAroundEnabled) 1 else 0)
+        h = 31 * h + com.example.MidiState.korgWrapAroundKey
+        h = 31 * h + (if (com.example.MidiState.korgFullCv6Enabled) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.korgOctaveBassEnabled) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.ketronRiffModeEnabled) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.ketronBassToLowest) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.rolandCloseVoicingEnabled) 1 else 0)
+        h = 31 * h + (if (com.example.MidiState.rolandBassInversionEnabled) 1 else 0)
+        return h
+    }
+
+    fun onEngineOrRulesChanged(explicitChord: Chord? = null) {
+        lastEngineConfigHash = computeEngineConfigHash()
+        val chord = explicitChord ?: detectedChord ?: lastChord ?: Chord(0, com.example.domain.models.ChordType.Major)
+        handleMidMeasureChordChange(chord, System.nanoTime())
+    }
 
     data class PlayingNote(
         val channel: Int,
@@ -136,13 +160,27 @@ class StyleCreatorEngine(
                     toRemove[i] = true
                     continue
                 }
+                val isMelodicCh = !pNote.isDrum && pNote.channel in 10..15
+                val safeNtr = if (isMelodicCh && pNote.ntrCode == 1 && currentStyleCasm == null) {
+                    com.example.domain.models.NTR.ROOT_TRANS
+                } else {
+                    resolveTrackNtr(pNote.ntrCode)
+                }
+                val safeNtt = if (isMelodicCh && pNote.nttCode == 0) {
+                    if (pNote.channel == 10) com.example.domain.models.NTT.BASS else com.example.domain.models.NTT.CHORD
+                } else {
+                    resolveTrackNtt(pNote.nttCode, baseRule.ntt)
+                }
                 val rule = baseRule.copy(
-                    ntr = resolveTrackNtr(pNote.ntrCode),
-                    ntt = resolveTrackNtt(pNote.nttCode, baseRule.ntt),
+                    ntr = safeNtr,
+                    ntt = safeNtt,
                     isBassOn = (pNote.channel == 10 || pNote.nttCode == 3),
                     noteLowLimit = pNote.noteLowLimit,
                     noteHighLimit = pNote.noteHighLimit,
-                    highKey = pNote.highKey
+                    highKey = pNote.highKey,
+                    lowZoneRule = if (currentStyleCasm == null) null else baseRule.lowZoneRule,
+                    midZoneRule = if (currentStyleCasm == null) null else baseRule.midZoneRule,
+                    highZoneRule = if (currentStyleCasm == null) null else baseRule.highZoneRule
                 )
 
                 val newTransposed = casmEngine.processNoteWithRule(
@@ -184,7 +222,10 @@ class StyleCreatorEngine(
                 }
                 val isKorgStyleRetrigger = com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KORG_PA &&
                     com.example.MidiState.korgMidMeasureRetriggerEnabled
-                if (newTransposed != pNote.note || isKorgStyleRetrigger || rule.retriggerRule == RTR.RETRIGGER || rule.retriggerRule == RTR.RETRIGGER_TO_ROOT) {
+                val isRolandSmoothHold = com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.ROLAND_G8 &&
+                    com.example.MidiState.rolandCloseVoicingEnabled &&
+                    newTransposed == pNote.note && pNote.channel in 11..13
+                if (!isRolandSmoothHold && (newTransposed != pNote.note || isKorgStyleRetrigger || rule.retriggerRule == RTR.RETRIGGER || rule.retriggerRule == RTR.RETRIGGER_TO_ROOT)) {
                     if (pNote.note in 0..127) {
                         MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
                     }
@@ -321,10 +362,14 @@ class StyleCreatorEngine(
     }
 
     fun cancelActivePlayingNoteForLiveInput(channel: Int, note: Int) {
+        val nowNs = System.nanoTime()
         synchronized(activePlayingNotes) {
             for (i in activePlayingNotes.indices.reversed()) {
                 val pNote = activePlayingNotes[i]
-                if (pNote.channel == channel && pNote.note == note) {
+                if (pNote.channel == channel && (pNote.note == note || pNote.originalNote == note)) {
+                    // Desliga explicitamente a voz antiga do sequenciador antes de removê-la da lista,
+                    // garantindo que nenhuma nota fique presa (como sustain travado) se o monitoramento ao vivo filtrar ou empilhar vozes!
+                    MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, nowNs)
                     activePlayingNotes.removeAt(i)
                 }
             }
@@ -376,23 +421,14 @@ class StyleCreatorEngine(
             pendingMetronomeNote = -1
         }
 
-        val isRecActiveNow = com.example.MidiRhythmState.isRecording
-        val recTrackCh = if (isRecActiveNow) {
-            com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel
-                ?: com.example.MidiRhythmState.tracks.getOrNull(com.example.MidiRhythmState.selectedTrackIndex)?.let { (it.channel - 1).coerceIn(0, 15) }
-        } else null
-
         synchronized(activePlayingNotes) {
             if (activePlayingNotes.isNotEmpty()) {
                 for (i in activePlayingNotes.indices.reversed()) {
                     val pNote = activePlayingNotes[i]
                     if (pNote.absoluteOffTick <= clockTick) {
-                        val isHeldLive = isRecActiveNow && pNote.channel == recTrackCh &&
-                            (com.example.MidiRhythmState.isPitchCurrentlyHeldLive(pNote.note) ||
-                                com.example.MidiRhythmState.isPitchCurrentlyHeldLive(pNote.originalNote))
-                        if (!isHeldLive) {
-                            MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
-                        }
+                        // Sempre envia NoteOff para notas iniciadas pelo sequenciador quando atingem absoluteOffTick
+                        // (qualquer sobreposição com entrada ao vivo já foi encerrada em cancelActivePlayingNoteForLiveInput)
+                        MidiDispatcher.sendNoteOff(pNote.channel, pNote.note, 0, targetTimeNs)
                         activePlayingNotes.removeAt(i)
                     }
                 }
@@ -401,14 +437,19 @@ class StyleCreatorEngine(
 
         // Update CASM Engine ONLY when the loaded style reference actually changed (never 3,840x/sec!)
         val styleCasm = currentStyleCasm
-        if (styleCasm != null && styleCasm !== lastSyncedCasm) {
+        if (styleCasm !== lastSyncedCasm) {
             lastSyncedCasm = styleCasm
-            casmEngine.updateStyle(styleCasm.sections)
+            casmEngine.updateStyle(styleCasm?.sections ?: emptyList())
         }
 
-        // Check mid-measure chord change and apply Retrigger Rule (RTR) ONLY in Arranger Playback mode
+        // Check mid-measure chord change OR arranger engine/rule switch and apply Retrigger Rule (RTR)
         val curChord = detectedChord
-        if (curChord != null && curChord != lastChord) {
+        val engHash = computeEngineConfigHash()
+        val engineChanged = (engHash != lastEngineConfigHash)
+        if (engineChanged) {
+            lastEngineConfigHash = engHash
+        }
+        if (curChord != null && (curChord != lastChord || engineChanged)) {
             lastChord = curChord
             handleMidMeasureChordChange(curChord, targetTimeNs)
         }
@@ -511,6 +552,10 @@ class StyleCreatorEngine(
                         if (isRecTrack && elapsedTicksSinceOn < (totalTicks / 2) && ageNs < 450_000_000L) {
                             continue
                         }
+                        // Se o músico está segurando exatamente essa nota ao vivo na pista em gravação, não dispara eco duplicado do sequenciador
+                        if (isRecTrack && !isDrum && com.example.MidiRhythmState.isPitchCurrentlyHeldLive(note.note)) {
+                            continue
+                        }
 
                         val varIdx = when (com.example.MidiRhythmState.currentSection) {
                             com.example.StyleSection.MAIN_A, com.example.StyleSection.INTRO_A, com.example.StyleSection.ENDING_A, com.example.StyleSection.FILL_A -> 0
@@ -540,13 +585,27 @@ class StyleCreatorEngine(
                                 val activeChord = detectedChord ?: trackSourceChord
                                 val baseRule = casmEngine.resolveActiveRule(track.channel - 1, section.name, activeChord)
                                     ?: casmEngine.createDefaultRule(track.channel - 1, section.name)
+                                val isMelodicCreatorCh = (track.channel in 11..16)
+                                val safeNtr = if (isMelodicCreatorCh && track.ntr == 1 && currentStyleCasm == null) {
+                                    com.example.domain.models.NTR.ROOT_TRANS
+                                } else {
+                                    resolveTrackNtr(track.ntr)
+                                }
+                                val safeNtt = if (isMelodicCreatorCh && track.ntt == 0) {
+                                    if (track.channel == 11) com.example.domain.models.NTT.BASS else com.example.domain.models.NTT.CHORD
+                                } else {
+                                    resolveTrackNtt(track.ntt, baseRule.ntt)
+                                }
                                 val rule = baseRule.copy(
-                                    ntr = resolveTrackNtr(track.ntr),
-                                    ntt = resolveTrackNtt(track.ntt, baseRule.ntt),
+                                    ntr = safeNtr,
+                                    ntt = safeNtt,
                                     isBassOn = (track.channel == 11 || track.ntt == 3),
                                     noteLowLimit = effLowLimit,
                                     noteHighLimit = effHighLimit,
-                                    highKey = track.highKey
+                                    highKey = track.highKey,
+                                    lowZoneRule = if (currentStyleCasm == null) null else baseRule.lowZoneRule,
+                                    midZoneRule = if (currentStyleCasm == null) null else baseRule.midZoneRule,
+                                    highZoneRule = if (currentStyleCasm == null) null else baseRule.highZoneRule
                                 )
                                 finalNote = casmEngine.processNoteWithRule(
                                     originalNote = (note.note + note.pitchOffset).coerceIn(0, 127),

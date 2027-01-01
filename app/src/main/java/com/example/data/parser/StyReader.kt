@@ -130,11 +130,27 @@ class StyReader {
                     )
                 }
                 
+                val scaledStart = scaleTick(current.first)
+                var scaledEnd = scaleTick(nextTick)
+                if (isLastMarker && sectionEnum != StyleSection.SInt && scaledEnd > scaledStart) {
+                    val tsParts = markerParser.timeSignature.split("/")
+                    val tsNum = tsParts.getOrNull(0)?.toIntOrNull()?.coerceIn(1, 16) ?: 4
+                    val tsDen = tsParts.getOrNull(1)?.toIntOrNull()?.coerceIn(1, 16) ?: 4
+                    val barTicks = (tsNum * ((1920 * 4) / tsDen)).toLong().coerceAtLeast(1920L)
+                    val rawLen = scaledEnd - scaledStart
+                    val rem = rawLen % barTicks
+                    if (rem != 0L) {
+                        // Se o arquivo terminou no último NoteOff antes do fim do compasso (sem evento END),
+                        // alinha para cima até o fechamento exato do compasso para evitar travada/encurtamento no loop.
+                        scaledEnd = scaledStart + rawLen + (barTicks - rem)
+                    }
+                }
+                
                 sectionsMap[sectionEnum] = SectionData(
                     name = current.second,
                     tracks = tracksMap,
-                    startTick = scaleTick(current.first),
-                    endTick = scaleTick(nextTick),
+                    startTick = scaledStart,
+                    endTick = scaledEnd,
                     exists = true
                 )
             }

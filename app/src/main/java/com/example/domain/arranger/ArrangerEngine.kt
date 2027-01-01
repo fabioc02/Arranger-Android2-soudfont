@@ -196,6 +196,9 @@ class ArrangerEngine(
     private val channelPendingMsb = IntArray(16) { if (it == 8 || it == 9) 127 else 0 }
     private val channelPendingLsb = IntArray(16) { 0 }
     private val lastDrumKitSignature = arrayOfNulls<String>(16)
+    private val lastSentCcValue = Array(16) { IntArray(128) { -1 } }
+    @Volatile
+    private var styleDrumSetupApplied: Boolean = false
     private val nrpnMsbByCh = IntArray(16) { -1 }
     private val nrpnLsbByCh = IntArray(16) { -1 }
     private val runtimeDrumCoarse = IntArray(128) { 64 }
@@ -204,6 +207,59 @@ class ArrangerEngine(
     private val runtimeDrumPan = IntArray(128) { 64 }
     private val runtimeDrumReverb = IntArray(128) { 0 }
     private val runtimeDrumChorus = IntArray(128) { 0 }
+
+    private fun resetSetupDedupCache() {
+        for (ch in 0..15) {
+            lastSentCcValue[ch].fill(-1)
+        }
+        styleDrumSetupApplied = false
+    }
+
+    private fun sendControlChangeDedup(dstCh: Int, controller: Int, value: Int, targetTimeNs: Long) {
+        val ch = dstCh.coerceIn(0, 15)
+        val cc = controller.coerceIn(0, 127)
+        val v = value.coerceIn(0, 127)
+        if (lastSentCcValue[ch][cc] == v) return
+        lastSentCcValue[ch][cc] = v
+        MidiDispatcher.sendControlChange(ch, cc, v, targetTimeNs)
+    }
+
+    private fun isStaticLoopSetupCc(controller: Int): Boolean {
+        return when (controller) {
+            0, 6, 7, 10, 32, 64, 66, 72, 91, 93, 94, 98, 99 -> true
+            else -> false
+        }
+    }
+
+    private fun isDrumSetupSysEx(data: ByteArray): Boolean {
+        if (data.size >= 9 &&
+            (data[0].toInt() and 0xFF) == 0xF0 &&
+            (data[1].toInt() and 0xFF) == 0x43 &&
+            (data[3].toInt() and 0xFF) == 0x4C &&
+            ((data[4].toInt() and 0xFF) == 0x30 || (data[4].toInt() and 0xFF) == 0x31)
+        ) {
+            return true
+        }
+        return false
+    }
+
+    internal fun alignSectionLengthToBar(rawLengthTicks: Long, barTicks: Int, section: StyleSection): Long {
+        if (rawLengthTicks <= 0L || barTicks <= 0) return rawLengthTicks
+        val b = barTicks.toLong()
+        val rem = rawLengthTicks % b
+        if (rem == 0L) return rawLengthTicks
+        val isMusicalLoopOrFill = section.name.startsWith("Main") ||
+            section.name.startsWith("FillIn") ||
+            section == StyleSection.Break
+        if (!isMusicalLoopOrFill) return rawLengthTicks
+        if (rawLengthTicks < b) return b
+        val tol = (b / 4L).coerceAtLeast(1L)
+        return when {
+            (b - rem) <= tol -> rawLengthTicks + (b - rem)
+            rem <= tol -> (rawLengthTicks - rem).coerceAtLeast(b)
+            else -> rawLengthTicks
+        }
+    }
 
     private fun applyLiveDrumParamsToChannel(dstCh: Int, targetTimeNs: Long) {
         if (dstCh != 8 && dstCh != 9) return
@@ -574,13 +630,15 @@ class ArrangerEngine(
      */
     private fun applySectionSetupEvents(
         sectionData: com.example.domain.models.SectionData?,
-        targetTimeNs: Long = System.nanoTime()
+        targetTimeNs: Long = System.nanoTime(),
+        isFillJump: Boolean = false
     ) {
         if (sectionData == null) return
         val currentChord = state.currentChord.get()
         val initEvents = sectionData.tracks.values.flatMap { track ->
             track.events.filter { it.tick == 0L }
         }
+        var appliedDrumParamsHere = false
 
         initEvents.forEach { event ->
             when (event) {
@@ -589,6 +647,14 @@ class ArrangerEngine(
                     val dstCh = (rule?.destChannel ?: event.channel).coerceIn(0, 15)
                     val isSfOverride = isChannelUsingSoundFont(dstCh)
                     val override = voiceManager?.channelRemap?.get(dstCh)
+                    val isDrumCh = (dstCh == 8 || dstCh == 9)
+                    val isDrumNrpn = isDrumCh && (event.controller == 98 || event.controller == 99 || event.controller == 6)
+
+                    // Evita rajadas redundantes de NRPN de bateria ao entrar em Fill-In ou trocar de seção no mesmo estilo
+                    if (isDrumNrpn && (isFillJump || styleDrumSetupApplied)) {
+                        return@forEach
+                    }
+
                     if (event.controller == 0) {
                         isMegaVoiceChannel[dstCh] = (event.value == 8)
                         channelPendingMsb[dstCh] = if (event.value == 8) 0 else event.value.coerceIn(0, 127)
@@ -596,14 +662,17 @@ class ArrangerEngine(
                         channelPendingLsb[dstCh] = event.value.coerceIn(0, 127)
                     }
                     trackDrumNrpnForNative(dstCh, event.controller, event.value)
+                    if (isDrumNrpn) {
+                        appliedDrumParamsHere = true
+                    }
                     if ((isSfOverride || override != null) && (event.controller == 0 || event.controller == 32)) {
                         // Preserva o banco do SoundFont ou override do usuário
                     } else if (event.controller == 0 && event.value == 8) {
                         // Filtro Anti-MegaVoice: redireciona Bank MSB 8 (MegaVoice) para Bank MSB 0 (GM Normal)
-                        MidiDispatcher.sendControlChange(dstCh, 0, 0, targetTimeNs)
+                        sendControlChangeDedup(dstCh, 0, 0, targetTimeNs)
                     } else if (event.controller == 64 || event.controller == 66) {
                         // Acordes e acompanhamento são controlados estritamente por NoteOn/NoteOff do estilo: nunca trava pedal de sustain/sostenuto!
-                        MidiDispatcher.sendControlChange(dstCh, event.controller, 0, targetTimeNs)
+                        sendControlChangeDedup(dstCh, event.controller, 0, targetTimeNs)
                     } else if (event.controller == 7) {
                         styleChannelBaseCC7[dstCh] = event.value.coerceIn(1, 127)
                         val scaledDefault = if (dstCh in 8..15) {
@@ -612,21 +681,24 @@ class ArrangerEngine(
                             event.value
                         }
                         val vol = voiceManager?.channelVolumes?.get(dstCh) ?: scaledDefault
-                        MidiDispatcher.sendControlChange(dstCh, 7, vol, targetTimeNs)
+                        sendControlChangeDedup(dstCh, 7, vol, targetTimeNs)
                     } else if (event.controller == 10) {
                         val pan = voiceManager?.channelPans?.get(dstCh) ?: event.value
-                        MidiDispatcher.sendControlChange(dstCh, 10, pan, targetTimeNs)
+                        sendControlChangeDedup(dstCh, 10, pan, targetTimeNs)
                     } else if (event.controller == 91) {
-                        val isDrumCh = (dstCh == 8 || dstCh == 9)
                         val rev = voiceManager?.channelReverbs?.get(dstCh)
                             ?: if (isDrumCh && !isSfOverride) event.value.coerceAtMost(12) else event.value
-                        MidiDispatcher.sendControlChange(dstCh, 91, rev, targetTimeNs)
+                        sendControlChangeDedup(dstCh, 91, rev, targetTimeNs)
                     } else if (event.controller == 93) {
                         val cho = voiceManager?.channelChoruses?.get(dstCh) ?: event.value
-                        MidiDispatcher.sendControlChange(dstCh, 93, cho, targetTimeNs)
+                        sendControlChangeDedup(dstCh, 93, cho, targetTimeNs)
+                    } else if (event.controller == 94) {
+                        sendControlChangeDedup(dstCh, 94, event.value, targetTimeNs)
                     } else if (event.controller == 72 && dstCh in 8..15) {
                         // Nunca permite que CC#72 (Release Time) do .STY estique o release transformando acordes em sustain
-                        MidiDispatcher.sendControlChange(dstCh, 72, event.value.coerceAtMost(64), targetTimeNs)
+                        sendControlChangeDedup(dstCh, 72, event.value.coerceAtMost(64), targetTimeNs)
+                    } else if (event.controller == 0 || event.controller == 32) {
+                        sendControlChangeDedup(dstCh, event.controller, event.value, targetTimeNs)
                     } else {
                         MidiDispatcher.sendControlChange(dstCh, event.controller, event.value, targetTimeNs)
                     }
@@ -656,6 +728,7 @@ class ArrangerEngine(
                             MidiDispatcher.sendProgramChange(dstCh, effMsb, effLsb, effPc)
                             if (isDrumCh) {
                                 applyLiveDrumParamsToChannel(dstCh, targetTimeNs)
+                                appliedDrumParamsHere = true
                             }
                         }
                     }
@@ -670,11 +743,21 @@ class ArrangerEngine(
                 }
                 is MidiEvent.SysEx -> {
                     if (!isSystemResetSysEx(event.data) && !isXgPartModeSysEx(event.data)) {
-                        MidiDispatcher.sendSysEx(event.data)
+                        if (isDrumSetupSysEx(event.data)) {
+                            if (!isFillJump && !styleDrumSetupApplied) {
+                                MidiDispatcher.sendSysEx(event.data)
+                                appliedDrumParamsHere = true
+                            }
+                        } else if (!isFillJump) {
+                            MidiDispatcher.sendSysEx(event.data)
+                        }
                     }
                 }
                 else -> {}
             }
+        }
+        if (appliedDrumParamsHere) {
+            styleDrumSetupApplied = true
         }
     }
 
@@ -722,10 +805,15 @@ class ArrangerEngine(
         cutActiveTransposedNotes()
         state.currentSection.set(effectiveFill)
         if (state.isPlaying.get() && fillData != null) {
-            applySectionSetupEvents(fillData, System.nanoTime())
+            val nowNs = System.nanoTime()
+            applySectionSetupEvents(fillData, nowNs, isFillJump = true)
             val ticksPerBeat = ((ppq * 4) / state.timeSigDenominator.coerceAtLeast(1)).coerceAtLeast(1)
             val ticksPerMeasure = (state.timeSigNumerator.coerceAtLeast(1) * ticksPerBeat).coerceAtLeast(1)
-            val fillTotalTicks = (fillData.endTick - fillData.startTick).toInt()
+            val fillTotalTicks = alignSectionLengthToBar(
+                fillData.endTick - fillData.startTick,
+                ticksPerMeasure,
+                effectiveFill
+            ).toInt()
             val jumpTick = com.example.domain.audio.NativeAudioBridge.computeFillInJumpTick(
                 currentSectionTick = state.currentTick.get(),
                 ticksPerMeasure = ticksPerMeasure,
@@ -734,7 +822,7 @@ class ArrangerEngine(
             state.currentTick.set(jumpTick)
         } else {
             state.resetTick()
-            applySectionSetupEvents(fillData, System.nanoTime())
+            applySectionSetupEvents(fillData, System.nanoTime(), isFillJump = false)
         }
     }
 
@@ -852,10 +940,13 @@ class ArrangerEngine(
 
             val isKorgStyleRetrigger = com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.KORG_PA &&
                 com.example.MidiState.korgMidMeasureRetriggerEnabled
-            val shouldRetriggerAlways = isKorgStyleRetrigger ||
+            val isRolandSmoothHold = com.example.MidiState.activeArrangerEngine == com.example.ArrangerEngineType.ROLAND_G8 &&
+                com.example.MidiState.rolandCloseVoicingEnabled &&
+                newMidiNote == active.soundingMidiNote && active.dstChannel == newDst && newDst in 11..13
+            val shouldRetriggerAlways = !isRolandSmoothHold && (isKorgStyleRetrigger ||
                 newRule.retriggerRule == RTR.RETRIGGER ||
-                newRule.retriggerRule == RTR.RETRIGGER_TO_ROOT
-            val needsRetrigger = newMidiNote != active.baseTransposedNote || (newMidiNote != active.soundingMidiNote && shouldRetriggerAlways) || active.dstChannel != newDst || shouldRetriggerAlways
+                newRule.retriggerRule == RTR.RETRIGGER_TO_ROOT)
+            val needsRetrigger = !isRolandSmoothHold && (newMidiNote != active.baseTransposedNote || (newMidiNote != active.soundingMidiNote && shouldRetriggerAlways) || active.dstChannel != newDst || shouldRetriggerAlways)
             val retriggerVel = (active.velocity * 0.85f).toInt().coerceIn(1, 127)
 
             updates.add(
@@ -1134,6 +1225,7 @@ class ArrangerEngine(
             com.example.MidiState.soundFontSynth.resetDrumRoundRobin()
             val style = state.loadedStyle.get()
             val curSec = state.currentSection.get()
+            resetSetupDedupCache()
             // Se existir SInt separado no estilo, aplica primeiro o SInt e depois a seção inicial
             style?.sections?.get(StyleSection.SInt)?.let { sint ->
                 applySectionSetupEvents(sint, System.nanoTime())
@@ -1219,16 +1311,15 @@ class ArrangerEngine(
     }
 
     @Synchronized
-    private fun cutActiveTransposedNotes() {
+    private fun cutActiveTransposedNotes(timestampNs: Long = System.nanoTime()) {
         if (activeStyleNotes.isEmpty()) {
             lastSoundingPitchByKey.fill(-1)
             lastDstChannelByKey.fill(-1)
             hasCustomNoteOffs = false
             return
         }
-        val now = System.nanoTime()
         activeStyleNotes.values.forEach { active ->
-            MidiDispatcher.sendNoteOff(active.dstChannel, active.soundingMidiNote, 0, now)
+            MidiDispatcher.sendNoteOff(active.dstChannel, active.soundingMidiNote, 0, timestampNs)
         }
         activeStyleNotes.clear()
         lastSoundingPitchByKey.fill(-1)
@@ -1363,7 +1454,8 @@ class ArrangerEngine(
             com.example.MidiRhythmState.isPaused = false
             com.example.MidiRhythmState.syncPlaybackEngine()
         }
-        cutActiveTransposedNotes()
+        cutActiveTransposedNotes(nowNs)
+        resetSetupDedupCache()
         isMegaVoiceChannel.fill(false)
         channelOriginalProgram.fill(-1)
         channelTempBassActive.fill(false)
@@ -1722,6 +1814,13 @@ class ArrangerEngine(
                         handleStyleNoteOff(key, event.channel, event.note, event.velocity, sectionName, currentChord, targetTimeNs)
                     }
                     is MidiEvent.ControlChange -> {
+                        // A configuração estática de tick 0 (Bank/PC/Volume/Pan/Reverb/Chorus/DSP/NRPN de bateria)
+                        // JÁ foi aplicada uma única vez em applySectionSetupEvents() ao carregar ou trocar de seção.
+                        // Pular esses CCs no loop wrap (tickInLoop == 0L) elimina 100% da travada de fim de loop
+                        // (ex: a cada 8 compassos) tanto em .sty já salvos quanto em .sty baixados da internet!
+                        if (tickInLoop == 0L && isStaticLoopSetupCc(event.controller)) {
+                            continue
+                        }
                         val rule = casmEngine.resolveActiveRule(event.channel, sectionName, currentChord)
                             ?: continue
                         val dstChannel = rule.destChannel.coerceIn(0, 15)
@@ -1735,11 +1834,11 @@ class ArrangerEngine(
                         }
                         trackDrumNrpnForNative(dstChannel, event.controller, event.value)
                         if (event.controller == 64 || event.controller == 66) {
-                            MidiDispatcher.sendControlChange(dstChannel, event.controller, 0, targetTimeNs)
+                            sendControlChangeDedup(dstChannel, event.controller, 0, targetTimeNs)
                         } else if ((isSfOverride || override != null) && (event.controller == 0 || event.controller == 32)) {
                             // Ignora Bank Select do style quando o usuário definiu timbre ou SoundFont
                         } else if (event.controller == 0 && event.value == 8) {
-                            MidiDispatcher.sendControlChange(dstChannel, 0, 0, targetTimeNs)
+                            sendControlChangeDedup(dstChannel, 0, 0, targetTimeNs)
                         } else if (event.controller == 7) {
                             styleChannelBaseCC7[dstChannel] = event.value.coerceIn(1, 127)
                             val scaledDefault = if (dstChannel in 8..15) {
@@ -1748,22 +1847,25 @@ class ArrangerEngine(
                                 event.value
                             }
                             val userVol = voiceManager?.channelVolumes?.get(dstChannel) ?: scaledDefault
-                            MidiDispatcher.sendControlChange(dstChannel, 7, userVol, targetTimeNs)
+                            sendControlChangeDedup(dstChannel, 7, userVol, targetTimeNs)
                         } else if (event.controller == 91) {
                             val isDrumCh = (dstChannel == 8 || dstChannel == 9)
                             val rev = voiceManager?.channelReverbs?.get(dstChannel)
                                 ?: if (isDrumCh && !isSfOverride) event.value.coerceAtMost(12) else event.value
-                            MidiDispatcher.sendControlChange(dstChannel, 91, rev, targetTimeNs)
+                            sendControlChangeDedup(dstChannel, 91, rev, targetTimeNs)
                         } else if (event.controller == 93) {
                             val cho = voiceManager?.channelChoruses?.get(dstChannel) ?: event.value
-                            MidiDispatcher.sendControlChange(dstChannel, 93, cho, targetTimeNs)
+                            sendControlChangeDedup(dstChannel, 93, cho, targetTimeNs)
                         } else if (event.controller == 72 && dstChannel in 8..15) {
-                            MidiDispatcher.sendControlChange(dstChannel, 72, event.value.coerceAtMost(64), targetTimeNs)
+                            sendControlChangeDedup(dstChannel, 72, event.value.coerceAtMost(64), targetTimeNs)
                         } else {
                             MidiDispatcher.sendControlChange(dstChannel, event.controller, event.value, targetTimeNs)
                         }
                     }
                     is MidiEvent.ProgramChange -> {
+                        if (tickInLoop == 0L) {
+                            continue
+                        }
                         val rule = casmEngine.resolveActiveRule(event.channel, sectionName, currentChord)
                             ?: continue
                         val dstChannel = rule.destChannel.coerceIn(0, 15)
@@ -1804,6 +1906,9 @@ class ArrangerEngine(
                         }
                     }
                     is MidiEvent.SysEx -> {
+                        if (tickInLoop == 0L) {
+                            continue
+                        }
                         if (!isSystemResetSysEx(event.data) && !isXgPartModeSysEx(event.data)) {
                             MidiDispatcher.sendSysEx(event.data)
                         }
@@ -1835,11 +1940,12 @@ class ArrangerEngine(
 
         val sectionData = style.sections[currentSection] ?: return tick
 
-        val sectionLengthTicks = sectionData.endTick - sectionData.startTick
-        if (sectionLengthTicks <= 0L) return tick
+        val rawSectionLengthTicks = sectionData.endTick - sectionData.startTick
+        if (rawSectionLengthTicks <= 0L) return tick
 
         val ticksPerBeat = ((ppq * 4) / state.timeSigDenominator.coerceAtLeast(1)).coerceAtLeast(1)
         val barTicks = (state.timeSigNumerator.coerceAtLeast(1) * ticksPerBeat).coerceAtLeast(1)
+        val sectionLengthTicks = alignSectionLengthToBar(rawSectionLengthTicks, barTicks, currentSection)
 
         // Troca de Estilo Quantizada no Fim do Compasso sem Engasgos (jmseq.dll 0x1002D850 & 0x1000270E):
         // Assim que o ponteiro atinge exatamente o início do próximo compasso (tick % barTicks == 0),
@@ -1952,7 +2058,7 @@ class ArrangerEngine(
             }
 
             casmEngine.onNewVariationLoopCycle()
-            cutActiveTransposedNotes()
+            cutActiveTransposedNotes(targetTimeNs)
             state.currentTick.set(1)
             return 0
         }

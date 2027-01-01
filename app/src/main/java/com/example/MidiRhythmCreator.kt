@@ -1053,10 +1053,14 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                 onClick = {
                                     if (!MidiRhythmState.isRecording) {
                                         MidiState.isArrangerMode = false
+                                        com.example.domain.midi.GlobalMidiRouter.releaseAllLiveNotesAndSustain()
                                         MidiRhythmState.syncChordToTrackSource(currentTrack)
                                         if (currentTrack != null) {
-                                            com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel = currentTrack.channel - 1
+                                            val recCh = (currentTrack.channel - 1).coerceIn(0, 15)
+                                            com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel = recCh
                                             MidiRhythmState.applyTrackVoice(currentTrack, force = true)
+                                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 64, 0)
+                                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 66, 0)
                                         }
                                         MidiRhythmState.lastRecordingSnapshots[MidiRhythmState.currentSection] = MidiRhythmState.tracks.map { track -> 
                                             RhythmTrack(track.name, track.channel, track.bankMsb, track.bankLsb, track.program, track.isDrumTrack).apply {
@@ -2662,9 +2666,14 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                                 onClick = {
                                                     if (!MidiRhythmState.isRecording) {
                                                         MidiState.isArrangerMode = false
+                                                        com.example.domain.midi.GlobalMidiRouter.releaseAllLiveNotesAndSustain()
                                                         MidiRhythmState.syncChordToTrackSource(selectedTrk)
                                                         if (selectedTrk != null) {
+                                                            val recCh = (selectedTrk.channel - 1).coerceIn(0, 15)
+                                                            com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel = recCh
                                                             MidiRhythmState.applyTrackVoice(selectedTrk, force = true)
+                                                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 64, 0)
+                                                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 66, 0)
                                                         }
                                                         MidiRhythmState.isRecording = true
                                                         if (!MidiRhythmState.isPlaying) {
@@ -2673,6 +2682,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                                         }
                                                     } else {
                                                         MidiRhythmState.isRecording = false
+                                                        com.example.domain.midi.GlobalMidiRouter.releaseCreatorMonitoredNotes()
                                                         MidiRhythmState.clearActiveNotes()
                                                     }
                                                 },
@@ -2689,6 +2699,7 @@ fun MidiRhythmCreatorDialog(visible: Boolean, onDismiss: () -> Unit) {
                                                     if (MidiRhythmState.isPlaying) {
                                                         MidiRhythmState.isPlaying = false
                                                         MidiRhythmState.isRecording = false
+                                                        com.example.domain.midi.GlobalMidiRouter.releaseCreatorMonitoredNotes()
                                                         MidiRhythmState.clearActiveNotes()
                                                     } else {
                                                         MidiState.isArrangerMode = false

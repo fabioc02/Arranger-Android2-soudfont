@@ -1175,10 +1175,11 @@ fun ArrangerScreen(
                                 Button(
                                     onClick = {
                                         com.example.MidiState.activeArrangerEngine = engineOption
-                                        // Re-avalia o acorde ativo imediatamente com as regras do novo motor
+                                        // Re-avalia o acorde ativo imediatamente nos 2 motores (Arranger .STY e Criador / IA Ritmos)
                                         currentChord?.let { ch ->
                                             viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
                                         }
+                                        com.example.MidiRhythmState.creatorEngine.onEngineOrRulesChanged(currentChord)
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = if (isSelected) Color(engineOption.badgeColorHex) else Color(0xFF1E293B)
@@ -1899,6 +1900,12 @@ fun ArrangerScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     var showEngineRulesPanel by remember { mutableStateOf(true) }
                     val noteNames12 = remember { listOf("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B") }
+                    val notifyEngineRuleChanged = {
+                        currentChord?.let { ch ->
+                            viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
+                        }
+                        com.example.MidiRhythmState.creatorEngine.onEngineOrRulesChanged(currentChord)
+                    }
                     Surface(
                         color = Color(0xFF1A1829),
                         shape = RoundedCornerShape(8.dp),
@@ -1961,9 +1968,7 @@ fun ArrangerScreen(
                                         Button(
                                             onClick = {
                                                 com.example.MidiState.korgNttMode = nttOpt
-                                                currentChord?.let { ch ->
-                                                    viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                                }
+                                                notifyEngineRuleChanged()
                                             },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = if (isSel) Color(activeEngine.badgeColorHex) else Color(0xFF263238)
@@ -1990,9 +1995,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.korgNttTablesEnabled = !nttTablesOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (nttTablesOn) Color(0xFF1565C0) else Color(0xFF263238)
@@ -2012,9 +2015,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.korgCloseVoicingEnabled = !closeVoiceOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (closeVoiceOn) Color(0xFF00838F) else Color(0xFF263238)
@@ -2034,9 +2035,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.korgBassToLowest = !bassLowestOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (bassLowestOn) Color(0xFFE65100) else Color(0xFF263238)
@@ -2056,9 +2055,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.korgWrapAroundEnabled = !wrapAroundOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (wrapAroundOn) Color(0xFFEF6C00) else Color(0xFF263238)
@@ -2076,7 +2073,10 @@ fun ArrangerScreen(
 
                                     val fullCv6On = com.example.MidiState.korgFullCv6Enabled
                                     Button(
-                                        onClick = { com.example.MidiState.korgFullCv6Enabled = !fullCv6On },
+                                        onClick = {
+                                            com.example.MidiState.korgFullCv6Enabled = !fullCv6On
+                                            notifyEngineRuleChanged()
+                                        },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (fullCv6On) Color(0xFF6A1B9A) else Color(0xFF263238)
                                         ),
@@ -2093,7 +2093,10 @@ fun ArrangerScreen(
 
                                     val setChordRetrigOn = com.example.MidiState.korgMidMeasureRetriggerEnabled
                                     Button(
-                                        onClick = { com.example.MidiState.korgMidMeasureRetriggerEnabled = !setChordRetrigOn },
+                                        onClick = {
+                                            com.example.MidiState.korgMidMeasureRetriggerEnabled = !setChordRetrigOn
+                                            notifyEngineRuleChanged()
+                                        },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (setChordRetrigOn) Color(0xFF2E7D32) else Color(0xFF263238)
                                         ),
@@ -2112,9 +2115,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.korgOctaveBassEnabled = !subOctaveBassOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (subOctaveBassOn) Color(0xFFC62828) else Color(0xFF263238)
@@ -2151,9 +2152,7 @@ fun ArrangerScreen(
                                             onClick = {
                                                 com.example.MidiState.korgWrapAroundEnabled = true
                                                 com.example.MidiState.korgWrapAroundKey = keyIdx
-                                                currentChord?.let { ch ->
-                                                    viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                                }
+                                                notifyEngineRuleChanged()
                                             },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = if (isKeySel) Color(0xFFFF6D00) else Color(0xFF263238)
@@ -2179,9 +2178,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.ketronRiffModeEnabled = !ketronRiffOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (ketronRiffOn) Color(0xFF2E7D32) else Color(0xFF1565C0)
@@ -2201,9 +2198,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.ketronBassToLowest = !ketronBassOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (ketronBassOn) Color(0xFFE65100) else Color(0xFF263238)
@@ -2228,9 +2223,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.rolandCloseVoicingEnabled = !rolandCloseOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (rolandCloseOn) Color(0xFF6A1B9A) else Color(0xFF263238)
@@ -2250,9 +2243,7 @@ fun ArrangerScreen(
                                     Button(
                                         onClick = {
                                             com.example.MidiState.rolandBassInversionEnabled = !rolandBassOn
-                                            currentChord?.let { ch ->
-                                                viewModel.engine.onChordChangedMidMeasure(ch, ch.bassKey)
-                                            }
+                                            notifyEngineRuleChanged()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (rolandBassOn) Color(0xFFE65100) else Color(0xFF263238)

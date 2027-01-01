@@ -32,21 +32,40 @@ object CasmWriter {
         trackData.write((microsecondsPerBeat shr 8) and 0xFF)
         trackData.write(microsecondsPerBeat and 0xFF)
 
-        // Time Signature 4/4
+        // Global Time Signature from Main A (or 4/4 default)
+        val globalTimeSigNum = (com.example.MidiRhythmState.sectionTimeSigNumerator[com.example.StyleSection.MAIN_A] ?: 4).coerceIn(1, 16)
+        val globalTimeSigDen = (com.example.MidiRhythmState.sectionTimeSigDenominator[com.example.StyleSection.MAIN_A] ?: 4).coerceIn(1, 16)
+        val globalDdPower = when (globalTimeSigDen) {
+            2 -> 1
+            4 -> 2
+            8 -> 3
+            16 -> 4
+            else -> 2
+        }
         writeVarInt(trackData, 0)
         trackData.write(0xFF)
         trackData.write(0x58)
         trackData.write(0x04)
-        trackData.write(0x04) // numerator
-        trackData.write(0x02) // denominator
+        trackData.write(globalTimeSigNum) // numerator
+        trackData.write(globalDdPower) // denominator
         trackData.write(0x18) 
         trackData.write(0x08) 
+
+        // Proper Yamaha SInt marker at tick 0: holds all global setup (XG Part Mode, Bank/PC, Mix CCs, Drum NRPN/SysEx, SoundFont profile)
+        // so Main A and all musical sections stay 100% clean on loop wrap with ZERO setup event bursts!
+        val sintBytes = "SInt".toByteArray(Charsets.US_ASCII)
+        writeVarInt(trackData, 0)
+        trackData.write(0xFF)
+        trackData.write(0x06)
+        writeVarInt(trackData, sintBytes.size)
+        trackData.write(sintBytes)
 
         // Initial setup for all unique tracks across all sections (prioritizing Main A and tracks with recorded notes)
         val mainATracks = sections[com.example.StyleSection.MAIN_A] ?: emptyList()
         val allTracks = (mainATracks + sections.values.flatten())
             .groupBy { it.channel }
             .map { (_, list) -> list.firstOrNull { it.notes.isNotEmpty() } ?: list.first() }
+        val globalTrackByChannel = allTracks.associateBy { it.channel }
         
         allTracks.forEach { track ->
             val outCh = track.channel - 1
@@ -105,10 +124,11 @@ object CasmWriter {
         // Yamaha Styles use Markers to denote sections
         class Ev(val tick: Long, val type: Int, val ch: Int, val d1: Int, val d2: Int, val metaType: Int = -1, val metaData: ByteArray? = null, val seqOrder: Int = 0)
         val allEvents = mutableListOf<Ev>()
-        var currentTick = 0L
+        // Start first musical section after SInt (1 beat offset = ppq) so StyReader separates SInt cleanly from Main A/Intro A!
+        var currentTick = ppq.toLong().coerceAtLeast(1L)
         var orderCounter = 0
 
-        // Embed complete SoundFont, Drum Setup & Synth profile at tick 0 so the .STY file self-restores all instruments after app restarts
+        // Embed complete SoundFont, Drum Setup & Synth profile inside SInt at tick 0 so the .STY file self-restores all instruments after app restarts
         try {
             val embeddedProfileStr = com.example.domain.preset.UserPresetBankManager.encodeEmbeddedStyleProfile(tempoBpm.toFloat())
             allEvents.add(Ev(0L, -1, -1, -1, -1, 0x01, embeddedProfileStr.toByteArray(Charsets.UTF_8), orderCounter++))
@@ -168,33 +188,32 @@ object CasmWriter {
             
             tracks.forEach { track ->
                 val outCh = (track.channel - 1).coerceIn(0, 15)
-                // Para currentTick > 0L (seções subsequentes), escreve o cabeçalho de mixagem da seção.
-                // Para currentTick == 0L, o cabeçalho global (linhas 51-114) já emitiu Bank/PC/CCs/NRPNs exatamente no tick 0!
-                if (currentTick > 0L) {
+                // Só escreve Bank/PC/CCs no início da seção se o instrumento ou mixagem dessa seção
+                // realmente diferir do cabeçalho SInt, evitando centenas de eventos redundantes no loop wrap!
+                val baseTrack = globalTrackByChannel[track.channel]
+                if (baseTrack == null ||
+                    track.bankMsb != baseTrack.bankMsb ||
+                    track.bankLsb != baseTrack.bankLsb ||
+                    track.program != baseTrack.program
+                ) {
                     allEvents.add(Ev(currentTick, 0xB0, outCh, 0, track.bankMsb.coerceIn(0, 127), seqOrder = orderCounter++))
                     allEvents.add(Ev(currentTick, 0xB0, outCh, 32, track.bankLsb.coerceIn(0, 127), seqOrder = orderCounter++))
                     allEvents.add(Ev(currentTick, 0xC0, outCh, track.program.coerceIn(0, 127), -1, seqOrder = orderCounter++))
+                }
+                if (baseTrack == null || track.volume != baseTrack.volume) {
                     allEvents.add(Ev(currentTick, 0xB0, outCh, 7, track.volume.coerceIn(0, 127), seqOrder = orderCounter++))
+                }
+                if (baseTrack == null || track.pan != baseTrack.pan) {
                     allEvents.add(Ev(currentTick, 0xB0, outCh, 10, track.pan.coerceIn(0, 127), seqOrder = orderCounter++))
+                }
+                if (baseTrack == null || track.reverb != baseTrack.reverb) {
                     allEvents.add(Ev(currentTick, 0xB0, outCh, 91, track.reverb.coerceIn(0, 127), seqOrder = orderCounter++))
+                }
+                if (baseTrack == null || track.chorus != baseTrack.chorus) {
                     allEvents.add(Ev(currentTick, 0xB0, outCh, 93, track.chorus.coerceIn(0, 127), seqOrder = orderCounter++))
+                }
+                if (baseTrack == null || track.dsp != baseTrack.dsp) {
                     allEvents.add(Ev(currentTick, 0xB0, outCh, 94, track.dsp.coerceIn(0, 127), seqOrder = orderCounter++))
-
-                    if (track.isDrumTrack && track.drumParams.isNotEmpty()) {
-                        track.drumParams.forEach { (key, params) ->
-                            fun addSectionDrumNRPN(nrpnMsb: Int, value: Int) {
-                                allEvents.add(Ev(currentTick, 0xB0, outCh, 99, nrpnMsb.coerceIn(0, 127), seqOrder = orderCounter++))
-                                allEvents.add(Ev(currentTick, 0xB0, outCh, 98, key.coerceIn(0, 127), seqOrder = orderCounter++))
-                                allEvents.add(Ev(currentTick, 0xB0, outCh, 6, value.coerceIn(0, 127), seqOrder = orderCounter++))
-                            }
-                            addSectionDrumNRPN(24, params.pitchCoarse)
-                            addSectionDrumNRPN(25, params.pitchFine)
-                            addSectionDrumNRPN(26, params.level)
-                            addSectionDrumNRPN(28, params.pan)
-                            addSectionDrumNRPN(29, params.reverb)
-                            addSectionDrumNRPN(30, params.chorus)
-                        }
-                    }
                 }
 
                 val keysWithHitOverrides = if (track.isDrumTrack) {
@@ -426,28 +445,36 @@ object CasmWriter {
                     rtr = 0
                 } else if (outCh == 10 || track.name.contains("Bass", ignoreCase = true)) {
                     // Canal 11 (Bass): NTR=ROOT_TRANS(0), NTT=BASS(3) + BassOn(0x80 -> 0x83), HighKey=G(7), Range=smart [minNote-5, maxNote+7] (ou 28..55 se vazia), RTR=PITCH_SHIFT_TO_ROOT(2)
-                    ntt = ntt or 0x80
+                    ntr = 0x00
+                    val baseBassNtt = if (ntt in 1..9) ntt else 3
+                    ntt = baseBassNtt or 0x80
                     if (track.notes.isEmpty()) {
                         noteLowLimit = 28
                         noteHighLimit = 55
                     }
                     rtr = 2 // Pitch Shift to Root
                 } else if (outCh == 11 || outCh == 12) {
-                    // Canal 12 e 13 (Chord 1 / Chord 2): RTR=PITCH_SHIFT(1)
+                    // Canal 12 e 13 (Chord 1 / Chord 2): garante NTR=ROOT_TRANS(0) e NTT ativo (nunca BYPASS=0!)
+                    ntr = 0x00
+                    if (ntt == 0) ntt = if (outCh == 12) 1 else 2
                     if (track.notes.isEmpty()) {
                         noteLowLimit = 40
                         noteHighLimit = 72
                     }
                     rtr = 1
                 } else if (outCh == 13 || track.name.contains("Pad", ignoreCase = true)) {
-                    // Canal 14 (Pad): RTR=PITCH_SHIFT(1)
+                    // Canal 14 (Pad): garante NTR=ROOT_TRANS(0) e NTT ativo (nunca BYPASS=0!)
+                    ntr = 0x00
+                    if (ntt == 0) ntt = 2
                     if (track.notes.isEmpty()) {
                         noteLowLimit = 45
                         noteHighLimit = 76
                     }
                     rtr = 1
                 } else {
-                    // Canal 15 e 16 (Phrase 1 / Phrase 2): RTR=RETRIGGER(3)
+                    // Canal 15 e 16 (Phrase 1 / Phrase 2): garante NTR=ROOT_TRANS(0) e NTT ativo (nunca BYPASS=0!)
+                    ntr = 0x00
+                    if (ntt == 0) ntt = 1
                     if (isIntroOrEndingGroup && ntt == 1) {
                         ntt = 0x04
                     }

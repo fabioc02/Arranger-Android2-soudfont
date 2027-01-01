@@ -1,3 +1,36 @@
 <resources>
     <string name="app_name">Arranger Pro</string>
+    <string name="tab_arranger">Arranjador</string>
+    <string name="tab_creator">Criador</string>
+    <string name="tab_ai_studio">IA Ritmos</string>
+    <string name="tab_nord">Leitor Nord</string>
+    <string name="tab_midi">MIDI</string>
+
+    <string name="ai_studio_title">Estúdio IA • Criador de Ritmos</string>
+    <string name="ai_studio_subtitle">DeepSeek conectado aos bancos de timbres e motores do app em modo somente-dados (sandbox seguro)</string>
+    <string name="ai_studio_sandbox_badge">Sandbox Seguro • Sem acesso ao código</string>
+    <string name="ai_studio_prompt_label">Descreva ou fale o ritmo desejado</string>
+    <string name="ai_studio_prompt_placeholder">Ex: Crie um style de forró romântico, BPM 94, com todas as variações e viradas no motor Korg</string>
+    <string name="ai_studio_mic_cd">Falar pedido pelo microfone</string>
+    <string name="ai_studio_mic_listening">Ouvindo… fale seu pedido</string>
+    <string name="ai_studio_clear_cd">Limpar texto do pedido</string>
+    <string name="ai_studio_generate_button">Gerar Ritmo com IA</string>
+    <string name="ai_studio_generating_button">Compondo estilo…</string>
+    <string name="ai_studio_scope_full">Completo (Main A–D, Fills, Break, Intro, Ending)</string>
+    <string name="ai_studio_scope_essential">Essencial (Main A–D + Fills A–D + Break)</string>
+    <string name="ai_studio_apply_play">Aplicar e Tocar</string>
+    <string name="ai_studio_open_creator">Abrir no Criador</string>
+    <string name="ai_studio_test_arranger">Testar no Arranjador</string>
+    <string name="ai_studio_voice_prompt_hint">Fale o ritmo desejado (ex: forró romântico BPM 94 motor Korg)</string>
+    <string name="ai_studio_error_missing_key">Chave DEEPSEEK_API_KEY não configurada. Adicione sua chave da DeepSeek no painel Secrets do AI Studio e recompile.</string>
+    <string name="ai_studio_error_empty_prompt">Digite ou fale pelo microfone o ritmo que você deseja criar.</string>
+    <string name="ai_studio_error_mic_denied">Permissão de microfone negada. Você pode digitar o pedido normalmente no campo acima.</string>
+    <string name="ai_studio_error_mic_unavailable">Reconhecimento de voz indisponível neste dispositivo. Digite seu pedido no campo acima.</string>
+    <string name="ai_studio_applied_banner">Estilo aplicado com sucesso no Criador e pronto para tocar!</string>
+    <string name="ai_studio_load_style_midi">Carregar Style (.sty) ou MIDI (.mid)</string>
+    <string name="ai_studio_clone_exact_now">Copiar Exato Agora</string>
+    <string name="ai_studio_clone_with_ai">Clonar + Escolher Timbres com IA</string>
+    <string name="ai_studio_clear_style_midi_cd">Remover Style ou MIDI de referência</string>
+    <string name="ai_studio_groove_dna_title">Usar Velocity e Pegada da Minha Gravação</string>
+    <string name="ai_studio_groove_dna_subtitle">A IA espelha a intensidade, acentos e dinâmica ao vivo das suas pistas gravadas (ex: Baixo)</string>
 </resources>

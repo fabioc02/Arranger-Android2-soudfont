@@ -709,13 +709,22 @@ class MainActivity : ComponentActivity() {
                 var showRhythmCreator by remember { mutableStateOf(false) }
                 
                 var currentTab by remember { mutableStateOf("arranger") }
+                var aiTabSubMode by remember { mutableStateOf("ai") } // "ai" = IA Ritmos | "midi" = Configurações MIDI
                 DisposableEffect(Unit) {
-                    MidiState.requestTabSwitch = { tab -> currentTab = tab }
+                    MidiState.requestTabSwitch = { tab ->
+                        if (tab == "midi") {
+                            aiTabSubMode = "midi"
+                            currentTab = "ai"
+                        } else {
+                            if (tab == "ai") aiTabSubMode = "ai"
+                            currentTab = tab
+                        }
+                    }
                     onDispose { MidiState.requestTabSwitch = null }
                 }
-                LaunchedEffect(currentTab) {
+                LaunchedEffect(currentTab, aiTabSubMode) {
                     com.example.domain.midi.GlobalMidiRouter.releaseAllLiveNotesAndSustain()
-                    MidiState.currentTab = currentTab
+                    MidiState.currentTab = if (currentTab == "ai" && aiTabSubMode == "midi") "midi" else currentTab
                     if (currentTab != "creator" && !MidiRhythmState.isRecording) {
                         com.example.domain.midi.GlobalMidiRouter.overrideRightHandChannel = null
                     }
@@ -731,6 +740,14 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                androidx.activity.compose.BackHandler(enabled = currentTab != "arranger") {
+                    if (currentTab == "ai" && aiTabSubMode == "midi") {
+                        aiTabSubMode = "ai"
+                    } else {
+                        currentTab = "arranger"
+                    }
+                }
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
@@ -740,19 +757,21 @@ class MainActivity : ComponentActivity() {
                                 "arranger" -> 0
                                 "creator" -> 1
                                 "nord" -> 2
-                                "midi" -> 3
+                                "ai" -> 3
                                 else -> 0
                             }
                         ) {
                             Tab(
                                 selected = currentTab == "arranger",
                                 onClick = { currentTab = "arranger" },
+                                modifier = Modifier.testTag("tab_arranger"),
                                 text = { Text("Arranjador", fontSize = 11.sp, maxLines = 1, softWrap = false) },
                                 icon = { Icon(Icons.Default.PlayArrow, contentDescription = "Arranjador") }
                             )
                             Tab(
                                 selected = currentTab == "creator",
                                 onClick = { currentTab = "creator" },
+                                modifier = Modifier.testTag("tab_creator"),
                                 text = { Text("Criador", fontSize = 11.sp, maxLines = 1, softWrap = false) },
                                 icon = { Icon(Icons.Default.Edit, contentDescription = "Ritmos") }
                             )
@@ -764,10 +783,21 @@ class MainActivity : ComponentActivity() {
                                 icon = { Text("🎹", fontSize = 16.sp) }
                             )
                             Tab(
-                                selected = currentTab == "midi",
-                                onClick = { currentTab = "midi" },
-                                text = { Text("MIDI", fontSize = 11.sp, maxLines = 1, softWrap = false) },
-                                icon = { Icon(Icons.Default.Settings, contentDescription = "MIDI") }
+                                selected = currentTab == "ai",
+                                onClick = {
+                                    if (currentTab == "ai" && aiTabSubMode == "midi") {
+                                        aiTabSubMode = "ai"
+                                    }
+                                    currentTab = "ai"
+                                },
+                                modifier = Modifier.testTag("tab_ai_studio"),
+                                text = { Text("IA Ritmos", fontSize = 11.sp, maxLines = 1, softWrap = false) },
+                                icon = {
+                                    Icon(
+                                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_ai_sparkle),
+                                        contentDescription = "IA Ritmos"
+                                    )
+                                }
                             )
                         }
                     }
@@ -776,7 +806,10 @@ class MainActivity : ComponentActivity() {
                         when (currentTab) {
                             "arranger" -> {
                                 com.example.ui.arranger.ArrangerScreen(
-                                    onOpenSettings = { currentTab = "midi" }
+                                    onOpenSettings = {
+                                        aiTabSubMode = "midi"
+                                        currentTab = "ai"
+                                    }
                                 )
                             }
                             "creator" -> {
@@ -789,11 +822,83 @@ class MainActivity : ComponentActivity() {
                             "nord" -> {
                                 com.example.ui.arranger.NordReaderTabScreen()
                             }
-                            "midi" -> {
-                                SettingsScreen(
-                                    viewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
-                                    onBack = { currentTab = "arranger" }
-                                )
+                            "ai" -> {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surfaceContainer,
+                                        tonalElevation = 2.dp,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            FilterChip(
+                                                selected = aiTabSubMode == "ai",
+                                                onClick = { aiTabSubMode = "ai" },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("subtab_ai_studio"),
+                                                leadingIcon = {
+                                                    Icon(
+                                                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_ai_sparkle),
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                },
+                                                label = {
+                                                    Text(
+                                                        text = "IA Ritmos",
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                }
+                                            )
+                                            FilterChip(
+                                                selected = aiTabSubMode == "midi",
+                                                onClick = { aiTabSubMode = "midi" },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("subtab_midi_settings"),
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Settings,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                },
+                                                label = {
+                                                    Text(
+                                                        text = "Config. MIDI",
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                }
+                                            )
+                                        }
+                                    }
+
+                                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                        if (aiTabSubMode == "midi") {
+                                            SettingsScreen(
+                                                viewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+                                                onBack = { aiTabSubMode = "ai" }
+                                            )
+                                        } else {
+                                            com.example.ui.ai.AiStyleStudioScreen(
+                                                onOpenCreator = { currentTab = "creator" },
+                                                onOpenArranger = { currentTab = "arranger" }
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

@@ -143,7 +143,8 @@ class NativeSff1Rule(
                     bassToLowest = com.example.MidiState.korgBassToLowest,
                     nttMode = effectiveNttMode,
                     closeVoicingEnabled = com.example.MidiState.korgCloseVoicingEnabled,
-                    octaveBassEnabled = com.example.MidiState.korgOctaveBassEnabled
+                    octaveBassEnabled = com.example.MidiState.korgOctaveBassEnabled,
+                    fullCv6Enabled = com.example.MidiState.korgFullCv6Enabled
                 )
             }
             com.example.ArrangerEngineType.KETRON_SD -> {

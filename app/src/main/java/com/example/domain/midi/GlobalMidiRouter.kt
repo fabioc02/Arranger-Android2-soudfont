@@ -295,6 +295,11 @@ object GlobalMidiRouter {
 
     fun releaseCreatorMonitoredNotes() {
         val touchedChannels = BooleanArray(16)
+        overrideRightHandChannel?.takeIf { it in 0..15 }?.let { touchedChannels[it] = true }
+        com.example.MidiRhythmState.tracks
+            .getOrNull(com.example.MidiRhythmState.selectedTrackIndex)
+            ?.let { (it.channel - 1).coerceIn(0, 15) }
+            ?.let { touchedChannels[it] = true }
         for (raw in activeCreatorMonitoredNotes.indices) {
             val prevMon = activeCreatorMonitoredNotes[raw]
             if (prevMon != -1) {
@@ -305,8 +310,11 @@ object GlobalMidiRouter {
                 com.example.domain.midi_core.MidiDispatcher.sendNoteOff(prevCh, prevPitch, 0)
             }
         }
+        activePhysicalKeyChannel.fill(-1)
+        activePhysicalKeyChannelMask.fill(0)
         for (ch in 0..15) {
             if (touchedChannels[ch]) {
+                lastLiveNoteOnNs[ch].fill(0L)
                 com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 64, 0)
                 com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 66, 0)
             }
@@ -329,6 +337,9 @@ object GlobalMidiRouter {
             notes.clear()
         }
         activeLeftPhysicalKeys.clear()
+        for (row in lastLiveNoteOnNs) {
+            row.fill(0L)
+        }
         for (ch in 0..3) {
             com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 64, 0)
             com.example.domain.midi_core.MidiDispatcher.sendControlChange(ch, 66, 0)
@@ -702,7 +713,9 @@ object GlobalMidiRouter {
                     )
 
                 if (recCh != null && isCreatorDirectMode) {
-                    if (com.example.MidiRhythmState.isChannelAllowedForRecording(channel)) {
+                    val safeRawPitch = data1 and 0x7F
+                    val hasHeldMonitoredNote = isNoteOff && activeCreatorMonitoredNotes[safeRawPitch] != -1
+                    if (com.example.MidiRhythmState.isChannelAllowedForRecording(channel) || hasHeldMonitoredNote) {
                         // Monitoramento ao vivo (Live Thru) 100% no mesmo destChannel da track sendo gravada/editada (sem passar pelo MultiVoice da Mão Direita)
                         val targetCh = recCh
                         val isTargetDrum = selectedTrack?.isDrumTrack == true || MidiState.soundFontSynth.isChannelDrum(targetCh) || targetCh == 8 || targetCh == 9
@@ -717,7 +730,6 @@ object GlobalMidiRouter {
                         } else {
                             data1
                         }
-                        val safeRawPitch = data1 and 0x7F
                         if (isNoteOn) {
                             if (canTriggerLiveNoteOn(targetCh, monitoredNote, nowNs)) {
                                 val prevMon = activeCreatorMonitoredNotes[safeRawPitch]
@@ -735,16 +747,24 @@ object GlobalMidiRouter {
                                 activeCreatorMonitoredNotes[safeRawPitch] = -1
                                 val prevCh = (prevMon ushr 8) and 0xFF
                                 val prevPitch = prevMon and 0x7F
+                                if (prevCh in 0..17) lastLiveNoteOnNs[prevCh][prevPitch] = 0L
                                 com.example.domain.midi_core.MidiDispatcher.sendNoteOff(prevCh, prevPitch, data2)
+                                if (prevCh != targetCh || prevPitch != monitoredNote) {
+                                    com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, monitoredNote, data2)
+                                }
                             } else {
+                                if (targetCh in 0..17) lastLiveNoteOnNs[targetCh][monitoredNote and 0x7F] = 0L
                                 com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, monitoredNote, data2)
                             }
                             if (monitoredNote != data1) {
+                                if (targetCh in 0..17) lastLiveNoteOnNs[targetCh][safeRawPitch] = 0L
                                 com.example.domain.midi_core.MidiDispatcher.sendNoteOff(targetCh, data1, data2)
                             }
+                        } else if (command == 0xB0 && (data1 == 64 || data1 == 66)) {
+                            // Impede que pedal de Sustain/Sostenuto trave notas durante gravação no Criador
+                            com.example.domain.midi_core.MidiDispatcher.sendControlChange(targetCh, data1, 0)
                         } else if (command == 0xB0 &&
                             data1 != 0 && data1 != 6 && data1 != 7 && data1 != 10 && data1 != 32 && data1 != 38 &&
-                            data1 != 64 && data1 != 66 &&
                             data1 !in 71..78 && data1 !in 91..95 && data1 !in 98..101 && data1 !in 120..127 &&
                             !(isTargetDrum && data1 == 1)
                         ) {

@@ -751,9 +751,10 @@ Java_com_example_domain_audio_NativeAudioBridge_nativeTransposeMultiEngineNote(
     jboolean bassToLowest,
     jint nttMode,
     jboolean closeVoicingEnabled,
-    jboolean octaveBassEnabled) {
+    jboolean octaveBassEnabled,
+    jboolean fullCv6Enabled) {
     switch (engineType) {
-        case 2: // KORG PA-SERIES (STI / STY / CV1..CV6 / Parallel NTT)
+        case 2: // KORG PA-SERIES (STI / STY / CV1..CV6 / Parallel NTT / True Close Voicing)
             return MultiArranger::KorgArrangerEngine::transposeNote(
                 srcMidiNote, srcChannel, dstChannel,
                 srcRoot, srcChord, ntr, ntt, bassOn == JNI_TRUE,
@@ -761,18 +762,19 @@ Java_com_example_domain_audio_NativeAudioBridge_nativeTransposeMultiEngineNote(
                 playedRoot, playedChord, bassPedalRoot,
                 korgWrapAroundKey, bassToLowest == JNI_TRUE,
                 nttMode, closeVoicingEnabled == JNI_TRUE,
-                octaveBassEnabled == JNI_TRUE
+                octaveBassEnabled == JNI_TRUE,
+                fullCv6Enabled == JNI_TRUE
             );
-        case 3: // KETRON SD / AUDYA (KPAT / NTT12 38-Chord / Riff & Live Guitar)
+        case 3: // KETRON SD / AUDYA (KPAT / NTT12 38-Chord / Riff=2 vs Chord=1 / Live Guitar)
             return MultiArranger::KetronArrangerEngine::transposeNote(
                 srcMidiNote, srcChannel, dstChannel,
                 srcRoot, srcChord, ntr, ntt, bassOn == JNI_TRUE,
                 highKey, noteLow, noteHigh,
                 playedRoot, playedChord, bassPedalRoot,
                 bassToLowest == JNI_TRUE,
-                nttMode == 1
+                nttMode == 2
             );
-        case 4: // ROLAND G8 / EV / STL (MAJ/MIN/7TH / Adaptive Voicing)
+        case 4: // ROLAND G8 / EV / STL (MAJ/MIN/7TH / Adaptive C4-Centered Voicing)
             return MultiArranger::RolandArrangerEngine::transposeNote(
                 srcMidiNote, srcChannel, dstChannel,
                 srcRoot, srcChord, ntr, ntt, bassOn == JNI_TRUE,

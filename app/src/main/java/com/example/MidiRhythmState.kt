@@ -469,21 +469,28 @@ object MidiRhythmState {
         val total = getTotalTicks()
         val selectedTrack = tracks.getOrNull(selectedTrackIndex)
         val isDrum = selectedTrack?.isDrumTrack == true
+        val maxOrphanDur = (total - 30).coerceAtLeast(120)
         for (i in 0 until 128) {
             val active = activePitchNotes[i]
             if (active != null && active.isBeingRecorded) {
                 active.isBeingRecorded = false
-                val finalDur = com.example.domain.audio.NativeAudioBridge.computeRecordedDurationTicks(
-                    rawOnTick = active.rawOnTick,
-                    rawOffTick = rawOffTick,
-                    originalLoopTick = active.originalTick,
-                    currentLoopTick = currentTick,
-                    totalTicks = total,
-                    timestampOnNs = active.timestampNs,
-                    timestampOffNs = nowNs,
-                    bpm = bpm,
-                    isDrumTrack = isDrum
-                )
+                val elapsedWallNs = kotlin.math.abs(nowNs - active.timestampNs)
+                val finalDur = if (elapsedWallNs > 2_500_000_000L) {
+                    // Nota órfã (NoteOff perdido há mais de 2.5s): evita gravar sustain do loop inteiro
+                    minOf(960, maxOrphanDur)
+                } else {
+                    com.example.domain.audio.NativeAudioBridge.computeRecordedDurationTicks(
+                        rawOnTick = active.rawOnTick,
+                        rawOffTick = rawOffTick,
+                        originalLoopTick = active.originalTick,
+                        currentLoopTick = currentTick,
+                        totalTicks = total,
+                        timestampOnNs = active.timestampNs,
+                        timestampOffNs = nowNs,
+                        bpm = bpm,
+                        isDrumTrack = isDrum
+                    ).coerceAtMost(maxOrphanDur)
+                }
                 active.rawDurationTicks = finalDur
                 active.durationTicks = finalDur
             }
@@ -498,6 +505,13 @@ object MidiRhythmState {
             activeRecordingNotes[i]?.isBeingRecorded = false
             activeRecordingNotes[i] = null
             inputToRecordedNoteMap[i] = i % 128
+        }
+        // Libera imediatamente qualquer nota monitorada ao vivo e zera pedal Sustain/Sostenuto no canal em gravação
+        com.example.domain.midi.GlobalMidiRouter.releaseCreatorMonitoredNotes()
+        if (selectedTrack != null) {
+            val recCh = (selectedTrack.channel - 1).coerceIn(0, 15)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 64, 0)
+            com.example.domain.midi_core.MidiDispatcher.sendControlChange(recCh, 66, 0)
         }
         // Garante que nenhuma nota gravada fique presa com isBeingRecorded = true após parar a gravação ou trocar de pista/seção!
         sectionTracks.values.forEach { trackList ->
@@ -542,8 +556,11 @@ object MidiRhythmState {
         val isNoteOn = command == 0x90 && data2 > 0
         val isNoteOff = command == 0x80 || (command == 0x90 && data2 == 0)
 
-        // Always filter by allowed recording channel so background/secondary channels never pollute the Note Validator
-        if (!isChannelAllowedForRecording(channel)) {
+        // Always filter by allowed recording channel so background/secondary channels never pollute the Note Validator,
+        // EXCEPT never drop a NoteOff if that pitch is currently being recorded (prevents stuck notes across multi-channel keyboards!)
+        val rawPitchForOffGuard = data1 and 0x7F
+        val hasOpenRecordedNoteForPitch = isNoteOff && (activePitchNotes[rawPitchForOffGuard]?.isBeingRecorded == true)
+        if (!isChannelAllowedForRecording(channel) && !hasOpenRecordedNoteForPitch) {
             return
         }
 
@@ -739,9 +756,9 @@ object MidiRhythmState {
             val totalTicks = getTotalTicks()
             val tick = if (totalTicks > 0) (currentTick % totalTicks) else 0
             if (command == 0xB0) {
-                // Ignore bank selects (0, 32), sostenuto/release (66, 72), and channel mode / reset messages (120..127);
-                // CC#64 is recorded as a CC event for MIDI fidelity but clamped to 0 on style loop playback in StyleCreatorEngine/ArrangerEngine.
-                val isBlockedStyleCc = data1 in listOf(0, 32, 66, 72, 120, 121, 122, 123, 124, 125, 126, 127)
+                // Bloqueia Bank Select (0, 32), Sustain/Sostenuto/Release (64, 66, 72) e mensagens de modo de canal (120..127)
+                // para impedir que pedal de sustain fique travado nas pistas gravadas do ritmo!
+                val isBlockedStyleCc = data1 in listOf(0, 32, 64, 66, 72, 120, 121, 122, 123, 124, 125, 126, 127)
                 if (!isBlockedStyleCc) {
                     track.addCC(RecordedCC(tick, data1, data2))
                 }

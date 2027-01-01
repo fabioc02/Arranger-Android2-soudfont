@@ -1104,7 +1104,8 @@ object NativeAudioBridge {
         bassToLowest: Boolean = true,
         nttMode: Int = 0,
         closeVoicingEnabled: Boolean = true,
-        octaveBassEnabled: Boolean = false
+        octaveBassEnabled: Boolean = false,
+        fullCv6Enabled: Boolean = true
     ): Int {
         if (engineType == 1) {
             return transposeStyleNote(
@@ -1122,12 +1123,13 @@ object NativeAudioBridge {
                     highKey, noteLow, noteHigh,
                     playedRoot, playedChord, bassPedalRoot,
                     korgWrapAroundKey, bassToLowest,
-                    nttMode, closeVoicingEnabled, octaveBassEnabled
+                    nttMode, closeVoicingEnabled, octaveBassEnabled,
+                    fullCv6Enabled
                 )
             } catch (_: Throwable) {}
         }
 
-        // High-precision JVM fallback matching C++ MultiArrangerEngines.h
+        // High-precision JVM fallback matching C++ MultiArrangerEngines.h for all 4 engines
         if (srcMidiNote !in 0..127) return -1
         if (dstChannel == 8 || dstChannel == 9) return srcMidiNote
         if (ntr == 1 && ntt == 0) return srcMidiNote
@@ -1138,100 +1140,337 @@ object NativeAudioBridge {
         val isBassTrack = (dstChannel == 10 || bassOn || ntt == 3)
 
         val safeChordId = playedChord.coerceIn(0, 33)
-        val slots = OMB11_CHORD_SLOTS[safeChordId]
-        val thirdSemis = if (slots[1] >= 0) slots[1] else 4
-        val fifthSemis = if (slots[2] >= 0) slots[2] else 7
-        val seventhSemis = if (slots[3] >= 0) slots[3] else 12
-        val isTriadOnly = (slots[3] < 0)
+        val family = when (safeChordId) {
+            in 8..18 -> 1 // MIN
+            in 19..27, 29 -> 2 // 7TH
+            else -> 0 // MAJ
+        }
+        val isOnePlusEight = (safeChordId == 30)
+        val isOnePlusFive = (safeChordId == 31)
+        val isSus4 = (safeChordId == 20 || safeChordId == 32)
+        val isSus2 = (safeChordId == 33)
+        val thirdSemis = when (safeChordId) {
+            in 8..18 -> 3
+            20, 32 -> 5
+            33 -> 2
+            30 -> 0
+            31 -> 7
+            else -> 4
+        }
+        val fifthSemis = when (safeChordId) {
+            11, 17, 18, 21 -> 6
+            7, 28, 29 -> 8
+            30 -> 0
+            else -> 7
+        }
+        val isTriadOnly = safeChordId in intArrayOf(0, 7, 8, 17, 30, 31, 32, 33)
+        val seventhSemis = when (safeChordId) {
+            0, 7, 8, 17, 30, 31, 32, 33 -> 12
+            1, 6, 9, 18 -> 9
+            2, 3, 5, 15, 16, 28 -> 11
+            4, 12 -> 2
+            else -> 10
+        }
 
         val noteFromSrcRoot = srcMidiNote - normSrcRoot
         val relPc = ((noteFromSrcRoot % 12) + 12) % 12
         val relOctave = if (noteFromSrcRoot >= 0) (noteFromSrcRoot / 12) else ((noteFromSrcRoot - 11) / 12)
 
-        fun foldKorgBass(note: Int, anchorRoot: Int): Int {
-            val lowLim = if (noteLow <= 28) 24 else noteLow.coerceIn(24, 36)
-            val highLim = (if (noteHigh > 36) noteHigh else 60).coerceIn(48, 76)
-            val maxAnchorRoot = minOf(highLim - 12, 47)
+        fun buildTargetPcs(includeColorTones: Boolean): IntArray {
+            val out = ArrayList<Int>(6)
+            fun push(interval: Int) {
+                if (interval < 0 || out.size >= 6) return
+                val pc = ((normPlayedRoot + interval) % 12 + 12) % 12
+                if (!out.contains(pc)) out.add(pc)
+            }
+            push(0)
+            if (isOnePlusEight) return out.toIntArray()
+            if (isOnePlusFive) {
+                push(7)
+                return out.toIntArray()
+            }
+            push(thirdSemis)
+            push(fifthSemis)
+            if (!isTriadOnly && seventhSemis <= 11) {
+                if (includeColorTones || family == 2 ||
+                    safeChordId in intArrayOf(10, 11, 18)
+                ) {
+                    push(seventhSemis)
+                }
+            }
+            if (includeColorTones) {
+                when (safeChordId) {
+                    4, 5, 6, 12, 13, 16, 22 -> push(2)
+                    25 -> push(1)
+                    27 -> push(3)
+                    14 -> push(5)
+                    3, 23 -> push(6)
+                    26 -> push(8)
+                    24 -> push(9)
+                }
+            }
+            return out.toIntArray()
+        }
 
-            var octaveShift = 0
-            while (anchorRoot + octaveShift < lowLim) octaveShift += 12
-            while (anchorRoot + octaveShift > maxAnchorRoot && (anchorRoot + octaveShift - 12) >= lowLim) octaveShift -= 12
+        fun applyWindowedBijectiveVoicing(windowBase: Int, targetPcs: IntArray): Int {
+            if (targetPcs.isEmpty()) return srcMidiNote
+            val basePc = ((windowBase % 12) + 12) % 12
+            val windowNotes = IntArray(targetPcs.size) { i ->
+                windowBase + (((targetPcs[i] - basePc) + 12) % 12)
+            }
+            windowNotes.sort()
+            val voiceSlot = when {
+                relPc <= 2 -> 0
+                relPc <= 5 -> 1
+                relPc <= 8 -> 2
+                else -> 3
+            }
+            return windowNotes[voiceSlot % windowNotes.size] + 12 * (voiceSlot / windowNotes.size)
+        }
 
-            var foldedRoot = anchorRoot + octaveShift
-            if (octaveBassEnabled && foldedRoot >= 36 && (foldedRoot - 12) >= 24) {
-                octaveShift -= 12
-                foldedRoot -= 12
+        fun clampRange(raw: Int, low: Int = noteLow, high: Int = noteHigh): Int {
+            val lowLim = low.coerceIn(0, 127)
+            val highLim = maxOf(lowLim, high).coerceIn(0, 127)
+            var v = raw
+            while (v < lowLim && v + 12 <= 127) v += 12
+            while (v > highLim && v - 12 >= 0) v -= 12
+            return v.coerceIn(0, 127)
+        }
+
+        return when (engineType) {
+            // ================================================================
+            // MOTOR 2: KORG Pa-SERIES
+            // ================================================================
+            2 -> {
+                fun foldKorgBass(note: Int, anchorRoot: Int): Int {
+                    val lowLim = if (octaveBassEnabled) 24 else if (noteLow <= 28) 28 else noteLow.coerceIn(24, 36)
+                    val highLim = (if (noteHigh > 36) noteHigh else 55).coerceIn(48, 72)
+                    val maxAnchorRoot = minOf(highLim - 12, 43)
+
+                    var octaveShift = 0
+                    while (anchorRoot + octaveShift < lowLim) octaveShift += 12
+                    while (anchorRoot + octaveShift > maxAnchorRoot && (anchorRoot + octaveShift - 12) >= lowLim) octaveShift -= 12
+
+                    var foldedRoot = anchorRoot + octaveShift
+                    if (octaveBassEnabled && foldedRoot >= 36 && (foldedRoot - 12) >= 24) {
+                        octaveShift -= 12
+                        foldedRoot -= 12
+                    }
+
+                    var out = note + octaveShift
+                    while (out < 21 && (out + 12) <= 127) out += 12
+                    while (out > highLim && (out - 12) >= foldedRoot) out -= 12
+                    return out.coerceIn(0, 127)
+                }
+
+                if (isBassTrack) {
+                    val effectiveWrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
+                    if (bassToLowest && normBassPedal != normPlayedRoot && relPc == 0) {
+                        var slashDelta = (normBassPedal - normSrcRoot + 12) % 12
+                        if (normBassPedal > effectiveWrapKey) slashDelta -= 12
+                        val outBass = srcMidiNote + slashDelta
+                        return foldKorgBass(outBass, outBass)
+                    }
+
+                    val adaptedPc = when (relPc) {
+                        0 -> 0
+                        3, 4 -> if (isOnePlusEight) 0 else if (isOnePlusFive) 7 else thirdSemis
+                        6, 7, 8 -> if (relPc == 7 || fifthSemis != 7) fifthSemis else relPc
+                        10, 11 -> if (isTriadOnly) (if (relPc == 11) 12 else 10) else if (seventhSemis <= 11) seventhSemis else relPc
+                        9 -> if (family == 1 && safeChordId != 9 && safeChordId != 18) 8 else 9
+                        else -> relPc
+                    }
+                    var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
+                    if (normPlayedRoot > effectiveWrapKey) rootDelta -= 12
+                    val anchorRoot = normSrcRoot + rootDelta + (relOctave * 12)
+                    return foldKorgBass(anchorRoot + adaptedPc, anchorRoot)
+                }
+
+                val effectiveNttType = if (nttMode >= 0) nttMode else 0
+
+                if (effectiveNttType == 3) {
+                    val openPc = when {
+                        isOnePlusEight -> 0
+                        relPc in 0..2 -> 0
+                        relPc in 5..9 -> fifthSemis
+                        relPc == 3 || relPc == 4 -> if (fullCv6Enabled && (isSus4 || isSus2)) thirdSemis else 0
+                        else -> fifthSemis
+                    }
+                    val outNote = if (closeVoicingEnabled && dstChannel in 11..13) {
+                        val openPcs = intArrayOf(normPlayedRoot, (normPlayedRoot + fifthSemis) % 12)
+                        val srcPc = ((srcMidiNote % 12) + 12) % 12
+                        var bestDelta = 12
+                        for (pc in openPcs) {
+                            var d = pc - srcPc
+                            if (d > 6) d -= 12
+                            if (d < -6) d += 12
+                            if (kotlin.math.abs(d) < kotlin.math.abs(bestDelta)) bestDelta = d
+                        }
+                        srcMidiNote + bestDelta
+                    } else {
+                        val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
+                        var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
+                        if (normPlayedRoot > wrapKey) rootDelta -= 12
+                        normSrcRoot + rootDelta + (relOctave * 12) + openPc
+                    }
+                    return clampRange(outNote)
+                }
+
+                val useCloseVoicing =
+                    (effectiveNttType == 2) ||
+                        (effectiveNttType == 0 && closeVoicingEnabled && (ntr == 1 || dstChannel in 11..13))
+
+                val outNote = if (useCloseVoicing) {
+                    val targetPcs = buildTargetPcs(fullCv6Enabled)
+                    val windowBase = normSrcRoot + (relOctave * 12)
+                    applyWindowedBijectiveVoicing(windowBase, targetPcs)
+                } else {
+                    val adaptedPc = when {
+                        isOnePlusEight -> 0
+                        isOnePlusFive -> if (relPc in 5..9) 7 else 0
+                        relPc == 0 -> 0
+                        relPc == 3 || relPc == 4 -> thirdSemis
+                        relPc == 7 -> fifthSemis
+                        relPc == 6 && fifthSemis == 6 -> 6
+                        relPc == 8 && fifthSemis == 8 -> 8
+                        relPc == 10 || relPc == 11 -> if (isTriadOnly) (if (relPc == 11) 12 else 10) else if (seventhSemis <= 11) seventhSemis else relPc
+                        relPc == 9 && family == 1 && safeChordId != 9 && safeChordId != 18 -> 8
+                        relPc == 2 && fullCv6Enabled && safeChordId == 25 -> 1
+                        relPc == 2 && fullCv6Enabled && safeChordId == 27 -> 3
+                        else -> relPc
+                    }
+                    val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
+                    var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
+                    if (normPlayedRoot > wrapKey) rootDelta -= 12
+                    normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc
+                }
+                clampRange(outNote)
             }
 
-            var out = note + octaveShift
-            while (out < 21 && (out + 12) <= 127) out += 12
-            while (out > highLim && (out - 12) >= foldedRoot) out -= 12
-            return out.coerceIn(0, 127)
-        }
+            // ================================================================
+            // MOTOR 3: KETRON SD / AUDYA (nttMode == 2 -> Riff ON, 1 -> Chord)
+            // ================================================================
+            3 -> {
+                val ketronRiffMode = (nttMode == 2)
+                val ketronBreakKey = minOf(highKey.coerceIn(0, 11), 5)
 
-        val isSameRootAndChord = (normPlayedRoot == normSrcRoot) && (safeChordId == srcChord.coerceIn(0, 33))
-        if (isSameRootAndChord && (!isBassTrack || !bassToLowest || normBassPedal == normPlayedRoot) && (!closeVoicingEnabled || isBassTrack)) {
-            if (isBassTrack) {
-                val anchorRoot = normSrcRoot + (relOctave * 12)
-                return foldKorgBass(srcMidiNote, anchorRoot)
+                if (isBassTrack) {
+                    val effectiveTargetRoot = if (bassToLowest && relPc == 0) normBassPedal else normPlayedRoot
+                    val adaptedPc = when (relPc) {
+                        0 -> 0
+                        3, 4 -> if (isOnePlusEight) 0 else if (isOnePlusFive) 7 else thirdSemis
+                        7 -> fifthSemis
+                        9 -> if (family == 1 && safeChordId != 9 && safeChordId != 18) 8 else 9
+                        10, 11 -> if (isTriadOnly) (if (family == 1) 10 else 0) else if (seventhSemis <= 11) seventhSemis else relPc
+                        else -> relPc
+                    }
+                    var rootDelta = (effectiveTargetRoot - normSrcRoot + 12) % 12
+                    if (effectiveTargetRoot > ketronBreakKey) rootDelta -= 12
+                    var outBass = normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc
+                    val lowLim = minOf(noteLow, 28).coerceIn(24, 30)
+                    val highLim = minOf(noteHigh, 52).coerceIn(45, 55)
+                    while (outBass < lowLim && outBass + 12 <= 127) outBass += 12
+                    while (outBass > highLim && outBass - 12 >= lowLim) outBass -= 12
+                    return outBass.coerceIn(0, 127)
+                }
+
+                if (!ketronRiffMode) {
+                    val targetPcs = buildTargetPcs(false)
+                    val windowBase = normSrcRoot + (relOctave * 12) - 7
+                    val outNote = applyWindowedBijectiveVoicing(windowBase, targetPcs)
+                    return clampRange(outNote, noteLow, minOf(noteHigh, 74))
+                }
+
+                val adaptedPc = when {
+                    isOnePlusEight -> 0
+                    isOnePlusFive -> if (relPc in 5..9) 7 else 0
+                    relPc == 0 -> 0
+                    relPc == 1 -> if (safeChordId == 25) 1 else 2
+                    relPc == 2 -> if (safeChordId == 25) 1 else if (safeChordId == 27) 3 else 2
+                    relPc == 3 || relPc == 4 -> thirdSemis
+                    relPc == 5 -> if (safeChordId == 3 || safeChordId == 23) 6 else 5
+                    relPc == 6 -> if (fifthSemis == 6 || safeChordId == 3 || safeChordId == 23) 6 else 7
+                    relPc == 7 -> fifthSemis
+                    relPc == 8 -> if (fifthSemis == 8 || safeChordId == 26 || family == 1) 8 else 7
+                    relPc == 9 -> if ((family == 1 && safeChordId != 9 && safeChordId != 18) || safeChordId == 26) 8 else 9
+                    relPc == 10 -> if (!isTriadOnly && seventhSemis <= 11) seventhSemis else 10
+                    relPc == 11 -> if (!isTriadOnly && seventhSemis <= 11) seventhSemis else if (family == 1 || family == 2) 10 else 11
+                    else -> relPc
+                }
+                var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
+                if (normPlayedRoot > ketronBreakKey) rootDelta -= 12
+                clampRange(normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc)
             }
-            return srcMidiNote.coerceIn(0, 127)
-        }
 
-        if (isBassTrack) {
-            if (bassToLowest && normBassPedal != normPlayedRoot && relPc == 0) {
-                var slashDelta = (normBassPedal - normSrcRoot + 12) % 12
-                val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
-                if ((normSrcRoot + slashDelta) > wrapKey) slashDelta -= 12
-                val outBass = srcMidiNote + slashDelta
-                return foldKorgBass(outBass, outBass)
+            // ================================================================
+            // MOTOR 4: ROLAND G8 / EV / STL (C4-Centered Intelligent Voicing)
+            // ================================================================
+            4 -> {
+                val rolandBreakKey = 6
+                if (isBassTrack) {
+                    val effectiveRoot = if (bassToLowest && relPc == 0) normBassPedal else normPlayedRoot
+                    val adaptedPc = when (relPc) {
+                        0 -> 0
+                        3, 4 -> if (isOnePlusEight) 0 else if (isOnePlusFive) 7 else thirdSemis
+                        7 -> fifthSemis
+                        10, 11 -> if (isTriadOnly) 0 else if (seventhSemis <= 11) seventhSemis else 0
+                        else -> relPc
+                    }
+                    var rootDelta = (effectiveRoot - normSrcRoot + 12) % 12
+                    if (effectiveRoot > rolandBreakKey) rootDelta -= 12
+                    var outBass = normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc
+                    val lowLim = minOf(noteLow, 28).coerceIn(24, 30)
+                    val highLim = minOf(noteHigh, 50).coerceIn(44, 52)
+                    while (outBass < lowLim && outBass + 12 <= 127) outBass += 12
+                    while (outBass > highLim && outBass - 12 >= lowLim) outBass -= 12
+                    return outBass.coerceIn(0, 127)
+                }
+
+                if (closeVoicingEnabled && (ntr == 1 || dstChannel in 11..13)) {
+                    val targetPcs = buildTargetPcs(false)
+                    val windowBase = 57 // A3 .. Ab4 (centered around C4=60)
+                    val windowNotes = IntArray(targetPcs.size) { i ->
+                        windowBase + (((targetPcs[i] - (windowBase % 12)) + 12) % 12)
+                    }
+                    windowNotes.sort()
+
+                    val voiceSlot = when {
+                        relPc <= 2 -> 0
+                        relPc <= 5 -> 1
+                        relPc <= 8 -> 2
+                        else -> 3
+                    }
+                    var outNote = if (windowNotes.isNotEmpty()) {
+                        windowNotes[voiceSlot % windowNotes.size] + 12 * (voiceSlot / windowNotes.size)
+                    } else {
+                        srcMidiNote
+                    }
+                    if (srcMidiNote >= 72) outNote += 12
+                    else if (srcMidiNote < 48) outNote -= 12
+                    return clampRange(outNote)
+                }
+
+                val adaptedPc = when {
+                    isOnePlusEight -> 0
+                    isOnePlusFive -> if (relPc in 5..9) 7 else 0
+                    relPc == 0 -> 0
+                    relPc == 3 || relPc == 4 -> thirdSemis
+                    relPc == 7 -> fifthSemis
+                    relPc == 10 || relPc == 11 -> if (isTriadOnly) (if (family == 1) 10 else 7) else if (seventhSemis <= 11) seventhSemis else relPc
+                    relPc == 9 && family == 1 && safeChordId != 9 && safeChordId != 18 -> 8
+                    else -> relPc
+                }
+                var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
+                if (normPlayedRoot > rolandBreakKey) rootDelta -= 12
+                clampRange(normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc)
             }
 
-            val adaptedPc = when (relPc) {
-                0 -> 0
-                3, 4 -> if (safeChordId == 30) 0 else if (safeChordId == 31) 7 else thirdSemis
-                6, 7, 8 -> if (relPc == 7 || fifthSemis != 7) fifthSemis else relPc
-                10, 11 -> if (isTriadOnly) (if (relPc == 11) 0 else 10) else seventhSemis
-                else -> relPc
-            }
-            val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
-            var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
-            if ((normSrcRoot + rootDelta) > wrapKey) rootDelta -= 12
-            val anchorRoot = normSrcRoot + rootDelta + (relOctave * 12)
-            val outBass = anchorRoot + adaptedPc
-            return foldKorgBass(outBass, anchorRoot)
+            else -> transposeStyleNote(
+                srcMidiNote, srcChannel, dstChannel, srcRoot, srcChord,
+                ntr, ntt, bassOn, highKey, noteLow, noteHigh, 0,
+                playedRoot, playedChord, bassPedalRoot
+            )
         }
-
-        val adaptedPc = when {
-            safeChordId == 30 -> 0
-            safeChordId == 31 -> if (relPc in 5..9) 7 else 0
-            relPc == 0 -> 0
-            relPc == 3 || relPc == 4 -> thirdSemis
-            relPc == 7 -> fifthSemis
-            relPc == 10 || relPc == 11 -> if (isTriadOnly) (if (ntt == 2 || nttMode == 2 || nttMode == 3) fifthSemis else 12) else seventhSemis
-            else -> relPc
-        }
-
-        val useCloseVoicing = (closeVoicingEnabled || nttMode == 2) && (ntr == 1 || nttMode == 2 || dstChannel in 11..13)
-        var outNote = if (useCloseVoicing) {
-            val targetPc = ((normPlayedRoot + adaptedPc) % 12 + 12) % 12
-            val srcPc = ((srcMidiNote % 12) + 12) % 12
-            var delta = targetPc - srcPc
-            if (delta > 6) delta -= 12
-            if (delta < -6) delta += 12
-            srcMidiNote + delta
-        } else {
-            val wrapKey = if (korgWrapAroundKey in 0..11) korgWrapAroundKey else highKey.coerceIn(0, 11)
-            var rootDelta = (normPlayedRoot - normSrcRoot + 12) % 12
-            if ((normSrcRoot + rootDelta) > wrapKey) rootDelta -= 12
-            normSrcRoot + rootDelta + (relOctave * 12) + adaptedPc
-        }
-
-        val lowLim = noteLow.coerceIn(0, 127)
-        val highLim = maxOf(noteLow, noteHigh).coerceIn(0, 127)
-        while (outNote < lowLim && outNote + 12 <= 127) outNote += 12
-        while (outNote > highLim && outNote - 12 >= 0) outNote -= 12
-        return outNote.coerceIn(0, 127)
     }
 
     /**
@@ -1310,8 +1549,12 @@ object NativeAudioBridge {
         } else {
             maxOf(0, safeTotal - originalLoopTick + currentLoopTick)
         }
-        var best = maxOf(clockDelta, timeDelta)
-        if (best <= 0) best = loopDelta
+        var best = when {
+            clockDelta > 0 && timeDelta > 0 -> minOf(clockDelta, timeDelta)
+            clockDelta > 0 -> clockDelta
+            timeDelta > 0 -> timeDelta
+            else -> loopDelta
+        }
         return maxOf(best, minGateTicks).coerceIn(minGateTicks, safeTotal)
     }
 
@@ -1465,7 +1708,8 @@ object NativeAudioBridge {
         bassToLowest: Boolean,
         nttMode: Int,
         closeVoicingEnabled: Boolean,
-        octaveBassEnabled: Boolean
+        octaveBassEnabled: Boolean,
+        fullCv6Enabled: Boolean
     ): Int
     private external fun nativeClassifyChordVariation(
         playedChordId: Int,

@@ -377,8 +377,11 @@ fun VirtualKeyboard(
                                     } else {
                                         onNoteClick(note)
                                     }
-                                    waitForUpOrCancellation()
-                                    onNoteRelease?.invoke(note)
+                                    try {
+                                        waitForUpOrCancellation()
+                                    } finally {
+                                        onNoteRelease?.invoke(note)
+                                    }
                                 }
                             }
                     ) {
@@ -442,8 +445,11 @@ fun VirtualKeyboard(
                                             } else {
                                                 onNoteClick(note)
                                             }
-                                            waitForUpOrCancellation()
-                                            onNoteRelease?.invoke(note)
+                                            try {
+                                                waitForUpOrCancellation()
+                                            } finally {
+                                                onNoteRelease?.invoke(note)
+                                            }
                                         }
                                     }
                             ) {
